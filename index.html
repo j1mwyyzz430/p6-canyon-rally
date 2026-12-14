@@ -311,6 +311,8 @@ function desk(){menu.innerHTML='<small>DIRECTOR　/　教師台</small><h2>'+tit
 function gateLogin(){menu.innerHTML='<h2>教師登入</h2><div class=row><input type=password inputmode=numeric placeholder="PIN" id=pass><button onclick="login()">登入</button></div><button onclick="home()">返回</button>'}
 function lobby(){
 let ps=s.players
+if(quick&&teacher){
+menu.innerHTML='<small>'+titles[course]+'　'+ps.length+'/6</small><h2 style="margin:4px">'+s.code+'</h2>'+ps.map((p,i)=>'<div style="display:flex;align-items:center;justify-content:space-between;margin:7px 0;font-size:16px"><b style="color:'+paints[p.c]+'">'+(i+1)+' '+nick[p.c]+'</b><span>'+p.online+'</span><button style="padding:7px;color:#ad2533" onclick="kick('+i+')">踢出</button></div>').join('')+'<button class=go onclick="request(\'go\')" '+(ps.length?'':'disabled')+'>開始比賽</button>';return}
 menu.innerHTML='<small>'+titles[course]+'　•　'+ps.length+' / 6</small><h1>'+s.code+'</h1>'+ps.map((p,i)=>'<p style="color:'+paints[p.c]+'">'+(i+1)+'　'+nick[p.c]+(i===s.me?'　◀':'')+'</p>').join('')+(teacher?'<button class=go onclick="request(\'go\')" '+(ps.length?'':'disabled')+'>開始比賽</button>':'<p>等待老師開始</p>')+'<p><button onclick="location.reload()">退出</button></p>'
 }
 function broadcast(){
@@ -609,20 +611,22 @@ function enterQuick(){
 room=quick
 if(!identity){
 identity=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
-try{let key='cup'+room+(teacher?'teacher':'student');identity=sessionStorage[key]||identity;sessionStorage[key]=identity}catch{}
+try{let key='cup'+room+(teacher?'teacher':'student');identity=sessionStorage[key]||localStorage[key]||identity;localStorage[key]=identity;sessionStorage[key]=identity}catch{}
 }
 $('teacher').hidden=true
 menu.innerHTML='<small>SKY RALLY</small><h1>'+room+'</h1><p>正在入房…</p>'
 syncRoom(teacher?'desk':'join')
 }
-async function syncRoom(act){
+function kick(i){let p=s.players[i];if(p?.seat&&confirm('踢出 '+(i+1)+' 號 '+nick[p.c]+'？'))syncRoom('kick',p.seat)}
+async function syncRoom(act,target){
 if(solo)return
-if(waiting){if(act==='go'||act==='reset')setTimeout(()=>syncRoom(act),180);return}
+if(waiting){if(act==='go'||act==='reset'||act==='kick')setTimeout(()=>syncRoom(act,target),180);return}
 waiting=true;clearTimeout(quickTimer)
 let controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),6500),ts=Date.now()
 try{
-let resp=await fetch('https://p6-canyon-rally-6248.j1mwyyzz.chatgpt.site/relay',{method:'POST',credentials:'omit',signal:controller.signal,body:JSON.stringify({act,id:identity,code:'R'+room,c:col,course,pin:act==='desk'?credential:undefined,move:act==='move'?moveState:undefined})})
+let resp=await fetch('https://p6-canyon-rally-6248.j1mwyyzz.chatgpt.site/relay',{method:'POST',credentials:'omit',signal:controller.signal,body:JSON.stringify({act,target,id:identity,code:'R'+room,c:col,course,pin:act==='desk'?credential:undefined,move:act==='move'?moveState:undefined})})
 let v=await resp.json()
+if(v.error?.includes('老師已移除')){solo=true;$('warn').textContent='';menu.innerHTML='<h2>已離開房間</h2><p>請等老師安排</p>';return}
 if(v.error)throw Error(v.error)
 connectedOnce=true;$('warn').textContent=''
 if(solo)return
@@ -642,7 +646,7 @@ $('board').innerHTML=list.map((p,i)=>'<div class=lane style="height:9vh"><span>'
 }else if(!live)begin()
 }catch(e){
 $('warn').textContent=/[一-龥]/.test(e.message)?e.message:'未連到伺服器，正在重試…'
-if(!connectedOnce&&!teacher)menu.innerHTML='<h2>'+room+'</h2><p>自動重試中</p><button onclick="fallback()">同題計時</button>'
+if(!connectedOnce&&!teacher)menu.innerHTML='<a style="color:#9ff" href="?desk='+room+'&v=kick">教師登入</a><h2>'+room+'</h2><p>自動重試中</p><button onclick="fallback()">同題計時</button>'
 }finally{
 clearTimeout(alarm);waiting=false
 if(!solo)quickTimer=setTimeout(()=>syncRoom(!connectedOnce?(teacher?'desk':'join'):live&&moveState&&!ended?'move':live&&moveState&&moveState.done&&!s.players[s.me].done?'move':'poll'),live&&!ended?160:650)
