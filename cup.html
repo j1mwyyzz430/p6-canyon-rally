@@ -453,11 +453,11 @@ if(me.d>=L){ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=fal
 function update(t,dt){
 let elapsed=Date.now()+offset-start
 if(elapsed>=0&&!ended){let n=Math.ceil(dt/.0167);for(let i=0;i<n&&!ended;i++)drive(dt/n,elapsed)}
-if(!solo&&t>net){request('move',{x:me.x,d:me.d,yaw:me.yaw,v:me.v,done:me.done,correct:me.correct});net=t+125}
+if(!solo&&t>net){request('move',{x:me.x,d:me.d,yaw:me.yaw,v:me.v,done:me.done,correct:me.correct});net=t+65}
 players.forEach((p,i)=>{
 if(i!==s.me){
 if(solo){if(elapsed>0&&!p.done){p.v=p.stun>t?6:14+i*1.45+sin(t*.001+i)*2;p.d=Math.min(L,p.d+p.v*dt);if(p.d===L)p.done=elapsed;p.x=surface(p.d,i%3-1)*1+(i%2-.5)*1.9;p.yaw=Math.atan(slope(p.d));p.correct=Math.floor(p.d/300)}}
-else{let u=s.players[i];for(let k of ['x','d','yaw'])p[k]+=(u[k]-p[k])*Math.min(1,dt*11);p.done=u.done;p.correct=u.correct;p.v=u.v}
+else advanceCar(p,s.players[i],dt,t)
 }
 let a=cars[i];a.visible=i===s.me||(!p.done&&Math.abs(p.d-me.d)<155&&Math.hypot(p.x-me.x,p.d-me.d)>2.4);let fly=ramp(p.d),lift=altitude(p.d),spread=fly?Math.min(1,(p.d-fly)/9,(fly+128-p.d)/9):0
 a.wing.visible=!!fly;a.wing.scale.set(Math.max(.01,spread),Math.max(.01,spread),1)
@@ -516,7 +516,7 @@ const key=await crypto.subtle.importKey('raw',await hash(secret),{name:'AES-GCM'
 let topic='sky/'+Array.from((await hash('route'+secret)).slice(0,15),x=>x.toString(16).padStart(2,'0')).join('')
 let str=x=>[x.length>>8,x.length&255,...enc.encode(x)],sock,ok=false
 function write(type,a){if(sock.readyState!==1)return;let l=a.length,h=[type];do{let n=l%128;l=Math.floor(l/128);h.push(n+(l?128:0))}while(l);sock.send(new Uint8Array([...h,...a]))}
-async function send(obj){if(!ok||sock.bufferedAmount>24000)return
+async function send(obj){if(!ok||sock.bufferedAmount>3500)return
 let iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(obj)))
 write(48,[...str(topic),...iv,...new Uint8Array(data)])}
 function dial(){
@@ -540,7 +540,7 @@ sessionStorage.raceid=uid
 function kick(i){if(confirm('移除 '+nick[host.players[i].c]+'？')){blocked.push(host.players[i].id);host.players.splice(i,1);tickBus()}}
 function request(act,data={}){
 if(act==='go'&&teacher&&host.players.length&&!host.start){host.start=Date.now()+8500;tickBus()}
-if(act==='move')moveState=data
+if(act==='move')moveState={...data,d:+data.d.toFixed(2),x:+data.x.toFixed(2),v:+data.v.toFixed(1),yaw:+data.yaw.toFixed(3)}
 if(act==='pulse')boost=1.7
 }
 function tickBus(){
@@ -559,9 +559,36 @@ $('tt').textContent=Math.ceil((now-host.start)/1000)+' s'
 $('board').innerHTML=[...state.players].sort((a,b)=>a.done&&b.done?a.done-b.done:b.d-a.d).map((p,i)=>'<div class=lane style="height:9vh"><span>'+(i+1)+'　'+nick[p.c]+'　✓ '+p.correct+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(p.d)+'m')+'</span><div><i style="width:'+100*p.d/L+'%;background:'+paints[p.c]+'"></i></div></div>').join('')
 }
 }else{
-send({id:uid,move:moveState})
+send({id:uid,move:moveState,seq:now})
 if(lastAck&&now-lastAck>9000)$('warn').textContent='等候老師訊號…'
 }
+}
+const motion=new Map()
+function sampleCar(id,m,seq,at){
+if(!m||!['d','x','yaw','v','done','correct'].every(k=>Number.isFinite(m[k]))||m.d<0||m.d>L||Math.abs(m.x)>90||m.v<0||m.v>65)return
+let last=motion.get(id)
+if(last&&(last.done||m.d<last.d||seq&&last.seq&&seq<=last.seq))return
+let rate=m.v*Math.cos(m.yaw)
+if(last&&at-last.at>75&&at-last.at<700){
+let measured=clamp((m.d-last.d)*1000/(at-last.at),0,54)
+rate=m.v>1?.8*rate+.2*measured:0
+}
+motion.set(id,{...m,seq,at,rate:clamp(rate,0,54)})
+}
+function advanceCar(p,u,dt,t){
+let m=motion.get(u.id)
+if(!m){if(!u.d)return;sampleCar(u.id,u,0,t);m=motion.get(u.id);if(!m)return}
+let age=Math.max(0,(t-m.at)/1000),lag=Math.min(age,.85)+1.35*(1-Math.exp(-Math.max(0,age-.85)/1.35))
+let target=m.done?L:Math.min(L-.01,m.d+lag*m.rate)
+let step=clamp((target-p.d)*(1-Math.exp(-dt*9)),0,dt*62)
+let before=p.d;p.d+=step
+let lane=d=>{let j=Math.floor((d-210)/300);return j>=0?Math.max(0,Math.sin(Math.PI*Math.min(1,(d-gate(j))/72))):0}
+let side=m.x-center(m.d),bend=lane(m.d)
+if(bend>0||lane(p.d)>0)side+=clamp(Math.round(side/(8+8*bend)),-1,1)*8*(lane(p.d)-bend)
+let dx=side-(p.x-center(before))
+p.x+=center(p.d)-center(before)+clamp(dx*(1-Math.exp(-dt*8)),-dt*25,dt*25)
+p.yaw+=(m.yaw-p.yaw)*(1-Math.exp(-dt*9))
+p.done=m.done;p.correct=m.correct;p.v=m.v
 }
 function incoming(v){
 if(teacher){
@@ -569,11 +596,18 @@ if(!/^[a-f0-9-]{12}$/.test(v.id)||blocked.includes(v.id))return
 let ps=host.players,p=ps.find(p=>p.id===v.id)
 if(!p&&!host.start&&ps.length<6){let c=[0,1,2,3,4,5].find(n=>!ps.some(p=>p.c===n));p={...racer(c,c),id:v.id};ps.push(p)}
 if(!p)return
-p.time=Date.now()
+if(v.seq&&p.seq&&p.seq>=v.seq)return
+p.seq=v.seq;p.time=Date.now()
 if(host.start&&v.move)for(let k of ['x','yaw','v','d','correct','done'])if(Number.isFinite(v.move[k]))p[k]=v.move[k]
 return
 }
+if(v.move&&live&&v.id!==uid&&s.players.some(p=>p.id===v.id)){
+sampleCar(v.id,v.move,v.seq,performance.now());return}
 if(!Array.isArray(v.players)||v.now<=lastTime)return
+if(live)for(let p of v.players){
+let old=motion.get(p.id)
+if(p.id!==uid&&(!old||p.done||performance.now()-old.at>950&&p.d>old.d))sampleCar(p.id,p,0,performance.now())
+}
 lastTime=v.now;lastAck=Date.now();$('warn').textContent=''
 if(v.blocked.includes(uid)){menu.innerHTML='已被老師移除';return}
 let i=v.players.findIndex(p=>p.id===uid)
@@ -591,7 +625,9 @@ busy=true;$('teacher').hidden=true
 if(teacher)host={players:[],course,start:0,code:'SKY',seed:Math.floor(Math.random()*1e8)}
 menu.innerHTML='<h2>SKY CUP</h2><p id=status>連接中…</p>'
 send=await channel(secret,incoming,t=>{if($('status'))$('status').textContent=t||(teacher?'已連接':'已連接，等候老師…');else $('warn').textContent=t})
-setInterval(tickBus,teacher?1060:1280+Math.random()*470)
+let lastSend=0
+setInterval(()=>{let now=performance.now(),period=teacher?720:live&&!ended?245:1100
+if(now-lastSend>=period){lastSend=now;tickBus()}},50)
 }
 if(secret.length<24)menu.innerHTML='請使用老師提供的完整連結'
 else if(qp.has('teacher'))gateLogin()
