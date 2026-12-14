@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh-HK><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover"><title>SKY SOLO 3D • 漢字拉力賽</title><style>
+<!doctype html><html lang=zh-HK><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>SKY SOLO 3D • 漢字拉力賽</title><style>
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:#77d4ed;color:white;font:800 clamp(15px,2vw,21px) system-ui;text-align:center;overflow:hidden}
 canvas{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
@@ -127,7 +127,17 @@ article strong{position:absolute;bottom:0;left:0;background:#081832d9;padding:4p
 #hud #prompt,#hud #rank{pointer-events:none}
 #hud #radar,#hud #ink{touch-action:none}
 @media(orientation:portrait){#hud #radar{width:20vw;height:34vh;top:14%}#hud #bank{top:15%}#hud #region{display:none}}
-#wash{position:fixed;inset:0;background:linear-gradient(#60fff799,#84ecff);opacity:0;pointer-events:none}</style><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
+#wash{position:fixed;inset:0;background:linear-gradient(#60fff799,#84ecff);opacity:0;pointer-events:none}html,body{width:100%;height:100%;position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;touch-action:none}
+#menu,#menu *{touch-action:pan-y}
+#menu button,#menu button *,button,button *,#hud,#hud *,#director button{touch-action:none!important;-webkit-tap-highlight-color:transparent}
+#menu input,#director input{font-size:22px!important;touch-action:manipulation}
+#refit{position:absolute;right:calc(2% + 54px);top:3%;z-index:9;background:#0b2242cf;border:1px solid #bce6ff70;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;padding:6px;color:white}
+#refit svg{width:23px;height:23px}
+#mute{z-index:9;width:42px;height:42px}
+#soloLink{position:absolute;right:2%;top:calc(3% + 56px);border:1px solid #ffec96bb;background:#08223edb;color:#ffe563;border-radius:20px;font-size:16px;text-decoration:none;padding:9px 17px;touch-action:manipulation}
+#soloLink[hidden]{display:none}
+@media(orientation:portrait){#soloLink{top:auto;bottom:4%}#refit{right:2%;top:calc(3% + 46px)}}
+</style><body><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><a id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
 <button aria-label="聲音" id=mute onclick="sound=!sound;this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span></div><div id="region"></div>
 <div id="courier"><svg viewBox="0 0 200 126"><g stroke="#092346" stroke-width="4" stroke-linejoin="round"><path fill="#6cffff" d="M62 64Q14 26 5 48Q11 81 57 83M138 64Q186 26 195 48Q189 81 143 83"/><path fill="#fff" d="M56 73Q49 21 96 25Q147 17 144 73L131 106H70Z"/><path fill="#ffd444" d="M53 52Q56 24 97 22Q141 16 151 52Z"/><path d="M99 25V13M57 81L41 108M144 81L159 108"/><rect fill="#102546" x="61" y="50" width="79" height="34" rx="17"/><circle cx="99" cy="11" r="7" fill="#ff5f6d"/></g><path stroke="#6ffff9" stroke-width="6" stroke-linecap="round" fill="none" d="M76 70q6-14 12 0M112 70q6-14 12 0"/></svg><b id="lapmsg"></b></div>
@@ -1040,6 +1050,7 @@ function practice(){if(live)return;$('warn').textContent="";solo=true;s={start:D
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 let crateSkin=cloth(128,128,c=>{let f=c.createLinearGradient(0,0,128,128);f.addColorStop(0,'#36ffe1');f.addColorStop(.5,'#3857ff');f.addColorStop(1,'#fa4aba');c.fillStyle=f;c.fillRect(0,0,128,128);c.lineWidth=8;c.strokeStyle='white';c.strokeRect(0,0,128,128);c.fillStyle='white';c.font='italic 1000 105px Arial';c.textAlign='center';c.fillText('?',61,103)})
 function begin(){
+$('soloLink').hidden=true;
 $('teacher').hidden=true;live=true;menu.hidden=true;hud.hidden=false;start=s.start;incomingInk=1750;announce('LAP 1 / '+laps);ding(310)
 let seed=s.seed,rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 function shuffle(xs){let t=[...xs];for(let i=t.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[t[i],t[j]]=[t[j],t[i]]}return t}
@@ -1366,4 +1377,33 @@ sky.position.copy(cam.position);animateZone(t)
 for(let i=0;i<58;i++){let z=(t*.003+i*4.71)%52;dummy.position.set(cam.position.x+sin(i*4.81+t*.0007)*17,cam.position.y-4+(i*3.71-t*.001%13+13)%13,cam.position.z-z);dummy.rotation.set(i+t*.002,i,t*.003+i);dummy.scale.setScalar(1);dummy.updateMatrix();flakes.setMatrixAt(i,dummy.matrix)}flakes.instanceMatrix.needsUpdate=true
 R.render(world,cam);}
 requestAnimationFrame(frame)
+// Keep the game fitted to the visible viewport, even after an OS/browser gesture.
+function fitGame(){
+ const vv=window.visualViewport
+ let scale=vv?.scale||1
+ const edit=document.activeElement?.tagName==='INPUT'
+ if(!edit&&vv&&scale>1.01){
+  let b=document.body
+  b.style.transformOrigin='0 0'
+  b.style.transform='translate('+vv.offsetLeft+'px,'+vv.offsetTop+'px) scale('+Math.min(vv.width/innerWidth,vv.height/innerHeight)+')'
+ }else document.body.style.transform=''
+ if(!edit)window.scrollTo(0,0)
+}
+for(let n of ['gesturestart','gesturechange','gestureend','dblclick']){
+ document.addEventListener(n,e=>{if(!e.target.closest?.('input'))e.preventDefault()},{capture:true,passive:false})
+}
+for(let n of ['touchstart','touchmove']){
+ document.addEventListener(n,e=>{
+  if(e.target.closest?.('#hud')||e.touches.length>1&&!e.target.closest?.('input')){
+   if(e.cancelable)e.preventDefault()
+  }
+ },{capture:true,passive:false})
+}
+for(let n of ['scroll','resize'])window.visualViewport?.addEventListener(n,fitGame)
+addEventListener('resize',fitGame)
+addEventListener('pageshow',fitGame)
+document.addEventListener('focusout',()=>setTimeout(fitGame,300))
+$('refit').onclick=()=>{document.activeElement?.blur();fitGame();resize();setTimeout(fitGame,250)}
+fitGame()
+
 </script></body></html>
