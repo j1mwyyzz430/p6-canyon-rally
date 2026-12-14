@@ -17,7 +17,7 @@ h1{font-size:clamp(28px,4.6vw,58px);margin:4px;letter-spacing:-2px;font-style:it
 #hud #gas{right:3%;bottom:7%;background:#03ab82}#hud #brake{right:19%;bottom:5%;background:#ed5060}
 #hud #item{right:2%;top:2%;background:#ffda4b;color:#173352}
 #speed{bottom:2%;left:50%;transform:translateX(-50%);font-style:italic}
-#warn{position:fixed;top:0;left:0;right:0;background:#a73130;z-index:4}
+#warn{position:fixed;top:0;left:0;right:0;background:#932641;z-index:4;padding:10px;pointer-events:none}
 #menu *{touch-action:pan-y}
 @media(orientation:portrait){#menu{width:92%;top:3%;transform:none}#rank{top:22%}#prompt{font-size:5vw}#hud button{width:18vw;height:18vw}#hud #brake{right:23%}#speed{bottom:25%}}
 @media(max-height:500px){.row,p{margin:6px 0}button,input{padding:7px}#menu{padding:8px}}
@@ -299,7 +299,7 @@ build(0)
 let col=0,live=false,solo=false,busy=false,room='',timer,offset=0,turn=-1,s,host,pe,conn,peers=[],players=[],start=0,deck=[],ended=false
 const titles=['飛瀑峽谷','霓虹海港','彩虹最終對決']
 let teacher=false,focusCam=-1,monitoring=false,lastPic=0,nextBeat=0,beat=0
-function selectMap(k){if(k!==course)build(k);if(teacher)desk();else home()}
+function selectMap(k){if(busy)return;room=$('pin')?.value||room;if(k!==course)build(k);if(teacher)desk();else home()}
 function maps(){return '<div class=row>'+titles.map((v,k)=>'<button aria-label="'+v+'" class="'+(course===k?'go':'')+'" onclick="selectMap('+k+')">'+['🌲','🌃','🪐'][k]+'</button>').join('')+'</div>'}
 async function login(){
 let pin=$('pass').value
@@ -363,7 +363,9 @@ return '<svg viewBox="0 0 24 24" fill="'+(name==='solo'?'currentColor':'none')+'
 $('gas').innerHTML=icon('gas');$('brake').innerHTML=icon('brake');$('item').innerHTML=icon('box');$('mute').innerHTML=icon('sound')
 let getItem=h=>({'氮氣':'⚡','護盾':'🛡️','火箭':'🚀','旋風':'🌀'})[h]||icon('box')
 function home(){
-menu.innerHTML='<small>SKY RALLY　 /　 3D</small><h1 style="font-size:clamp(25px,4vw,46px)">'+titles[course]+'</h1>'+maps()+'<div class=row>'+paints.map((c,i)=>'<button aria-label="'+nick[i]+'" style="background:'+c+';aspect-ratio:1;border-radius:50%;padding:0;outline:'+(col===i?'3px solid white':'none')+'" onclick="col='+i+';home()"></button>').join('')+'</div><div class="row modes"><button class=go onclick="practice()">'+icon('solo')+'單人</button></div><div class=row><input id=pin inputmode=numeric maxlength=6 placeholder="房號"><button aria-label="加入比賽" onclick="openRoom(true)">'+icon('enter')+'</button></div>' 
+menu.innerHTML='<small>SKY RALLY　 /　 3D</small><h1 style="font-size:clamp(25px,4vw,46px)">'+titles[course]+'</h1>'+maps()+'<div class=row>'+paints.map((c,i)=>'<button aria-label="'+nick[i]+'" style="background:'+c+';aspect-ratio:1;border-radius:50%;padding:0;outline:'+(col===i?'3px solid white':'none')+'" onclick="if(busy)return;room=document.getElementById(&quot;pin&quot;).value;col='+i+';home()"></button>').join('')+'</div><div class="row modes"><button class=go onclick="practice()">'+icon('solo')+'單人</button></div><div class=row><input id=pin inputmode=numeric maxlength=6 placeholder="房號"><button id=joinBtn aria-label="加入比賽" onclick="openRoom(true)">'+icon('enter')+' 加入</button></div><button style="font-size:14px" onclick="fallback()">同題計時 · 免連線</button>' 
+$('pin').onkeydown=e=>{if(e.key==='Enter')openRoom(true)}
+if(room)$('pin').value=room
 cars.forEach((a,i)=>a.visible=i===col)}
 home()
 function racer(c,i){return {c,d:0,x:[0,3.55,-3.55,7.1,-7.1,10.55][i],v:0,yaw:0,correct:0,done:0}}
@@ -401,24 +403,60 @@ function request(act,data={}){
 let v={act,...data,echo:Date.now()}
 if(host)handle(-1,v);else if(conn?.open)conn.send(v)
 }
+let stopJoin=()=>{},trial=false
+function fallback(){
+let code=($('pin')?.value||room).trim()
+if(!/^\d{6}$/.test(code))return $('warn').textContent='請先輸入同一個六位房號'
+stopJoin();$('warn').textContent='';trial=true;solo=true
+s={me:0,start:Date.now()+3500,course,seed:Number(code),players:[racer(col,0)]};offset=0;begin()
+}
 function openRoom(join=false){
-if(busy||(!join&&!teacher))return;$('teacher').hidden=true
-let warn=t=>$('warn').textContent=t,err=()=>warn('連線失敗，請重新整理。校網須允許 PeerJS 及 WebRTC。')
-if(!window.Peer)return err()
-room=join?$('pin').value.trim():String(Math.floor(Math.random()*900000+100000))
+if(busy||(!join&&!teacher))return
+room=join?$('pin').value.normalize('NFKC').trim():String(Math.floor(Math.random()*900000+100000))
+let warn=t=>$('warn').textContent=t
 if(!/^\d{6}$/.test(room))return warn('請輸入六位房號')
-busy=true;warn('連線中…')
+$('pin')?.blur()
+if(!window.Peer)return warn('未載入連線程式，可用同題計時')
+let btn=$('joinBtn'),limit,active=true,connected=false
+busy=true;$('teacher').hidden=true
+function state(t){warn(t);if(btn){btn.disabled=true;btn.textContent='…'}}
+function stop(){
+if(!active)return
+active=false;clearTimeout(limit);clearInterval(timer);busy=false
+if(btn){btn.disabled=false;btn.textContent='重試'}
+$('teacher').hidden=false
+try{pe?.destroy()}catch{}
+conn=null;pe=null
+}
+stopJoin=stop
+function fail(e){
+if(!active)return
+if(connected){warn('連線中斷，請確認老師仍在房內');return}
+stop();warn(typeof e==='string'?e:e?.type==='peer-unavailable'?'找不到房間，請核對房號及老師畫面':'連線失敗 · '+(e?.type||'網絡異常')+'，請重試或用同題計時')
+}
+state('① 正在連接配對服務…')
+limit=setTimeout(()=>fail('連線逾時，請重試或用同題計時'),14000)
+try{
 let key='canyon6-tv-'+room
-pe=join?new Peer():new Peer(key)
-pe.on('error',err)
+pe=new Peer(join?'racer-'+Array.from(crypto.getRandomValues(new Uint32Array(3))).join('-'):key,{secure:true})
+pe.on('error',e=>{if(!join&&host&&e.type==='webrtc')return;fail(e)})
+pe.on('disconnected',()=>{if(active&&!pe.destroyed)try{pe.reconnect()}catch{}})
 pe.on('open',()=>{
-warn('')
+if(!active||connected)return
 if(join){
+state('② 正在連接老師房間 '+room+'…')
 conn=pe.connect(key,{reliable:true})
-conn.on('data',show);conn.on('close',err);conn.on('error',err)
-conn.on('open',()=>{request('join',{c:col});timer=setInterval(()=>request('poll'),1200)})
+conn.on('error',fail);conn.on('close',()=>fail('房間已關閉，請重新加入'))
+conn.on('data',v=>{
+if(!active)return
+if(v.error)return fail(v.error)
+if(!connected){clearTimeout(limit);connected=true;warn('');timer=setInterval(()=>request('poll'),1200)}
+show(v)
+})
+conn.on('open',()=>{state('③ 等候老師端確認…');request('join',{c:col})})
 return}
-host={players:[],course,code:room,start:0,seed:Math.floor(Math.random()*1e8)}
+clearTimeout(limit);connected=true;warn('')
+host={players:[],course,code:room,start:0,seed:Number(room)}
 request('poll')
 pe.on('connection',a=>{
 let i=-1
@@ -434,8 +472,9 @@ handle(i,v)
 })
 })
 })
+}catch(e){fail(e)}
 }
-function practice(){solo=true;s={start:Date.now()+3000,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))};begin()}
+function practice(){stopJoin();$('warn').textContent="";solo=true;s={start:Date.now()+3000,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))};begin()}
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 function begin(){
 $('teacher').hidden=true;live=true;menu.hidden=true;hud.hidden=false;start=s.start;ding(310)
@@ -501,7 +540,7 @@ let split=turn&&me.d-gate(turn-1)<72,ref=split?surface(me.d,me.path):center(me.d
 if(Math.abs(me.x-ref)>edge){me.x=ref+Math.sign(me.x-ref)*edge;me.v=Math.max(0,me.v-dt*(split?3:22))}
 let j=Math.round((me.d-84)/300)
 if(j>=0&&j<10&&picked!==j&&Math.abs(me.d-(84+j*300))<2.2&&!ramp(me.d)&&Math.abs(x-Math.round(x/7)*7)<2.1){picked=j;if(!held){held=['氮氣','護盾','火箭','旋風'][Math.floor(Math.random()*4)];ding(420);$('item').animate?.([{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],350)}}
-if(me.d>=L){ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<h1>衝線！</h1><b>'+me.correct+' / 10　・　'+(elapsed/1000).toFixed(1)+' 秒</b><div id=finish></div><p>'+miss.map(q=>q.t+' → '+q.a).join('　')+'</p><button onclick="location.reload()">回大堂</button><p><small>房主請等待所有人完成</small></p>'}
+if(me.d>=L){ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<h1>衝線！</h1><b>'+me.correct+' / 10　・　'+(elapsed/1000).toFixed(1)+' 秒</b><div id=finish></div><p>'+miss.map(q=>q.t+' → '+q.a).join('　')+'</p><button onclick="location.reload()">回大堂</button><p><small>完成後請向老師展示成績</small></p>'}
 }
 function update(t,dt){
 let elapsed=Date.now()+offset-start
