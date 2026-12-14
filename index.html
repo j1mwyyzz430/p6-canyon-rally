@@ -21,20 +21,66 @@ h1{font-size:clamp(28px,4.6vw,58px);margin:4px;letter-spacing:-2px;font-style:it
 #menu *{touch-action:pan-y}
 @media(orientation:portrait){#menu{width:92%;top:3%;transform:none}#rank{top:22%}#prompt{font-size:5vw}#hud button{width:18vw;height:18vw}#hud #brake{right:23%}#speed{bottom:25%}}
 @media(max-height:500px){.row,p{margin:6px 0}button,input{padding:7px}#menu{padding:8px}}
+body{font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#menu{border:1px solid #acfaff66;background:linear-gradient(145deg,#092c47f5,#101839ed);box-shadow:0 18px 55px #11214366,inset 0 3px #ffffff22;padding:clamp(14px,2.4vw,42px);border-radius:28px}
+#menu h1{color:#fffdf1;text-shadow:0 4px #108597,0 8px #00223c;margin-bottom:15px}
+#menu small:first-child{color:#ffe56b;letter-spacing:3px}
+#menu .go{background:linear-gradient(120deg,#fff486,#ffb725);box-shadow:0 5px #b96324}
+#menu .row:first-of-type{background:#0003;border-radius:40px;padding:11px;gap:10px}
+#menu .row:first-of-type button{box-shadow:inset 0 6px #ffffff48,inset 0 -6px #0003}
+#hud #rank{background:#081933bf;border:none;line-height:1.6;font-size:clamp(12px,1.36vw,18px);text-align:left;min-width:13%}
+#rank div{padding:0 6px;border-radius:6px}
+#hud #prompt{background:linear-gradient(135deg,#061c39ed,#12415ced);font-size:clamp(21px,3vw,36px);border:2px solid #ffffffab;min-width:31%;box-shadow:0 4px #00285266}
+#hud #gas,#hud #brake,#hud #item{border:3px solid #fffd;box-shadow:0 4px #0d234666,inset 0 -8px #0002,inset 0 6px #fff2;text-shadow:0 2px #082e4766}
+#hud #gas{background:linear-gradient(#34e3bc,#057c86)}
+#hud #brake{background:linear-gradient(#ff8562,#b92f50);width:min(13vw,16vh);height:min(13vw,16vh)}
+#hud #item{border-radius:22%;width:min(13vw,16vh);height:min(13vw,16vh);font-size:clamp(12px,1.6vw,19px);background:#162943cf;color:#ffdc63}
+#hud #speed{font-size:clamp(13px,1.7vw,22px);border:none;border-bottom:4px solid #6ff6d2;min-width:24%}
+#hud #stick{background:radial-gradient(circle,#ffffff44 0 28%,#00213750 30% 55%,#092b3e90 56%);box-shadow:0 5px #0002}
+#hud #nub{background:radial-gradient(circle at 35% 28%,white,#98d7ed);border:3px solid white}
+#hud #progress{padding:0;border:none;border-radius:0;height:5px;background:#ffc642;top:0;left:0}
+#mute{position:absolute;right:2%;bottom:30%;padding:7px 13px;border-radius:40px;background:#0a2347aa;color:white;font-size:14px}
+#hud #drift{left:50%;bottom:11%;transform:translateX(-50%);background:#073552ba;padding:4px 12px;font-size:15px;color:#8fffff}
+#drift:empty{display:none}
+@media(orientation:portrait){#hud #prompt{font-size:4.7vw}#hud #item{width:16vw;height:16vw}#mute{bottom:22%}}
 </style>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
-<div hidden id=hud><div id=rank></div><div id=prompt></div><div id=stick><div id=nub></div></div><button id=gas>油門<br>W</button><button id=brake>煞車<br>S</button><button id=item>道具<br>空白鍵</button><div id=speed></div></div>
+<button id=mute onclick="sound=!sound;this.textContent=sound?'聲音 開':'聲音 關';if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id=progress></div><div id=drift></div><div id=rank></div><div id=prompt></div><div id=stick><div id=nub></div></div><button id=gas>油門<br>W</button><button id=brake>煞車<br>S</button><button id=item>道具<br>空白鍵</button><div id=speed></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 const bank=[["扌＋妾＝？", "接", "措", "按"], ["彳＋寺＝？", "待", "持", "時"], ["亻＋敖＝？", "傲", "做", "傢"], ["忄＋曼＝？", "慢", "漫", "饅"], ["亻＋叚＝？", "假", "暇", "蝦"], ["壯在上，衣在下", "裝", "壯", "衣"], ["艹在上，右在下", "若", "苦", "右"], ["氵＋羊＝？", "洋", "樣", "羊"], ["古＋攵＝？", "故", "姑", "古"], ["音在上，心在下", "意", "音", "思"], ["接□", "待", "持", "時"], ["神色自□", "若", "右", "苦"], ["傲□", "慢", "漫", "曼"], ["假□", "裝", "壯", "衣"], ["若無□事", "其", "期", "棋"], ["洋洋□意", "得", "德", "待"], ["□意（刻意去做）", "故", "古", "姑"], ["面不□色", "改", "放", "收"], ["□從開門", "侍", "待", "持"], ["晏子□首闊步", "昂", "昨", "仰"], ["晏子昂首闊步入□", "城", "成", "誠"], ["□國人才可多啊！", "敝", "弊", "幣"], ["三百條街□", "巷", "港", "行"], ["外衣的長□", "袖", "油", "抽"], ["便頓時□地成陰", "遍", "編", "篇"], ["便頓時遍地成□", "陰", "音", "蔭"], ["只要大家一□汗水", "揮", "輝", "暉"], ["多得摩肩接□", "踵", "種", "重"], ["氵＋甾＝？", "淄", "油", "洋"], ["衤＋由＝？", "袖", "抽", "油"], ["氵＋干＝？", "汗", "漢", "旱"], ["假□", "裝", "壯", "妝"], ["面不改□", "色", "巴", "邑"], ["□待", "接", "按", "授"], ["洋□得意", "洋", "羊", "樣"], ["神□自若", "色", "巴", "邑"], ["故□", "意", "音", "思"]];
 const $=id=>document.getElementById(id),menu=$('menu'),hud=$('hud'),T=window.THREE,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),{sin,cos,PI}=Math
 window.onerror=()=>{$('warn').textContent='3D 載入失敗，請檢查 WebGL 及網絡後重新整理'}
-const R=new T.WebGLRenderer({antialias:false,alpha:false}),world=new T.Scene(),cam=new T.PerspectiveCamera(59,1,.15,330)
-document.body.append(R.domElement);world.background=new T.Color(0x86dcf6);world.fog=new T.Fog(0xc4eced,72,247)
+const R=new T.WebGLRenderer({antialias:innerWidth<=1200,alpha:false}),world=new T.Scene(),cam=new T.PerspectiveCamera(59,1,.15,330)
+document.body.append(R.domElement);world.background=new T.Color(0x86dcf6);world.fog=new T.Fog(0xffedd3,58,235)
 function resize(){let f=Math.min(1.4,1120/innerWidth,850/innerHeight);R.setSize(innerWidth*f,innerHeight*f,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 onresize=resize;resize()
 world.add(new T.HemisphereLight(0xfffaff,0xa4c9dc,1.83));let sun=new T.DirectionalLight(0xffefd0,2.15);sun.position.set(-40,80,25);world.add(sun)
+const sky=new T.Mesh(new T.SphereGeometry(295,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;
+void main(){vec3 v=normalize(ray);float h=smoothstep(-.04,.55,v.y);
+vec3 c=mix(vec3(1.,.887,.65),vec3(.095,.56,.91),pow(h,.57));
+float d=length(v-normalize(vec3(.41,.27,-1.)));
+c+=vec3(.59,.36,.15)*exp(-5.*d)+vec3(.66,.6,.46)*(1.-smoothstep(.049,.053,d));
+gl_FragColor=vec4(c,1.);}`}))
+sky.renderOrder=-1;world.add(sky)
+function cloth(w,h,paint){let e=document.createElement('canvas');e.width=w;e.height=h;paint(e.getContext('2d'));let m=new T.CanvasTexture(e);m.colorSpace=T.SRGBColorSpace;return m}
+let asphalt=cloth(512,512,c=>{
+c.fillStyle='#485469';c.fillRect(0,0,512,512)
+for(let i=0;i<43000;i++){c.fillStyle=i%2?'#ffffff10':'#1422312b';c.fillRect(Math.random()*512,Math.random()*512,1,3)}
+for(let x of [92,410]){let g=c.createLinearGradient(x-65,0,x+65,0);g.addColorStop(0,'#18202a00');g.addColorStop(.5,'#1f253033');g.addColorStop(1,'#18202a00');c.fillStyle=g;c.fillRect(x-65,0,130,512)}
+})
+asphalt.wrapS=asphalt.wrapT=T.RepeatWrapping;asphalt.anisotropy=2
+const shade=cloth(128,128,c=>{let g=c.createRadialGradient(64,64,5,64,64,64);g.addColorStop(0,'#091329ee');g.addColorStop(.72,'#081731aa');g.addColorStop(1,'#08132600');c.fillStyle=g;c.fillRect(0,0,128,128)})
+let drift=0,sliding=false,slideYaw=0,chain=0,ac,engine,volume,sound=true
+function audio(){
+if(!sound)return
+try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();engine=ac.createOscillator();volume=ac.createGain();volume.gain.value=0;engine.type='triangle';engine.connect(volume).connect(ac.destination);engine.start()}if(ac.state!=='running')ac.resume()}catch{}
+}
+document.addEventListener('pointerdown',audio);document.addEventListener('keydown',audio)
+function ding(f){if(!sound||!ac)return;let n=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;n.frequency.value=f;n.frequency.setValueAtTime(f*1.5,t+.09);v.gain.value=.085;v.gain.exponentialRampToValueAtTime(.001,t+.32);n.connect(v).connect(ac.destination);n.start();n.stop(t+.33)}
+let flakes=new T.InstancedMesh(new T.PlaneGeometry(.2,.11),new T.MeshBasicMaterial({color:0xffcb54,side:T.DoubleSide}),58)
+flakes.frustumCulled=false;world.add(flakes)
 let mats={},box=new T.BoxGeometry(),cone=new T.CylinderGeometry(.025,.5,1,8),orb=new T.SphereGeometry(.5,12,9),tube=new T.CylinderGeometry(.5,.5,1,12)
 function mesh(parent,geo,color,x,y,z,w,h,d){let m=new T.Mesh(geo,mats[color]??=new T.MeshLambertMaterial({color,flatShading:true}));m.position.set(x,y,z);m.scale.set(w,h,d);parent.add(m);return m}
 const paints=['#fe4145','#12baff','#ffb514','#9864ff','#26d881','#ff6ab0'],nick=['赤狐','藍鯨','金虎','紫龍','青蛙','粉兔']
@@ -56,7 +102,18 @@ mesh(a,orb,c,k*.46,1.29,-.32,.39,.39,.8).rotation.x=.38
 for(let j of [-1,1]){let w=new T.Group();w.position.set(k*.97,.47,j*.91);a.add(w);a.wheels.push(w)
 mesh(w,tube,black,0,0,0,.94,.52,.94).rotation.z=PI/2;mesh(w,tube,'#d4e4eb',k*.264,0,0,.58,.035,.58).rotation.z=PI/2;mesh(w,box,c,k*.29,0,0,.04,.49,.14)}
 }
-mesh(a,orb,'#263944',0,.028,0,2.6,.035,3.2);return a}
+let shadow=new T.Mesh(new T.PlaneGeometry(4.4,5.3),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.position.y=.06;a.add(shadow)
+let badge=cloth(128,128,g=>{g.fillStyle='#0a1f32';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle='white';g.font='italic 900 82px Arial';g.textAlign='center';g.fillText('0'+(i+1),61,92)})
+let plate=new T.Mesh(new T.PlaneGeometry(.56,.56),new T.MeshBasicMaterial({map:badge,transparent:true}));plate.position.set(0,2.10,.62);a.add(plate)
+a.fire=[]
+for(let k of [-1,1]){
+let ear=mesh(a,cone,c,k*.396,2.65,0,.48,.57,.49);ear.rotation.z=-k*.32
+mesh(a,orb,white,k*.42,2.59,.127,.18,.23,.13)
+part(black,k*.54,1.43,1.525,.8,.09,.03)
+part(white,k*.91,.67,1.09,.14,.13,.83)
+let f=mesh(a,cone,'#54ffff',k*.35,.46,1.92,.25,1,.25);f.rotation.x=PI/2;f.visible=false;a.fire.push(f)
+}
+return a}
 let cars=paints.map((_,i)=>kart(i));const L=3000,gate=j=>210+j*300,center=s=>21*sin(s*.012)+13*sin(s*.024),slope=s=>.252*cos(s*.012)+.312*cos(s*.024)
 let batches=new Map(),dummy=new T.Object3D()
 function add(geo,c,x,y,z,w,h,d,r=0){let key=geo.id+c+':'+Math.floor(z/350);if(!batches.has(key))batches.set(key,{geo,c,list:[]});dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(0,r,0);dummy.updateMatrix();batches.get(key).list.push(dummy.matrix.clone())}
@@ -65,10 +122,12 @@ function surface(s,k){let t=(s+90)%300;return center(s)+branch(s,k)}
 function ribbon(k,l,r,y,color){
 let pos=[],idx=[]
 for(let s=-40;s<=L+100;s+=2){let x=surface(s,k),i=pos.length/3;pos.push(x+l,y,-s,x+r,y,-s);if(i)idx.push(i-2,i-1,i,i,i-1,i+1)}
-let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();world.add(new T.Mesh(geo,new T.MeshLambertMaterial({color})))}
+let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();let uv=[];for(let i=0;i<pos.length;i+=3)uv.push(i/3%2,-pos[i+2]/8);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));world.add(new T.Mesh(geo,new T.MeshLambertMaterial(y===0?{map:asphalt}:{color})))}
 mesh(world,box,'#88c85e',0,-.31,-1500,450,.54,3440)
-for(let k=-1;k<=1;k++){ribbon(k,-4,4,0,'#536581');for(let h of [-1,1])ribbon(k,h*3.82-.09,h*3.82+.09,.022,'#fff2b8')}
+for(let k=-1;k<=1;k++){ribbon(k,-4,4,0,'#536581');if(k)ribbon(k,k*3.75-.12,k*3.75+.12,.022,'#fff2b8')}
 let falls=[]
+for(let i=0;i<L;i+=9)for(let h of [-1,1]){let r=-Math.atan(slope(i));if((i+90)%300>72)add(box,'#dde7db',center(i)+4*h,.022,-i,.15,.015,3.8,r)}
+
 for(let s=-25;s<L+160;s+=5){
 for(let k of [-1,1]){
 let x=surface(s,k)+k*4.1
@@ -81,17 +140,39 @@ for(let j=0;j<2;j++)add(cone,j?'#1a9770':'#126854',base,h*(.47+j*.25),-s,h*(.66-
 if(s%20===0)add(cone,'#428888',base+k*50,12,-s,80,65+Math.random()*60,90)
 }}
 for(let j=0;j<11;j++){
-let s=j*300+99,x=center(s)+45
-for(let i=-4;i<=4;i++){let h=40+10*cos(i*2);add(tube,'#477c89',x+i*7,h/2-4,-s,14,h,18);add(tube,'#50b776',x+i*7,h-4,-s,15,2,19)}
+let s=j*300+99,x=center(s)+39
+for(let i=-2;i<=4;i++){let h=40+10*cos(i*2);add(tube,'#477c89',x+i*7,h/2-4,-s,14,h,18);add(tube,'#50b776',x+i*7,h-4,-s,15,2,19)}
 add(box,'#55d7ef',x-5,18,11-s,16,37,2);add(orb,'#43c7e6',x-4,0,11-s,51,.5,30)
 for(let i=0;i<13;i++){add(orb,'#e2ffff',x-15+i*1.6,1,13-s,5,3+Math.random()*3,5);if(i%2===0)falls.push(mesh(world,box,'#cbffff',x-12+i*1.2,10,12.1-s,.78,8,1))}
 for(let k of [-1,1])for(let i=0;i<4;i++)add(orb,'#fffbea',k*55+i*10,53+sin(i)*4,-s-64,33,13,14)
 }
 for(let i=0;i<20;i++)for(let j=0;j<2;j++)add(box,(i+j)%2?'#fffdee':'#142435',center(L)-11.4+i*1.2,.04,-L-j*1.2,1.2,.05,1.2)
+let finishFlag=cloth(768,128,g=>{g.fillStyle='#0b2741';g.fillRect(0,0,768,128);g.fillStyle='white';for(let x=0;x<24;x++)for(let y=0;y<4;y++)if((x+y)%2===0&&(x<5||x>=19))g.fillRect(x*32,y*32,32,32);g.fillStyle='#ffce47';g.font='italic 900 88px Arial';g.textAlign='center';g.fillText('FINISH',384,96)})
+let flag=new T.Mesh(new T.PlaneGeometry(25,4),new T.MeshBasicMaterial({map:finishFlag}));flag.position.set(center(L),7,-L);world.add(flag)
+for(let k of [-1,1])add(box,'#15334a',center(L)+12*k,4,-L,.6,8,.6)
+let rock=new T.DodecahedronGeometry(.5)
+for(let s=0;s<L+160;s+=10){
+for(let k of [-1,1]){
+let x=surface(s,k)+k*4.65,u=x+k*(10+4*sin(s)),h=5+3*cos(s*.2)
+if(s%30===0){add(tube,'#193547',x,1.58,-s,.15,3.2,.15)
+add(box,s%60?'#ff7042':'#ffcf44',x+k*.58,2.53,-s,1.18,1.58,.12)
+add(box,'#fffcdf',x+k*.58,2.17,-s,1.2,.21,.15)}
+if(k<0||s%300>119){
+add(rock,'#548c55',u,0,-s,17,2.8,13)
+add(rock,'#7dba52',u,1,-s,13,2.6,11)
+if(s%30!==10){
+add(tube,'#794339',u,h*.46,-s,.99,h,.99)
+for(let i=-1;i<=1;i++)add(rock,i===0?'#ffd056':s%30?'#ed653b':'#ff9926',u+2*i,h+2-Math.abs(i)*1.7,-s+i,6,6,6)
+}else add(rock,'#78838a',u,2,-s,7,6,7)
+}
+if(s%60===0){let X=center(s)+k*90,H=64+33*sin(s*.042)
+add(cone,'#507698',X,H*.38,-s,106,H*1.24,98)
+add(cone,'#fff7ee',X,H*.84,-s,31,H*.35,29)}
+}}
 for(let {geo,c,list} of batches.values()){let m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:c}),list.length);list.forEach((v,i)=>m.setMatrixAt(i,v));world.add(m)}
 let col=0,live=false,solo=false,busy=false,room='',timer,offset=0,turn=-1,s,host,pe,conn,peers=[],players=[],start=0,deck=[],ended=false
 function home(){
-menu.innerHTML='<small>FOREST CUP　 /　 3D　・　01</small><h1>飛瀑峽谷</h1><b>3 km　｜　10 個漢字岔口</b><div class=row>'+paints.map((c,i)=>'<button aria-label="'+nick[i]+'" style="background:'+c+';aspect-ratio:1;border-radius:50%;padding:0;outline:'+(col===i?'3px solid white':'none')+'" onclick="col='+i+';home()"></button>').join('')+'</div><p>'+nick[col]+'　·　搖桿轉向＋按住油門</p><small>W 加速　S 煞車　A D 轉向　空白鍵道具</small><div class=row><button class=go onclick="practice()">單人試跑</button><button onclick="openRoom()">開房</button></div><div class=row><input id=pin inputmode=numeric maxlength=6 placeholder="六位房號"><button onclick="openRoom(true)">加入比賽</button></div><small>駛過正確字牌可加速，碰到金箱可拿道具</small>'
+menu.innerHTML='<small>ALPINE CUP　 /　 3D　・　01</small><h1>飛瀑峽谷</h1><b>3 km　｜　10 個漢字岔口</b><div class=row>'+paints.map((c,i)=>'<button aria-label="'+nick[i]+'" style="background:'+c+';aspect-ratio:1;border-radius:50%;padding:0;outline:'+(col===i?'3px solid white':'none')+'" onclick="col='+i+';home()"></button>').join('')+'</div><p>'+nick[col]+'　·　搖桿轉向＋按住油門</p><small>W 加速　S 煞車　A D 轉向　空白鍵道具</small><div class=row><button class=go onclick="practice()">單人試跑</button><button onclick="openRoom()">開房</button></div><div class=row><input id=pin inputmode=numeric maxlength=6 placeholder="六位房號"><button onclick="openRoom(true)">加入比賽</button></div><small>甩尾　搖桿往斜下拉或按 Shift，放開加速</small>'
 cars.forEach((a,i)=>a.visible=i===col)}
 home()
 function racer(c,i){return {c,d:0,x:[-1.7,1.7,-5.1,5.1,-8.5,8.5][i],v:0,yaw:0,correct:0,done:0}}
@@ -153,7 +234,7 @@ handle(i,v)
 function practice(){solo=true;s={start:Date.now()+3000,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))};begin()}
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 function begin(){
-live=true;menu.hidden=true;hud.hidden=false;start=s.start
+live=true;menu.hidden=true;hud.hidden=false;start=s.start;ding(310)
 let seed=s.seed,rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
 function shuffle(xs){let t=[...xs];for(let i=t.length-1;i>0;i--){let j=Math.floor(rnd()*(i+1));[t[i],t[j]]=[t[j],t[i]]}return t}
 deck=shuffle(bank).slice(0,10).map(([t,a,b,c])=>({t,a,opts:shuffle([a,b,c])}))
@@ -173,37 +254,41 @@ group.visible=turn<10;if(turn>=10)return
 let z=gate(turn);group.position.set(center(z)+(i-1)*8,0,-z);group.rotation.y=-Math.atan(slope(z))
 let ctx=sheet.getContext('2d');ctx.fillStyle='#ffdb62';ctx.fillRect(0,0,192,192);ctx.fillStyle='#0d3251';ctx.fillRect(7,7,178,178);ctx.fillStyle='white';ctx.font='bold 142px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(deck[turn].opts[i],96,93);tex.needsUpdate=true
 })}
-function flash(t){notice=t;until=performance.now()+1700}
-function use(){if(!held||ended)return;if(held==='護盾')shield=true;else boost=held==='火箭'?2.5:1.6;flash(held+'！');held=''}
+function flash(t){notice=t;until=performance.now()+(t.startsWith('獲得')?700:1700)}
+function use(){if(!held||ended)return;ding(420);if(held==='護盾')shield=true;else boost=held==='火箭'?2.5:1.6;if(gate(turn)-me.d>160)flash(held+'！');held=''}
 $('item').onclick=use
 onkeydown=e=>{keys[e.code]=1;if(e.code==='Space'&&!e.repeat)use()};onkeyup=e=>keys[e.code]=0
 for(let [key,id] of [['KeyW','gas'],['KeyS','brake']]){let el=$(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[key]=1;el.classList.add('down')};el.onlostpointercapture=el.onpointercancel=el.onpointerup=()=>{keys[key]=0;el.classList.remove('down')}}
 let stick=$('stick'),finger
-function drag(e){if(e.pointerId!==finger)return;let r=stick.getBoundingClientRect();steering=clamp((e.clientX-r.left-r.width/2)/(r.width*.33),-1,1);$('nub').style.transform='translateX('+steering*70+'%)'}
+function drag(e){if(e.pointerId!==finger)return;let r=stick.getBoundingClientRect();keys.slide=e.clientY>r.top+r.height*.73;steering=clamp((e.clientX-r.left-r.width/2)/(r.width*.33),-1,1);$('nub').style.transform='translateX('+steering*70+'%)'}
 stick.onpointerdown=e=>{finger=e.pointerId;stick.setPointerCapture(finger);drag(e)};stick.onpointermove=drag
-function reset(){steering=0;finger=null;$('nub').style.transform=''}
+function reset(){keys.slide=0;steering=0;finger=null;$('nub').style.transform=''}
 stick.onpointerup=stick.onlostpointercapture=stick.onpointercancel=reset
 onblur=()=>{keys={};reset()}
 function drive(dt,elapsed){
-let dir=clamp(steering+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),-1,1),gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown
+let dir=clamp(steering+Number(!!(keys.KeyD||keys.ArrowRight))-Number(!!(keys.KeyA||keys.ArrowLeft)),-1,1),gas=keys.KeyW||keys.ArrowUp,brake=keys.KeyS||keys.ArrowDown||keys.ShiftLeft||keys.ShiftRight
 boost=Math.max(0,boost-dt);slow=Math.max(0,slow-dt)
-let target=dir*.94
+let was=sliding;sliding=!!((brake||keys.slide)&&gas&&Math.abs(dir)>.42&&me.v>13&&!slow)
+if(sliding)drift+=dt
+else if(was){if(drift>.42){boost=Math.max(boost,Math.min(1.35,drift*.95));ding(500)}drift=0}
+slideYaw+=((sliding?dir*.32:0)-slideYaw)*dt*7
+let target=dir*(sliding?1.08:boost?.74:.91)+Math.atan(slope(me.d))*(1-Math.abs(dir))*.37
 angle+=(target-angle)*(1-Math.exp(-dt*5.6))
 let speed=boost?46:slow?14:28
-me.v=clamp(me.v+dt*(brake?-38:boost?32:gas?14:-7),0,Math.max(speed,me.v-28*dt))
+me.v=clamp(me.v+dt*(sliding?-3:brake?-38:boost?32:gas?14:-7),0,Math.max(speed,me.v-28*dt))
 me.yaw=angle;me.x+=sin(angle)*me.v*dt;me.d=Math.min(L,me.d+cos(angle)*me.v*dt)
 let x=me.x-center(me.d)
 if(turn<10&&me.d>=gate(turn)){
 let q=deck[turn],k=clamp(Math.round(x/8),-1,1);me.path=k
-if(q.opts[k+1]===q.a){me.correct++;boost=2.35;slow=0;flash('✓ '+q.a+'　捷徑加速！')}
-else{miss.push(q);if(!shield){slow=2.7;boost=0}flash('答案　'+q.a+(shield?'　護盾！':'　繞路'));shield=false}
+if(q.opts[k+1]===q.a){chain++;ding(650+chain*20);me.correct++;boost=2.35;slow=0;flash('✓ '+q.a+'　捷徑加速！')}
+else{chain=0;ding(155);miss.push(q);if(!shield){slow=2.7;boost=0}flash('答案　'+q.a+(shield?'　護盾！':'　繞路'));shield=false}
 turn++;signs()
 }
 let split=turn&&me.d-gate(turn-1)<72,ref=split?surface(me.d,me.path):center(me.d),edge=split?3.15:11.05
 if(Math.abs(me.x-ref)>edge){me.x=ref+Math.sign(me.x-ref)*edge;me.v=Math.max(0,me.v-dt*(split?3:22))}
 let j=Math.round((me.d-84)/300)
-if(j>=0&&j<10&&picked!==j&&Math.abs(me.d-(84+j*300))<2.2&&Math.abs(x-Math.round(x/7)*7)<2.1){picked=j;if(!held){held=['氮氣','護盾','火箭'][Math.floor(Math.random()*3)];flash('獲得 '+held)}}
-if(me.d>=L){me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<h1>衝線！</h1><b>'+me.correct+' / 10　・　'+(elapsed/1000).toFixed(1)+' 秒</b><div id=finish></div><p>'+miss.map(q=>q.t+' → '+q.a).join('　')+'</p><button onclick="location.reload()">回大堂</button><p><small>房主請等待所有人完成</small></p>'}
+if(j>=0&&j<10&&picked!==j&&Math.abs(me.d-(84+j*300))<2.2&&Math.abs(x-Math.round(x/7)*7)<2.1){picked=j;if(!held){held=['氮氣','護盾','火箭'][Math.floor(Math.random()*3)];ding(420);$('item').animate?.([{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],350)}}
+if(me.d>=L){ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<h1>衝線！</h1><b>'+me.correct+' / 10　・　'+(elapsed/1000).toFixed(1)+' 秒</b><div id=finish></div><p>'+miss.map(q=>q.t+' → '+q.a).join('　')+'</p><button onclick="location.reload()">回大堂</button><p><small>房主請等待所有人完成</small></p>'}
 }
 function update(t,dt){
 let elapsed=Date.now()+offset-start
@@ -214,29 +299,38 @@ if(i!==s.me){
 if(solo){if(elapsed>0&&!p.done){p.v=14+i*1.45+sin(t*.001+i)*2;p.d=Math.min(L,p.d+p.v*dt);if(p.d===L)p.done=elapsed;p.x=surface(p.d,i%3-1)*1+(i%2-.5)*1.9;p.yaw=Math.atan(slope(p.d));p.correct=Math.floor(p.d/300)}}
 else{let u=s.players[i];for(let k of ['x','d','yaw'])p[k]+=(u[k]-p[k])*Math.min(1,dt*11);p.done=u.done;p.correct=u.correct;p.v=u.v}
 }
-let a=cars[i];a.visible=i===s.me||(!p.done&&Math.abs(p.d-me.d)<155&&Math.hypot(p.x-me.x,p.d-me.d)>2.4);a.position.set(p.x,0,-p.d);a.rotation.y=-p.yaw;a.rotation.z=-.035*p.yaw;a.wheels.forEach(w=>w.rotation.x-=p.v*dt*2)
+let a=cars[i];a.visible=i===s.me||(!p.done&&Math.abs(p.d-me.d)<155&&Math.hypot(p.x-me.x,p.d-me.d)>2.4);a.position.set(p.x,0,-p.d);a.rotation.y=-p.yaw-(p===me?slideYaw:0);a.fire.forEach(f=>{f.visible=p===me&&boost>0;f.scale.y=.98+.25*sin(t*.043)});a.rotation.z=-.035*p.yaw;a.wheels.forEach(w=>w.rotation.x-=p.v*dt*2)
 })
 let j=Math.max(0,Math.ceil((me.d-89)/300))
 boxes.forEach((m,i)=>{let z=84+j*300;m.visible=j<10&&j!==picked;m.position.set(center(z)+(i-1)*7,1.45+.23*sin(t*.005),-z);m.rotation.y=t*.003})
 let q=deck[turn],left=gate(turn)-me.d,ix=clamp(Math.round((me.x-center(me.d))/8)+1,0,2)
-let ui=elapsed<0?'準備　'+Math.ceil(-elapsed/1000):t<until?notice:q&&left<160?q.t+'<div id=options>'+q.opts.map((v,i)=>'<span style="color:'+(i===ix?'#ffdc48':'white')+'">'+['↖','↑','↗'][i]+v+'</span>').join('')+'</div><div style="font-size:15px">'+Math.ceil(left)+' m</div>':me.v<1?'按住油門起步':turn===10?'終點直路':''
+if(q&&left<160&&notice.startsWith('獲得'))until=0;let ui=elapsed<0?'準備　'+Math.ceil(-elapsed/1000):t<until?notice:q&&left<160?q.t+'<div id=options>'+q.opts.map((v,i)=>'<span style="color:'+(i===ix?'#10233d;background:#ffdc48':'white')+'">'+['↖','↑','↗'][i]+v+'</span>').join('')+'</div><div style="font-size:15px">'+Math.ceil(left)+' m</div>':me.v<1?'按住油門起步':turn===10?'終點直路':''
 if(ui!==lastUI){$('prompt').innerHTML=ui;lastUI=ui}
 let ranks=[...players].sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:b.d-a.d)
 let rank=ranks.map((p,i)=>'<div style="color:'+(p===me?'#ffda50':'white')+'">'+(i+1)+'　'+(p===me?'你':nick[p.c]+(p.i+1))+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(p.d)+'m')+'</div>').join('')
 if(rank!==lastRank||ended&&!$('finish').innerHTML){$(ended?'finish':'rank').innerHTML=rank;lastRank=rank}
 let speed=Math.floor(me.v*3.6)+' km/h　'+me.correct+'/10'
 if(speed!==lastSpeed){$('speed').textContent=speed;lastSpeed=speed}
-let item=held|| (shield?'已防護':'道具箱');if($('item').textContent!==item)$('item').textContent=item
-let aim=Math.atan(slope(me.d))*.65+me.yaw*.35
+let item=held?held+' ⚡':(shield?'已防護':'道具箱');if($('item').textContent!==item)$('item').textContent=item
+$('progress').style.width=me.d/L*100+'%'
+let dr=sliding?(drift>.42?'放開煞車　⚡':'甩尾蓄力…'):boost?'⚡ 加速中':slow?'繞路中':chain>1?chain+' 連對':''
+if($('drift').textContent!==dr)$('drift').textContent=dr
+if(volume) {volume.gain.value=sound&&!ended&&me.v>0?.026:0;engine.frequency.value=48+me.v*2.5+sin(t*.026)*2}
+let aim=Math.atan(slope(me.d+7))*.66+me.yaw*.22
+if(left<55&&turn<10)aim=aim*.48+.52*Math.atan2(center(gate(turn))-me.x,left+11)
 cam.position.set(me.x-sin(aim)*7,4.45,-me.d+cos(aim)*7);cam.lookAt(me.x+sin(aim)*9,1.25,-me.d-9)
-cam.fov+=((boost?72:59)-cam.fov)*dt*5;cam.updateProjectionMatrix()
+cam.rotateZ(-slideYaw*.11);cam.fov+=((boost?72:59)-cam.fov)*dt*5;cam.updateProjectionMatrix()
 }
 let prev=0
+let frames=[],scaled=false
 function frame(t){
+if(live&&!scaled&&frames.length<70){frames.push(t-prev);if(frames.length===70&&frames.slice(15).filter(n=>n>46).length>25){scaled=true;R.setSize(Math.round(R.domElement.width*.74),Math.round(R.domElement.height*.74),false)}}
 requestAnimationFrame(frame);if(t-prev<30)return;let dt=Math.min(.075,(t-prev)/1000);prev=t
-if(!live){let a=cars[col];a.position.set(center(26),0,-26);a.rotation.y=-.7+.12*sin(t*.001);cam.position.set(a.position.x-2,2.85,-18.4);cam.lookAt(a.position.x-(innerWidth>innerHeight?2.8:0),1.12,-26)}
+if(!live){let a=cars[col];a.position.set(center(26),0,-26);a.rotation.y=-.93+.13*sin(t*.001);cam.position.set(a.position.x-3.45,2.45,-19.0);cam.lookAt(a.position.x-(innerWidth>innerHeight?2.95:0),1.34,-26)}
 else update(t,dt)
 falls.forEach((a,i)=>{a.position.y=4+(t*.026+i*17)%29})
+sky.position.copy(cam.position)
+for(let i=0;i<58;i++){let z=(t*.003+i*4.71)%52;dummy.position.set(cam.position.x+sin(i*4.81+t*.0007)*17,1+(i*3.71-t*.001%13+13)%13,cam.position.z-z);dummy.rotation.set(i+t*.002,i,t*.003+i);dummy.scale.setScalar(1);dummy.updateMatrix();flakes.setMatrixAt(i,dummy.matrix)}flakes.instanceMatrix.needsUpdate=true
 R.render(world,cam)}
 requestAnimationFrame(frame)
 </script></html>
