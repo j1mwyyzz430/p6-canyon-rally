@@ -1,0 +1,164 @@
+<!doctype html><html lang=zh-HK><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>飛瀑峽谷 • 漢字拉力賽</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-user-select:none}body{margin:0;color:white;background:#082a34;font:700 clamp(14px,2vw,20px) system-ui;text-align:center}canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-2}button,select,input{font:inherit;border:0;border-radius:14px;padding:13px 18px;background:#efffff;color:#093440;min-height:48px;cursor:pointer}button:active{transform:scale(.96)}button:disabled{opacity:.6}.yellow{background:#ffdd55;box-shadow:0 4px #cc7822}.glass{background:#092b39ed;border:1px solid #b5fff63b;box-shadow:0 8px 25px #002b3844;border-radius:24px;padding:18px}main{width:min(440px,94vw);margin:5vh 0 0 5vw}h1{font-size:clamp(36px,6vw,68px);font-weight:1000;letter-spacing:-2px;font-style:italic;line-height:1;margin:12px;text-shadow:0 5px #0c5662}b{color:#ffdf65}small{font-size:14px;color:#acf3ed;letter-spacing:1px}p{margin:12px 0}.row{display:flex;gap:9px;justify-content:center;align-items:center;margin:11px 0}.row>*{flex:1;min-width:0}.paint{border-radius:50%;min-height:0;aspect-ratio:1;padding:0;max-width:48px;box-shadow:inset 0 -6px #0003}.on{outline:4px solid white;outline-offset:2px}input{text-align:center;width:140px;user-select:text;-webkit-user-select:text}#warning{color:#ffdc68;background:#082b36;position:fixed;right:8px;bottom:5px;z-index:5}#hud{position:fixed;inset:0;pointer-events:none}#hud button{pointer-events:auto}#task{position:absolute;top:2%;left:17%;width:66%;padding:10px;font-size:clamp(21px,3.4vw,38px)}#bar{height:6px;background:#ffdf65;border-radius:10px;margin-top:6px}#rank{position:absolute;top:2%;left:1%;font-size:clamp(12px,1.6vw,18px);padding:10px;line-height:1.55}#gear{position:absolute;right:1%;top:2%;max-width:15%;padding:10px;font-size:clamp(13px,1.8vw,21px)}#answers{position:absolute;bottom:1.5%;width:96%;left:2%;display:flex;gap:2%}#answers button{width:32%;font-size:clamp(19px,3.3vw,39px);padding:6px 1px;box-shadow:0 5px #115663;border:3px solid white}#answers .sel{background:#ffdc53;border-color:#ffeeb6}#answers .yes{background:#72ffb0}#answers .bad{background:#ff9b89}#message{position:absolute;top:30%;left:50%;transform:translateX(-50%);background:#062c3bef;padding:12px;border-radius:14px;font-size:clamp(19px,3vw,32px);width:max-content;max-width:90%}#message:empty{display:none}#sound{padding:4px;min-height:34px;font-size:16px}#time{font-variant-numeric:tabular-nums}#course{width:100%}#finish{max-height:91vh;overflow:auto}details{padding:8px;text-align:left}summary{cursor:pointer} @media(max-width:630px){main{margin:3vh auto}#rank{top:20%;font-size:12px;padding:5px}#task{left:1%;width:78%}#gear{max-width:19%}.glass{padding:12px}}@media(max-height:570px){main{margin-top:1vh}h1{font-size:33px}.glass{padding:8px}.row,p{margin:6px 0}button,select,input{min-height:38px;padding:6px}}
+</style><canvas id="road" width=1000 height=680></canvas><main id="menu"></main><div id="hud"></div><div id="warning"></div>
+<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script><script>
+const [A,B,P]=[[["🔊 zip3 doi6", "接待", "傲慢", "洋洋得意", "zip3 doi6"], ["🔊 san4 sik1 zi6 joek6", "神色自若", "假裝", "故意", "san4 sik1 zi6 joek6"], ["🔊 ngou6 maan6", "傲慢", "若無其事", "面不改色", "ngou6 maan6"], ["🔊 gaa2 zong1", "假裝", "洋洋得意", "接待", "gaa2 zong1"], ["🔊 joek6 mou4 kei4 si6", "若無其事", "故意", "神色自若", "joek6 mou4 kei4 si6"], ["🔊 joeng4 joeng4 dak1 ji3", "洋洋得意", "面不改色", "傲慢", "joeng4 joeng4 dak1 ji3"], ["🔊 gu3 ji3", "故意", "接待", "假裝", "gu3 ji3"], ["🔊 min6 bat1 goi2 sik1", "面不改色", "神色自若", "若無其事", "min6 bat1 goi2 sik1"], ["扌＋妾＝？", "接", "措", "按", "接待・用手接"], ["彳＋寺＝？", "待", "持", "時", "接待・左邊雙人旁"], ["亻＋敖＝？", "傲", "做", "傢", "傲慢・左邊是人"], ["忄＋曼＝？", "慢", "漫", "饅", "傲慢・左邊豎心旁"], ["亻＋叚＝？", "假", "暇", "蝦", "假裝・左邊是人"], ["壯在上，衣在下", "裝", "壯", "衣", "假裝・下半是衣"], ["艹在上，右在下", "若", "苦", "右", "神色自若・若無其事"], ["氵＋羊＝？", "洋", "樣", "羊", "洋洋得意・三點水"], ["古＋攵＝？", "故", "姑", "古", "故意・右邊反文"], ["音在上，心在下", "意", "音", "思", "故意・洋洋得意"], ["接□", "待", "持", "時", "接待"], ["神色自□", "若", "右", "苦", "神色自若"], ["傲□", "慢", "漫", "曼", "傲慢"], ["假□", "裝", "壯", "衣", "假裝"], ["若無□事", "其", "期", "棋", "若無其事"], ["洋洋□意", "得", "德", "待", "洋洋得意"], ["□意（刻意去做）", "故", "古", "姑", "故意"], ["面不□色", "改", "放", "收", "面不改色"]], [["侍從開門□□", "迎賓", "迎兵", "迎濱", "迎賓 jing4 ban1"], ["□從開門", "侍", "待", "持", "侍從 si6 cung4"], ["晏子□首闊步", "昂", "昨", "仰", "昂首 ngong4 sau2"], ["晏子昂首□□入城", "闊步", "闊布", "擴步", "闊步 fut3 bou6"], ["晏子昂首闊步入□", "城", "成", "誠", "入城 jap6 sing4"], ["大王何出□□？", "此言", "其事", "自若", "此言 ci2 jin4"], ["□國人才可多啊！", "敝", "弊", "幣", "敝國 bai6 gwok3"], ["單是首都□□", "臨淄", "臨滋", "臨知", "臨淄 lam4 zi1"], ["臨淄就有□□條街巷", "三百", "三十", "三千", "三百條街巷"], ["三百條街□", "巷", "港", "行", "街巷 gaai1 hong6"], ["只要人人□□外衣的長袖", "張起", "打開", "穿上", "張起 zoeng1 hei2"], ["外衣的長□", "袖", "油", "抽", "長袖 coeng4 zau6"], ["便□□遍地成陰", "頓時", "當時", "同時", "頓時 deon6 si4"], ["便頓時□地成陰", "遍", "編", "篇", "遍地 pin3 dei6"], ["便頓時遍地成□", "陰", "音", "蔭", "成陰 sing4 jam1"], ["只要大家一□汗水", "揮", "輝", "暉", "揮 fai1・扌＋軍"], ["只要大家一揮□□", "汗水", "雨水", "河水", "汗水 hon6 seoi2"], ["便如同□□一般", "降雨", "下雨", "雨水", "降雨 gong3 jyu5"], ["街道上的□□多得……", "行人", "人人", "人才", "行人 hang4 jan4"], ["多得摩肩接□", "踵", "種", "重", "踵 zung2・足字旁＋重"], ["摩肩□□", "接踵", "接待", "迎賓", "摩肩接踵 mo1 gin1 zip3 zung2"], ["大王怎麼說□□沒有人才呢？", "齊國", "敝國", "楚國", "齊國 cai4 gwok3"], ["大王怎麼說齊國沒有□□呢？", "人才", "行人", "大家", "人才 jan4 coi4"], ["氵＋甾＝？", "淄", "油", "洋", "臨淄・三點水"], ["衤＋由＝？", "袖", "抽", "油", "長袖・衣字旁"], ["氵＋干＝？", "汗", "漢", "旱", "汗水・三點水"]], ["侍從開門迎賓，晏子昂首闊步入城。", "大王何出此言？", "敝國人才可多啊！", "單是首都臨淄就有三百條街巷，", "只要人人張起外衣的長袖，", "便頓時遍地成陰；", "只要大家一揮汗水，", "便如同降雨一般。", "街道上的行人多得摩肩接踵，", "大王怎麼說齊國沒有人才呢？"]];const $=id=>document.getElementById(id),g=$('road').getContext('2d'),colors=['#ff5049','#10bbf1','#ffc825','#a78afa','#50db84','#ff86c2'],names=['赤狐','藍鯨','金虎','紫龍','青蛙','粉兔'],courses=['綜合賽・詞語＋課文','新手賽・聽音＋拆字','進階賽・句子＋讀默'],gifts=['⚡ 加速','🧲 追風','🪂 滑翔'],tips=['多走 55 米','落後追 80 米，領先加 35 米','答錯也可行捷徑'],menu=$('menu'),hud=$('hud')
+let col=0,mode=0,s=null,offset=0,solo=false,live=false,turn=-1,lane=1,steer=1,used=false,deck=[],result=[],phase=0,clock=0,last=0,id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join(''),busy=false,seq=0,received=0
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}
+function poly(c,...p){g.fillStyle=c;g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fill()}
+function oval(x,y,w,h,c){g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,7);g.fill()}
+function pine(x,y,h,c){rect(x-h*.035,y-h*.5,h*.07,h*.5,'#563d30');for(let i=0;i<3;i++){let a=h*(.18+i*.055),b=y-h+i*h*.24;poly(c,x,b,x-a,b+h*.45,x+a,b+h*.45);poly('#ffffff19',x,b,x-a,b+h*.45,x,b+h*.4)}}
+function car(x,y,z,c,num,tilt=0){
+g.save();g.translate(x,y);g.scale(z,z);g.rotate(tilt)
+oval(0,-2,85,14,'#13253688')
+for(let i of [-1,1]){rect(i*62-12,-43,24,47,'#102733');rect(i*62-10,-8,20,5,'#304552')}
+poly(c,-75,-18,-70,-59,-46,-66,-33,-92,33,-92,46,-66,70,-59,75,-18,60,-9,-60,-9)
+poly('#ffeec675',-66,-59,-46,-66,-33,-92,33,-92,48,-66,66,-59)
+poly('#102d42',-43,-65,-30,-87,30,-87,43,-65)
+poly('#559ab7',-36,-70,-28,-85,14,-85,-9,-70)
+rect(-70,-38,140,21,'#102736');rect(-11,-64,22,23,'#fffae7')
+for(let i of [-1,1]){rect(47*i-12,-50,24,11,'#681e2e');rect(47*i-10,-48,20,6,'#ffdf92');rect(48*i-4,-72,8,17,'#173347');oval(39*i,-24,8,6,'#7a8b96');oval(39*i,-24,5,4,'#152839')}
+rect(-78,-76,156,7,'#102736');rect(-78,-78,156,4,c);rect(-19,-36,38,16,'#fff6cf');g.fillStyle='#123244';g.font='bold 14px system-ui';g.textAlign='center';g.fillText('0'+num,0,-23);g.restore()}
+function scene(t){
+let sky=g.createLinearGradient(0,0,0,330);sky.addColorStop(0,'#44b8e1');sky.addColorStop(1,'#fff7cc');rect(0,0,1000,680,sky)
+oval(674,124,62,62,'#fff6bf')
+for(let j=0;j<6;j++){let x=(j*213+t*.005)%1250-120,y=69+j%3*40;for(let i=0;i<5;i++)oval(x+i*26,y,40,13+13*Math.sin(i*.8),'#ffffff91')}
+for(let i=0;i<9;i++){let x=i*140-70,y=107+60*Math.sin(i*4)+70*Math.sin(i*.48);poly('#609eb2',x-186,325,x,y,x+201,325);poly('#88c9ce',x,y,x+201,325,x+30,234);poly('#fff8dc',x,y,x-41,y+(325-y)*.22,x,y+21,x+40,y+(325-y)*.21)}
+rect(0,290,1000,390,'#32b6bf')
+poly('#2e6765',0,86,192,130,280,218,390,287,0,430)
+poly('#305867',614,289,733,157,850,159,939,84,1000,59,1000,336)
+for(let i=0;i<14;i++){let x=688+i*26,y=i<8?163+(i%3)*4:142-(i-8)*15;poly(i%2?'#417776':'#38666e',x,y,x+35,y-8,x+31,316,x-22,315);pine(x,y+5,30+(i*37%71),'#195451')}
+for(let i=0;i<3;i++){let x=754+32*i;poly(i%2?'#85e5ed':'#cdffff',x,163,x+31,163,x+47,309,x-12,309);for(let j=0;j<5;j++)rect(x+j*6,168+(t*.13+j*32)%116,3,27,'#ffffffaa')}
+for(let i=0;i<15;i++)oval(735+i*10,306+Math.sin(i+t*.004)*5,23,11+i%4*4,'#edffffbb')
+for(let i=0;i<18;i++)rect(705+(i*79)%310,331+(i*31+t*.02)%98,49,3,'#bcffff93')
+poly('#75ad52',0,291,630,290,1000,519,1000,680,0,680)
+for(let i=0;i<23;i++)pine(i*19,311,52+i*37%130,i%2?'#1e6852':'#338157')
+let bend=live?Math.sin(t*.00067)*65:0
+function pos(d,i){return 500+bend*(1-d)+i*(57+350*d+78*Math.sin(d*3.14)*phase)}
+function strip(i,a,b,w,c){let x=pos(a,i),y=pos(b,i),u=17+175*a,v=17+175*b;poly(c,x-u*w,287+a*403,x+u*w,287+a*403,y+v*w,287+b*403,y-v*w,287+b*403)}
+for(let i=-1;i<=1;i++)for(let j=0;j<32;j++){let a=j/32,b=(j+1)/32;strip(i,a,b,1.16,(j+Math.floor(t/135))%4<2?'#fff4d5':'#db6548');strip(i,a,b,1.05,'#314654');strip(i,a,b,1,j%2?'#4a606b':'#4b626d')}
+for(let i of [-1,1])for(let j=0;j<10;j++){let d=((j/10+t/4500)%1)**2;pine(500+i*(166+625*d),289+410*d,45+270*d,'#155543')}
+if(!live){car(736,556,1.99,colors[col],1);return}
+for(let i=0;i<3;i++){let d=.05+phase*.44,x=pos(d,i-1),y=287+403*d,w=43+d*141;rect(x-w+5,y-46,6,47,'#254252');rect(x+w-11,y-46,6,47,'#254252');rect(x-w,y-69,w*2,45,i===lane?'#ffda4b':'#0d3e48');g.fillStyle=i===lane?'#123441':'white';g.font='bold '+Math.min(29,w*.44)+'px system-ui';g.textAlign='center';g.fillText(deck[turn].opts[i],x,y-38,w*2-6)}
+for(let p of result)if(p.i!==s.me){let gap=p.dist-result.find(r=>r.i===s.me).dist;let d=.5-Math.max(-.14,Math.min(.34,gap/800))-(p.i%3)*.055;car(pos(d,(p.i%2?1:-1)*(.50+p.i*.095)),287+d*399,.29+d*.47,colors[p.c],p.i+1)}
+steer+=(lane-steer)*.18
+if(used)for(let i of [-1,1])poly('#ffdf55',500+(steer-1)*332+i*45,551,500+(steer-1)*332+i*70,551,500+(steer-1)*332+i*60,581+Math.random()*13)
+car(500+(steer-1)*332,554,1.18,colors[s.players[s.me].c],s.me+1,(lane-steer)*.13)
+}
+function home(){
+live=false;s=null;hud.innerHTML='';menu.style.display='block';menu.innerHTML='<div class=glass><small>◆　漢字拉力賽　 /　 01　◆</small><h1>飛瀑峽谷</h1><b>12 個岔口　・　2–6 人同場</b><p>點左、中、右轉線，答啱抄近路！</p><div class=row>'+colors.map((c,i)=>'<button aria-label="'+names[i]+'" class="paint '+(i===col?'on':'')+'" style="background:'+c+'" onclick="col='+i+';home()"></button>').join('')+'</div><p>車手　'+names[col]+'</p><select id=course onchange="mode=+this.value">'+courses.map((x,i)=>'<option value='+i+(i===mode?' selected':'')+'>'+x+'</option>').join('')+'</select><div class=row><button class=yellow onclick="openRoom()">建立房間</button><button onclick="practice()">單人試跑</button></div><div class=row><input id=pin inputmode=numeric maxlength=6 placeholder="六位房號"><button onclick="openRoom(true)">加入比賽</button></div><small>自動前進　／　每三題送一件道具</small></div>'
+}
+let room='',timer,queue=Promise.resolve()
+let host,pe,conn,peers=[]
+function show(v){
+if(v.error){$('warning').textContent=v.error;return}
+if(solo)return
+s=v;if(v.echo)offset=v.now-(Date.now()+v.echo)/2
+if(!s.start)lobby();else if(!live&&turn===-1)begin()
+}
+function handle(i,v){
+let j=v.turn,l=v.lane,p=host.players[i],t=Date.now()-host.start-j*14000
+if(v.act==='go'&&!i&&!host.start&&host.players.length>1)host.start=Date.now()+5000
+if(v.act==='move'&&Number.isInteger(j)&&j>=0&&j<12&&t>=-200&&t<11500&&[0,1,2].includes(l)){p.lanes[j]=l;if(v.item)p.items[j]=1}
+host.players.forEach((_,k)=>{
+if(v.act==='poll'&&i!==k)return
+let msg={...host,me:k,now:Date.now(),echo:i===k?v.echo:0}
+if(!k)show(msg);else if(peers[k]?.open)peers[k].send(msg)
+})
+}
+function request(act,data={}){
+let v={act,...data,echo:Date.now()}
+if(host)handle(0,v);else if(conn?.open)conn.send(v)
+}
+function openRoom(join=false){
+if(busy)return
+let warn=t=>$('warning').textContent=t,err=()=>warn('連線失敗，請重新整理。校網須允許 PeerJS 及 WebRTC。')
+if(!window.Peer)return err()
+room=join?$('pin').value.trim():String(Math.floor(Math.random()*900000+100000))
+if(!/^\d{6}$/.test(room))return warn('請輸入六位房號')
+busy=true;warn('連線中…')
+let key='canyon6-v1-'+room
+pe=join?new Peer():new Peer(key)
+pe.on('error',err)
+pe.on('open',()=>{
+warn('')
+if(join){
+conn=pe.connect(key,{reliable:true})
+conn.on('data',show);conn.on('close',err);conn.on('error',err)
+conn.on('open',()=>{request('join',{c:col});timer=setInterval(()=>request('poll'),1200)})
+return}
+host={players:[{c:col,lanes:{},items:{}}],code:room,start:0,mode,seed:Math.floor(Math.random()*1e8)}
+request('poll')
+pe.on('connection',a=>{
+let i=-1
+a.on('data',v=>{
+if(!v||typeof v!=='object')return
+if(i<0){
+if(host.start||host.players.length>=6)return a.send({error:'已開賽或滿房'})
+if(v.act!=='join'||!Number.isInteger(v.c)||v.c<0||v.c>5)return
+i=host.players.length;peers[i]=a;host.players.push({c:v.c,lanes:{},items:{}})
+}
+handle(i,v)
+})
+})
+})
+}
+function lobby(){menu.innerHTML='<div class=glass><small>叫其他車手輸入房號</small><h1>'+s.code+'</h1>'+courses[s.mode]+'<p>'+s.players.length+' / 6　已入場</p>'+s.players.map((p,i)=>'<p style="color:'+colors[p.c]+'">●　0'+(i+1)+'　'+names[p.c]+(i===s.me?'　你':'')+'</p>').join('')+(s.me===0?'<button class=yellow onclick="request(\'go\')" '+(s.players.length<2?'disabled':'')+'>全員到齊，出發！</button>':'等待 01 號車手開賽')+'<p><small>房主請保持畫面開啟。每題 11 秒。</small></p></div>'}
+function practice(){solo=true;$('warning').textContent='';s={me:0,start:Date.now()+3000,seed:Date.now()%1e8,mode,players:Array.from({length:6},(_,i)=>({c:(i+col)%6,lanes:{},items:{}}))};offset=0;begin()}
+function begin(){
+let seed=s.seed,random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+function mix(a){a=[...a];for(let i=a.length-1;i;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let take=(a,n)=>mix(a).slice(0,n)
+deck=(s.mode===1?[...take(A.slice(0,8),6),...take(A.slice(8),6)]:s.mode===2?[...take(B.slice(0,5),3),...take(B.slice(5),9)]:[...take(A.slice(0,8),3),...take(A.slice(8),3),...take(B.slice(0,5),2),...take(B.slice(5),4)]).map(([t,x,y,z,h])=>({t,x,h,opts:mix([x,y,z])}))
+if(solo)s.players.slice(1).forEach((p,i)=>deck.forEach((q,j)=>p.lanes[j]=random()<.45+i*.08?q.opts.indexOf(q.x):(q.opts.indexOf(q.x)+1)%3))
+menu.style.display='none';live=true;turn=0;result=scores(0);turn=-1;tick()
+}
+function gift(i,j){return (Math.floor(j/3)+i+s.seed)%3}
+function scores(n){
+let a=s.players.map((p,i)=>({...p,i,dist:0,right:0}))
+for(let j=0;j<n;j++){let lead=Math.max(...a.map(p=>p.dist));for(let p of a){
+let yes=deck[j].opts[p.lanes[j]]===deck[j].x,bonus=0
+if(j%3===0)p.spent=false
+if(p.items[j]&&!p.spent){p.spent=true;bonus=[55,p.dist<lead?80:35,yes?25:100][gift(p.i,j)]}
+p.dist+=(yes?200:100)+bonus;p.right+=+yes
+}}
+return a.sort((a,b)=>b.dist-a.dist||b.right-a.right)}
+function ranking(a){return a.map((p,i)=>'<div style="color:'+(p.i===s.me?'#ffdf65':'white')+'">'+(i&&p.dist===a[i-1].dist&&p.right===a[i-1].right?'＝':i+1)+' <span style="color:'+colors[p.c]+'">●</span> '+(p.i===s.me?'你':'0'+(p.i+1))+'　'+p.dist+'m</div>').join('')}
+function speak(){if(!window.speechSynthesis)return;let q=deck[turn],u=new SpeechSynthesisUtterance(q.t.startsWith('🔊')?q.x:q.t.replace(/□+/g,'，唔，'));u.lang='zh-HK';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function send(){
+let j=turn,m=lane,item=used
+if(solo){s.players[0].lanes[j]=m;if(item)s.players[0].items[j]=1}
+else queue=queue.then(()=>request('move',{turn:j,lane:m,item}))
+}
+function choose(i){if(clock<0||clock>=11000)return;lane=i;send()}
+function use(){if(clock<0||clock>=11000||used||spent())return;used=true;send()}
+function spent(){return turn%3!==0&&result.find(p=>p.i===s.me).spent}
+function tick(){
+let elapsed=Date.now()+offset-s.start,j=Math.max(0,Math.floor(elapsed/14000))
+if(j>=12){finish();return}
+clock=elapsed-j*14000;phase=Math.min(1,Math.max(0,clock/11000))
+if(j!==turn){
+turn=j;lane=1;used=false;let q=deck[j]
+hud.innerHTML='<div id=rank class=glass></div><div class=glass id=task><small>第 '+(j+1)+' / 12 關　<b id=time></b>　<button id=sound onclick="speak()">🔊 朗讀</button></small><div>'+q.t+'</div><div id=bar></div></div><button id=gear class=yellow onclick="use()"></button><div id=message></div><div id=answers>'+q.opts.map((x,i)=>'<button onclick="choose('+i+')">'+['↖','↑','↗'][i]+' '+x+'</button>').join('')+'</div>';last=-1
+}
+if(clock>=0&&last===-1){last=0;send();if(deck[j].t.startsWith('🔊'))speak()}
+let locked=clock>=11000,q=deck[j]
+result=scores(j+(locked?1:0));let p=s.players[s.me],correct=q.opts[p.lanes[j]]===q.x,k=gift(s.me,j)
+function set(k,v){if($(k)._value!==v){$(k).innerHTML=v;$(k)._value=v}}
+set('rank',ranking(result));set('time',locked?'鎖定':Math.ceil((11000-Math.max(0,clock))/1000)+' 秒')
+$('bar').style.width=(100-phase*100)+'%'
+set('gear',used?'已使用':spent()?'等待補給':gifts[k]+'<br><span style="font-size:13px">'+tips[k]+'</span>')
+$('gear').disabled=used||spent()||locked||clock<0
+set('message',clock<0?'準備起步　'+Math.ceil(-clock/1000):locked?(correct?'✅ 捷徑！':'再記一次')+'　<b>'+q.x+'</b><br><small>'+q.h+'</small>':'')
+Array.from($('answers').children).forEach((b,i)=>b.className=locked?(q.opts[i]===q.x?'yes':i===lane?'bad':''):i===lane?'sel':'')
+}
+function finish(){
+live=false;clearInterval(timer);timer=null;hud.innerHTML='';menu.style.display='block';let a=scores(12),p=a.find(v=>v.i===s.me)
+menu.innerHTML='<div id=finish class=glass><small>🏁　'+(solo?'試跑・電腦對手':'全場成績')+'</small><h1>完成賽事</h1><b>答對 '+p.right+' / 12　・　'+p.dist+' 米</b><p>'+ranking(a)+'</p><details open><summary>錯題維修站</summary>'+deck.map((q,i)=>q.opts[p.lanes[i]]===q.x?'':'<p>'+q.t+' → <b>'+q.x+'</b></p>').join('')+'</details><button class=yellow onclick="location.reload()">再跑一場</button></div>'
+}
+document.addEventListener('keydown',e=>{if(live){let i=['ArrowLeft','ArrowUp','ArrowRight'].indexOf(e.key);if(i>=0)choose(i);if(e.code==='Space')use()}})
+let prev=0,dist=0
+function frame(t){if(t-prev>32){if(live)tick();dist+=Math.min(70,t-prev)*(live?(used?1.65:1):.12);scene(dist);prev=t}requestAnimationFrame(frame)}
+home();requestAnimationFrame(frame)
+</script></html>
