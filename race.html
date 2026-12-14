@@ -192,7 +192,7 @@ body#arena #teacher:not([hidden]){right:82px;color:#ffe370}
 @media(orientation:portrait){#hud #prompt.replay #options span{font-size:3.7vw;padding:3px}}
 </style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
-<button aria-label="聲音" id=mute onclick="sound=!sound;applyLevels();this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span></div><div id="region"></div>
+<button aria-label="聲音" id=mute onclick="sound=!sound;applyLevels();this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span><span id="pullTag" style="display:block;color:#7fffee;font:800 clamp(12px,1.6vw,20px) system-ui"></span></div><div id="region"></div>
 <div id="courier"><svg viewBox="0 0 200 126"><g stroke="#092346" stroke-width="4" stroke-linejoin="round"><path fill="#6cffff" d="M62 64Q14 26 5 48Q11 81 57 83M138 64Q186 26 195 48Q189 81 143 83"/><path fill="#fff" d="M56 73Q49 21 96 25Q147 17 144 73L131 106H70Z"/><path fill="#ffd444" d="M53 52Q56 24 97 22Q141 16 151 52Z"/><path d="M99 25V13M57 81L41 108M144 81L159 108"/><rect fill="#102546" x="61" y="50" width="79" height="34" rx="17"/><circle cx="99" cy="11" r="7" fill="#ff5f6d"/></g><path stroke="#6ffff9" stroke-width="6" stroke-linecap="round" fill="none" d="M76 70q6-14 12 0M112 70q6-14 12 0"/></svg><b id="lapmsg"></b></div>
 <div id=progress></div><div id=drift></div><div id=rank></div><div id=hits></div><div id=prompt></div><div id=stick><div id=nub></div></div><button aria-label="油門" id=gas>油門<br>W</button><button aria-label="煞車" id=brake>煞車<br>S</button><button aria-label="道具" id=item>道具<br>空白鍵</button><div id=speed></div></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -599,18 +599,38 @@ function currency(){
  }
  for(let o of [coinMesh,coinEdge]){o.frustumCulled=false;o.count=0;world.add(o)}
 }
-function moneyRun(t){
- let n=0
+const pulling=new Map()
+let magnetCount=0,magnetLabel='',pendingBoost=false
+function moneyRun(t,dt){
+ let n=0,gained=0
+ const target=cars[s.me].position
  for(let c of coinPaths){
-  let dz=c.d-me.d
-  if(dz>235||dz< -7||coinTaken.has(c))continue
-  if(Math.abs(dz)<5&&Math.abs(c.x-me.x)<(magnet?24:2.8)){
-   collect(1);coinTaken.add(c);continue
+  const dz=c.d-me.d
+  if(coinTaken.has(c))continue
+  let flight=pulling.get(c)
+  if(!flight){
+   if(dz>235||dz< -7)continue
+   if(magnet>0&&dz<=110){
+    flight={from:spinPoint(c.x,altitude(c.d)+1.7,c.d),age:0,span:.24+Math.max(0,dz)*.0035}
+    pulling.set(c,flight)
+   }else if(Math.abs(dz)<5&&Math.abs(c.x-me.x)<2.8){
+    collect(1);coinTaken.add(c);continue
+   }
   }
-  dummy.position.copy(spinPoint(c.x,altitude(c.d)+1.7+.16*sin(t*.004+c.d),c.d))
-  dummy.rotation.set(0,t*.003+c.d*.012,0);dummy.scale.setScalar(1.04);dummy.updateMatrix()
+  let size=1.04
+  if(flight){
+   const u=Math.min(1,(flight.age+=dt)/flight.span)
+   if(u>=1){pulling.delete(c);coinTaken.add(c);gained++;continue}
+   dummy.position.lerpVectors(flight.from,target,1-(1-u)**2)
+   dummy.position.y+=Math.sin(PI*u)*3.8+u*1.8
+   size+=.66*sin(PI*u)
+  }else dummy.position.copy(spinPoint(c.x,altitude(c.d)+1.7+.16*sin(t*.004+c.d),c.d))
+  dummy.rotation.set(0,flight?.58*sin(t*.012):t*.003+c.d*.012,0);dummy.scale.setScalar(size);dummy.updateMatrix()
   coinMesh.setMatrixAt(n,dummy.matrix);dummy.rotateX(PI/2);dummy.updateMatrix();coinEdge.setMatrixAt(n++,dummy.matrix)
  }
+ if(gained){magnetCount+=gained;collect(gained)}
+ const label=magnet||pulling.size?'🧲 '+Math.ceil(magnet)+'s  +'+magnetCount:''
+ if(label!==magnetLabel){$('pullTag').textContent=magnetLabel=label}
  for(let o of [coinMesh,coinEdge]){o.count=n;o.instanceMatrix.needsUpdate=true}
 }
 const terrainBand=(d,a,b,len)=>smooth((d-a)/len)*(1-smooth((d-b+len)/len))
@@ -774,7 +794,7 @@ function routePlay(t,dt){
   if(padUsed.has(p)||Math.abs(p.d-me.d)>10||Math.abs(me.x-surface(me.d,p.lane))>5.3)continue
   padUsed.add(p)
   if(p.cloud){hop=1.28;guard=Math.max(guard,1.28)}
-  if(p.current){magnet=Math.max(6,magnet);collect(2)}
+  if(p.current){if(!magnet)magnetCount=0;magnet=Math.max(6,magnet);collect(2)}
   else if(!braking)boost=Math.max(1.25,boost)
   ding(p.cloud?776:590)
  }
@@ -1003,7 +1023,7 @@ function shell(type,opponents){
  discs.push({group,type,seek,returning,fire,target,dir,d:distance(me),x:me.x-center(me.d),dx:Math.sign(angle||1)*25,life:0,hits:new Set()})
 }
 function raceFX(dt,t){
- roll(dt);radar(t);moneyRun(t)
+ roll(dt);radar(t);moneyRun(t,dt)
  {hop=Math.max(0,hop-dt);phantom=Math.max(0,phantom-dt);shark=Math.max(0,shark-dt);gold=Math.max(0,gold-dt);inkLife=Math.max(0,inkLife-dt)}
  if(star||phantom||auto)inkLife=0
  $('ink').style.opacity=Math.min(.93,inkLife*1.8)
@@ -1053,7 +1073,7 @@ function chooseLap(n){if(!live){laps=n;teacher?desk():home()}}
 function lapMenu(){return '<div class="row presets laps">'+[1,2,3].map(n=>'<button class="'+(n===laps?'go':'')+'" onclick="chooseLap('+n+')">'+n+' ×</button>').join('')+'</div>'}
 function nextLap(){
  let lateral=clamp(me.x-center(L),-13,13)
- me.lap++;padUsed.clear();coinTaken.clear();incomingInk=1750;inkLife=0;announce((me.lap+1===laps?'FINAL  ':'LAP  ')+(me.lap+1)+' / '+laps);me.d=0;me.x=center(0)+lateral;turn=0;me.path=0
+ me.lap++;padUsed.clear();coinTaken.clear();pulling.clear();incomingInk=1750;inkLife=0;announce((me.lap+1===laps?'FINAL  ':'LAP  ')+(me.lap+1)+' / '+laps);me.d=0;me.x=center(0)+lateral;turn=0;me.path=0
  viewYaw=me.yaw=Math.atan(slope(0));angle=slideYaw=0;endSlide(false)
  picked=lastRing=trickJump=-1;lastPatch=null;trackPos.array.fill(0);trackPos.needsUpdate=true
  for(let o of rings)o.ring.visible=o.gem.visible=true
@@ -1159,9 +1179,10 @@ let ctx=sheet.getContext('2d');ctx.fillStyle='#ffdb62';ctx.fillRect(0,0,192,192)
 })}
 function flash(t){notice=t;until=performance.now()+(t.startsWith('獲得')?700:1120)}
 let rescue=0,flip=false,guard=0,magnet=0
-function recover(roll){endSlide(false);braking=false;brakeLoad=0;rescue=1.5;flip=roll;boost=slow=drift=0;me.v=0;ding(90)}
+function recover(roll){pendingBoost=false;endSlide(false);braking=false;brakeLoad=0;rescue=1.5;flip=roll;boost=slow=drift=0;me.v=0;ding(90)}
 function use(){
- if(teacher||!live||ended||rescue||braking||Date.now()+offset<start)return
+ if(teacher||!live||ended||rescue||Date.now()+offset<start)return
+ if(braking&&(['氮氣','三連焰','金焰','火箭'].includes(held)||(!held&&gold))){pendingBoost=true;return}
  let el=$('item')
  if(!held&&gold>0){boost=Math.max(boost,1.35);ding(880);return}
  if(!held){el.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],160);return}
@@ -1198,7 +1219,7 @@ function use(){
  case '火箭':auto=true;endSlide(false);slow=boost=angle=0;break
  case '旋風':{let p=rivals.sort((a,b)=>Math.abs(distance(a)-distance(me))-Math.abs(distance(b)-distance(me)))[0];if(p){hitCPU(p,2.1);burst(p,'🌀')}break}
  case '護盾':shield=true;break
- case '磁石':magnet=24;break
+ case '磁石':magnetCount=0;magnet=24;break
  case '冰晶':rivals.forEach(p=>hitCPU(p,1.45));reportHit('❄️',rivals.length);break
  case '雷電':if(rivals[0]){hitCPU(rivals[0],3.9);burst(rivals[0],'⚡')}break
  case '星核':star=8;slow=0;break
@@ -1274,6 +1295,7 @@ function control(dt){
  if(air&&trick&&!wasBrake&&trickJump!==air&&me.d-air<240){trickStart=performance.now();trickJump=air;ding(540)}
  wasBrake=trick
  braking=!!(pedal&&!air)
+ if(!braking&&pendingBoost){pendingBoost=false;use()}
  boost=Math.max(0,boost-dt);slow=Math.max(0,slow-dt)
  if(braking)boost=0
  if(!auto&&!sliding&&hand&&!braking&&gas&&!slow&&!air&&Math.abs(dir)>.24&&me.v>17){
@@ -1420,7 +1442,7 @@ if(ammo.length)$('item').dataset.ammo=ammo.length+1;else delete $('item').datase
 let item=getItem(reel?keysOf[(spinIndex*7+1)%keysOf.length]:held||(gold?'金焰':''));if($('item')._icon!==item){$('item').ariaLabel=held||'道具';$('item').innerHTML=item;$('item')._icon=item;$('item').style.background=held?'#025884':'#09233bd9'}
 $('progress').style.width=me.d/L*100+'%'
 const spark=tiers[stage]
-let dr=shark?'🦈 '+Math.ceil(shark):phantom?'👻 '+Math.ceil(phantom):gold?'☄️ '+Math.ceil(gold):rescue?'':auto?'🚀':star?'🌟 '+Math.ceil(star):braking?'▼':sliding?'◆'.repeat(stage)+'◇'.repeat(3-stage):shield?'🛡️':guard>0?'🛟':magnet?'🧲 '+Math.ceil(magnet):boost?'⚡':slow?'▼':chain>1?'× '+chain:''
+let dr=shark?'🦈 '+Math.ceil(shark):phantom?'👻 '+Math.ceil(phantom):gold?'☄️ '+Math.ceil(gold):rescue?'':auto?'🚀':star?'🌟 '+Math.ceil(star):braking?'▼':sliding?'◆'.repeat(stage)+'◇'.repeat(3-stage):shield?'🛡️':guard>0?'🛟':boost?'⚡':slow?'▼':chain>1?'× '+chain:''
 if($('drift').textContent!==dr){$('drift').textContent=dr;$('drift').style.color=braking?'#ff6553':sliding?spark:'#78faff'}
 stick.classList.toggle('skid',sliding)
 stick.style.setProperty('--spark',spark)
