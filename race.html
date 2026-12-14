@@ -1469,7 +1469,7 @@ function gateLogin(){
   e.preventDefault()
   let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('pass').value))),x=>x.toString(16).padStart(2,'0')).join('')
   if(!$('pass'))return
-  if(hash!=='1db54f6a2bf6e85f3fb38b615809e29f4c5c05744d56a8bf1648155de68389b6'){$('pass').value='';$('pass').placeholder='PIN 有誤';return}
+  if(hash!=='9f9b1ae8286cfe364f2fec5578d0bf10e2b8486464549bbcc80253d09ed962f3'){$('pass').value='';$('pass').placeholder='PIN 有誤';return}
   $('pass').blur();teacher=true;desk()
  }
 }
