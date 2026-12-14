@@ -305,7 +305,7 @@ async function login(){
 let pin=$('pass').value
 let hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pin))),x=>x.toString(16).padStart(2,'0')).join('')
 if(hash!=='1db54f6a2bf6e85f3fb38b615809e29f4c5c05744d56a8bf1648155de68389b6')return $('pass').value='', $('pass').placeholder='請重試'
-teacher=true;desk()
+teacher=true;credential=pin;desk()
 }
 function desk(){menu.innerHTML='<small>DIRECTOR　/　教師台</small><h2>'+titles[course]+'</h2>'+maps()+'<button class=go onclick="openRoom()">開放入場　→</button><p><button onclick="location.reload()">返回</button></p>'}
 function gateLogin(){menu.innerHTML='<h2>教師登入</h2><div class=row><input type=password inputmode=numeric placeholder="PIN" id=pass><button onclick="login()">登入</button></div><button onclick="home()">返回</button>'}
@@ -400,6 +400,7 @@ if(peers[k]?.open)peers[k].send(msg)
 })
 }
 function request(act,data={}){
+if(quick){if(act==='move')moveState=data;else if(act==='go')syncRoom('go');else if(act==='pulse')boost=1.8;return}
 let v={act,...data,echo:Date.now()}
 if(host)handle(-1,v);else if(conn?.open)conn.send(v)
 }
@@ -410,7 +411,7 @@ if(!/^\d{6}$/.test(code))return $('warn').textContent='請先輸入同一個六�
 stopJoin();$('warn').textContent='';trial=true;solo=true
 s={me:0,start:Date.now()+3500,course,seed:Number(code),players:[racer(col,0)]};offset=0;begin()
 }
-function openRoom(join=false){
+function openRoom(join=false){if(quick&&teacher)return enterQuick();
 if(busy||(!join&&!teacher))return
 room=join?$('pin').value.normalize('NFKC').trim():String(Math.floor(Math.random()*900000+100000))
 let warn=t=>$('warn').textContent=t
@@ -539,7 +540,7 @@ turn++;signs()
 let split=turn&&me.d-gate(turn-1)<72,ref=split?surface(me.d,me.path):center(me.d),edge=split?3.15:11.05
 if(Math.abs(me.x-ref)>edge){me.x=ref+Math.sign(me.x-ref)*edge;me.v=Math.max(0,me.v-dt*(split?3:22))}
 let j=Math.round((me.d-84)/300)
-if(j>=0&&j<10&&picked!==j&&Math.abs(me.d-(84+j*300))<2.2&&!ramp(me.d)&&Math.abs(x-Math.round(x/7)*7)<2.1){picked=j;if(!held){held=['氮氣','護盾','火箭','旋風'][Math.floor(Math.random()*4)];ding(420);$('item').animate?.([{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],350)}}
+if(j>=0&&j<10&&picked!==j&&Math.abs(me.d-(84+j*300))<2.2&&!ramp(me.d)&&Math.abs(x-Math.round(x/7)*7)<2.1){picked=j;if(!held){held=['氮氣','護盾','火箭','旋風'][Math.floor(Math.random()*(quick?3:4))];ding(420);$('item').animate?.([{transform:'scale(.75)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],350)}}
 if(me.d>=L){ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<h1>衝線！</h1><b>'+me.correct+' / 10　・　'+(elapsed/1000).toFixed(1)+' 秒</b><div id=finish></div><p>'+miss.map(q=>q.t+' → '+q.a).join('　')+'</p><button onclick="location.reload()">回大堂</button><p><small>完成後請向老師展示成績</small></p>'}
 }
 function update(t,dt){
@@ -602,4 +603,49 @@ sky.position.copy(cam.position)
 for(let i=0;i<58;i++){let z=(t*.003+i*4.71)%52;dummy.position.set(cam.position.x+sin(i*4.81+t*.0007)*17,cam.position.y-4+(i*3.71-t*.001%13+13)%13,cam.position.z-z);dummy.rotation.set(i+t*.002,i,t*.003+i);dummy.scale.setScalar(1);dummy.updateMatrix();flakes.setMatrixAt(i,dummy.matrix)}flakes.instanceMatrix.needsUpdate=true
 R.render(world,cam);if(live&&!solo)sendView(t)}
 requestAnimationFrame(frame)
+const qp=new URLSearchParams(location.search),quick=qp.get('room')||qp.get('desk')
+let identity='',waiting=false,moveState=null,seen='',credential='',quickTimer,connectedOnce=false
+function enterQuick(){
+room=quick
+if(!identity){
+identity=Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+try{let key='cup'+room+(teacher?'teacher':'student');identity=sessionStorage[key]||identity;sessionStorage[key]=identity}catch{}
+}
+$('teacher').hidden=true
+menu.innerHTML='<small>SKY RALLY</small><h1>'+room+'</h1><p>正在入房…</p>'
+syncRoom(teacher?'desk':'join')
+}
+async function syncRoom(act){
+if(solo)return
+if(waiting){if(act==='go'||act==='reset')setTimeout(()=>syncRoom(act),180);return}
+waiting=true;clearTimeout(quickTimer)
+let controller=new AbortController(),alarm=setTimeout(()=>controller.abort(),6500),ts=Date.now()
+try{
+let resp=await fetch('https://p6-canyon-rally-6248.j1mwyyzz.chatgpt.site/relay',{method:'POST',credentials:'omit',signal:controller.signal,body:JSON.stringify({act,id:identity,code:'R'+room,c:col,course,pin:act==='desk'?credential:undefined,move:act==='move'?moveState:undefined})})
+let v=await resp.json()
+if(v.error)throw Error(v.error)
+connectedOnce=true;$('warn').textContent=''
+if(solo)return
+if(act==='reset'||(live&&!v.start)){location.reload();return}
+let time=v.now-(ts+Date.now())/2
+if(!live)offset=time
+if(course!==v.course)build(v.course)
+s=v
+if(!v.start){
+let st=JSON.stringify([v.players,v.course])
+if(seen!==st){seen=st;lobby();if(!teacher)menu.innerHTML+='<button onclick="audio();this.textContent=String.fromCodePoint(9989)">🔊</button>'}
+}else if(teacher){
+let list=v.players.map((p,i)=>({...p,i})).sort((a,b)=>a.done&&b.done?a.done-b.done:b.d-a.d)
+if(!monitoring){monitoring=true;menu.hidden=true;$('director').hidden=false;$('director').innerHTML='<h2>🏁 '+titles[course]+'　'+room+'</h2><p id=tt></p><div id=board></div><button onclick="if(confirm(\'全員回到起點？\'))syncRoom(\'reset\')">再來一場</button>'}
+$('tt').textContent=Math.ceil((v.now-v.start)/1000)+' s'
+$('board').innerHTML=list.map((p,i)=>'<div class=lane style="height:9vh"><span>'+(i+1)+'　'+nick[p.c]+'　✓ '+p.correct+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(p.d)+'m')+'</span><div><i style="width:'+100*p.d/L+'%;background:'+paints[p.c]+'"></i></div></div>').join('')
+}else if(!live)begin()
+}catch(e){
+$('warn').textContent=/[一-龥]/.test(e.message)?e.message:'未連到伺服器，正在重試…'
+if(!connectedOnce&&!teacher)menu.innerHTML='<h2>'+room+'</h2><p>自動重試中</p><button onclick="fallback()">同題計時</button>'
+}finally{
+clearTimeout(alarm);waiting=false
+if(!solo)quickTimer=setTimeout(()=>syncRoom(!connectedOnce?(teacher?'desk':'join'):live&&moveState&&!ended?'move':live&&moveState&&moveState.done&&!s.players[s.me].done?'move':'poll'),live&&!ended?160:650)
+}}
+if(/^\d{6}$/.test(quick)){if(qp.has('desk'))gateLogin();else enterQuick()}
 </script></html>
