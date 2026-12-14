@@ -1448,7 +1448,7 @@ try{let data=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(i,i+12)},key
 dial();setInterval(()=>{if(ok)write(192,[])},15000);return send
 }
 const invite=new URLSearchParams(location.search),safeCode=x=>/^\d{6}$/.test(x||'')
-let uid='',send=null,online=false,seenHost=0,roomSeed=0,hostID='',lastBroadcast=0,roster=[],dropped=new Set(),removed=new Set(),finished=new Map(),snapshots=new Map(),lastPacket=0,caption='',lastView='',netLock=0,busTime=0,attackSeq=0,seenHits=new Set(),applied=new Set(),teacherStamp=0,hostSeq=0,lastPing=0,exitRoom=false,lagMin=Infinity
+let outbox=[],nextTick=0,lastRoom=0,uid='',send=null,online=false,seenHost=0,roomSeed=0,hostID='',lastBroadcast=0,roster=[],dropped=new Set(),removed=new Set(),finished=new Map(),snapshots=new Map(),lastPacket=0,caption='',lastView='',netLock=0,busTime=0,attackSeq=0,seenHits=new Set(),applied=new Set(),teacherStamp=0,hostSeq=0,lastPing=0,exitRoom=false,lagMin=Infinity
 const randomId=()=>crypto.randomUUID().slice(0,12),validId=x=>typeof x==='string'&&/^[a-f0-9-]{12}$/.test(x)
 const who=p=>'<i class=pip style="background:'+paints[p.c]+'"></i>'+nick[p.c]
 const backButton='<button onclick="leaveRoom()">返回</button>'
@@ -1511,7 +1511,7 @@ async function connectRace(code){
  try{
   send=await channel('odyssey-2026-room-'+code,receiveRace,msg=>{
    online=!msg;noticeNet(msg||(teacher?'已開房，請學生輸入房號':'已連接，等候老師確認…'))
-   if(online){lastPacket=0;lastBroadcast=0;setTimeout(pulse,10)}
+   if(online){lastPacket=0;nextTick=0;lastBroadcast=0;setTimeout(pulse,10)}
   })
   timer=setInterval(pulse,100)
  }catch{noticeNet('連線初始化失敗，請重新開啟網頁')}
@@ -1545,16 +1545,17 @@ function pulse(){
  if(!online){if(now-busTime>12500)noticeNet('未連到伺服器，重試中 · 可試手機熱點');return}
  if(teacher){
   if(!live){
-   roster=roster.filter(p=>now-p.last<26000)
+   roster=roster.filter(p=>now-p.last<38000)
    listRoom()
-  }else directorView()
-  if(now-lastBroadcast>(live&&now>start+3000?1200:750))broadcast()
+  }else if(now-lastRoom>450){lastRoom=now;directorView()}
+  if(now-lastBroadcast>(live&&now>start+3000?1400:950))broadcast()
  }else{
   if(now-(seenHost||busTime)>9500)noticeNet(seenHost?'老師訊號中斷，重連中…':'未收到老師訊號，請核對房號及網絡')
-  if(!live&&now-lastPacket>1150){lastPacket=now;send({j:'join',id:uid,c:col,ts:now,h:hostID})}
-  if(live&&now-lastPacket>(ended?1500:380)){
+  if(!live&&now>=nextTick){let joined=roster.some(p=>p.id===uid)
+   nextTick=now+(joined?4300+Math.random()*950:850+Math.random()*700);lastPacket=now;send({j:'join',id:uid,c:col,ts:now,h:hostID})}
+  if(live&&now>=nextTick){nextTick=now+(ended?1900:390+Math.random()*115);outbox=outbox.filter(a=>a.exp>now);
    lastPacket=now
-   send({j:'p',h:hostID,id:uid,t:now,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',z:!!(boost||auto)})
+   send({j:'p',h:hostID,id:uid,t:now+offset,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',z:!!(boost||auto),e:outbox.map(a=>[a.n,a.to,a.kind,a.sec])})
   }
  }
 }
@@ -1596,7 +1597,7 @@ function receiveRace(v){
    let used=roster.map(p=>p.c),free=[0,1,2,3,4,5].filter(n=>!used.includes(n))
    roster.push({id:v.id,c:free.includes(v.c)?v.c:free[0],last:now});lastBroadcast=0;listRoom()
   }
-  if(!v.h||now-lastPing>600){lastPing=now;send({j:'pong',to:v.id,h:uid,ts:now,ping:v.ts})}
+  if(!v.h||now-lastPing>2000){lastPing=now;send({j:'pong',to:v.id,h:uid,ts:now,ping:v.ts})}
   return
  }
  if(v.h!==hostID)return
@@ -1607,6 +1608,9 @@ function receiveRace(v){
  if(v.j==='out'&&!teacher&&v.to===uid)rejectRace('老師已移除你的車位')
  if(v.j==='bye'&&teacher&&!live){roster=roster.filter(p=>p.id!==v.id);listRoom()}
  if(!live||v.k!==roomSeed||!players.some(p=>p.id===v.id)||v.id===uid)return
+ if(v.j==='p'&&Array.isArray(v.e)&&v.e.length&&Math.abs(v.t-now-offset)<9000){
+   for(let e of v.e.slice(-10))if(Array.isArray(e)&&e[1]===uid)receiveRace({j:'hit',h:hostID,k:roomSeed,id:v.id,n:e[0],to:e[1],kind:e[2],sec:e[3]})
+ }
  if(v.j==='hit'&&v.to===uid&&!teacher&&!ended&&!seenHits.has(v.id+v.n)){
   seenHits.add(v.id+v.n)
   if(star||guard||phantom||auto)return
@@ -1626,12 +1630,14 @@ function startLocal(){
  solo=false
  s={seed:roomSeed,start,me:teacher?0:roster.findIndex(p=>p.id===uid),players:roster.map((p,i)=>({...racer(p.c,i),id:p.id}))}
  $('warn').textContent='';begin()
- if(teacher){hud.hidden=true;$('director').hidden=false;directorView()}
+ nextTick=0;if(teacher){hud.hidden=true;$('director').hidden=false;directorView()}
 }
 function contact(p,kind,sec){
  if(teacher||!p||p===me||!live||ended||!send)return
  const msg={j:'hit',h:hostID,k:roomSeed,id:uid,to:p.id,kind,sec,n:++attackSeq}
- send(msg);setTimeout(()=>send(msg),310)
+ outbox.push({...msg,exp:Date.now()+4250})
+ if(outbox.length>10)outbox.shift()
+ nextTick=Math.min(nextTick,Date.now()+50)
 }
 function followPeer(p,dt,t){
  let v=snapshots.get(p.id);if(!v||p.done)return
