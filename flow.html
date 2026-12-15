@@ -609,8 +609,25 @@ function dispatch(d0){
 }
 // Quiz preview only. Never modify the throttle, velocity, boost timer or simulation clock.
 let previewed=null
+let aheadQuestion=null
+const peekCard=document.createElement('div')
+peekCard.style.cssText='position:absolute;left:50%;bottom:12%;transform:translateX(-50%);font:bold clamp(13px,2.1vh,21px) system-ui;max-width:41vw;pointer-events:none;text-align:center;background:#09203be8;color:#fcf9de;padding:6px 11px;border:1px solid #6ac6ba;border-radius:14px;white-space:normal;z-index:3'
+peekCard.hidden=true
+$('hud').appendChild(peekCard)
+function previewNext(q,left){
+ const next=deck[turn+1],span=gate(1)-gate(0)
+ if(q&&aheadQuestion===q)previewed=q
+ if(!q||!next||teacher||ended||rescue||me.v<1||turn>=9){peekCard.hidden=true;aheadQuestion=null;return}
+ if(aheadQuestion===q){previewed=q;peekCard.hidden=true;aheadQuestion=null}
+ if(aheadQuestion!==next&&me.v*3.65>left+span&&left<span*.88){
+  aheadQuestion=next
+  peekCard.innerHTML='<span style="font:bold 11px system-ui;color:#81ffdf">NEXT　</span>'+next.t+'<br>'+next.opts.map((v,i)=>['↖','↑','↗'][i]+v).join('　')
+  peekCard.hidden=false
+ }
+}
 function showQuiz(d,q,left){
  if(!q)return false
+ if(q===aheadQuestion)previewed=q
  if(previewed===q)return true
  const v=Math.max(me.v,boost?118:0),ahead=clamp(v*5.2+60,500,960)
  const sector=gate(turn)-825
@@ -1782,7 +1799,7 @@ function racer(c,i){return {c,driver:i?'CPU'+i:driver,ride:i?i%4:ride,num:i+1,bl
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 let crateSkin=cloth(128,128,c=>{let f=c.createLinearGradient(0,0,128,128);f.addColorStop(0,'#36ffe1');f.addColorStop(.5,'#3857ff');f.addColorStop(1,'#fa4aba');c.fillStyle=f;c.fillRect(0,0,128,128);c.fillStyle='#ffffff32';c.beginPath();c.lineTo(0,0);c.lineTo(128,0);c.lineTo(128,30);c.lineTo(0,85);c.fill()
  c.lineWidth=5;c.strokeStyle='#dafaff';c.strokeRect(5,5,118,118);c.fillStyle='#ffffff';c.shadowColor='#25155f';c.shadowOffsetY=6;c.font='italic 1000 105px Arial';c.textAlign='center';c.fillText('?',61,103)})
-function begin(){previewed=null;clearAwards();menu.classList.remove('hostPanel');garageOff();
+function begin(){previewed=null;aheadQuestion=null;peekCard.hidden=true;clearAwards();menu.classList.remove('hostPanel');garageOff();
 $('soloLink').hidden=true;
 $('teacher').hidden=true;live=true;menu.hidden=true;hud.hidden=false;start=s.start;incomingInk=1750;announce(warming?'AI · PRACTICE':'LAP 1 / '+laps);ding(310)
 let seed=s.seed,rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -2139,7 +2156,7 @@ if(teacher){
  boost=snapshots.get(me.id)?.z?1:0
 }
 let q=deck[turn],left=gate(turn)-me.d,ix=clamp(Math.round((me.x-center(me.d))/12)+1,0,2)
-if(q&&left<160&&notice.startsWith('獲得'))until=0;let ui=rescue?'🛟':elapsed<0?''+Math.ceil(-elapsed/1000):t<until&&!showQuiz(me.d,q,left)?notice:showQuiz(me.d,q,left)?(auto?'🚀 ':'')+q.t+'<div id=options>'+q.opts.map((v,i)=>'<span style="color:'+(auto&&v===q.a?'#072742;background:#63ffcd':i===ix?'#10233d;background:#ffdc48':'white')+'">'+['↖','↑','↗'][i]+(v.length===4?'<br>'+v:v)+'</span>').join('')+'</div><div style="font-size:15px">'+Math.ceil(left/5)*5+' m</div>':me.v<1?'⏫':turn===10?'🏁':''
+previewNext(q,left);if(q&&left<160&&notice.startsWith('獲得'))until=0;let ui=rescue?'🛟':elapsed<0?''+Math.ceil(-elapsed/1000):t<until&&!showQuiz(me.d,q,left)?notice:showQuiz(me.d,q,left)?(auto?'🚀 ':'')+q.t+'<div id=options>'+q.opts.map((v,i)=>'<span style="color:'+(auto&&v===q.a?'#072742;background:#63ffcd':i===ix?'#10233d;background:#ffdc48':'white')+'">'+['↖','↑','↗'][i]+(v.length===4?'<br>'+v:v)+'</span>').join('')+'</div><div style="font-size:15px">'+Math.ceil(left/5)*5+' m</div>':me.v<1?'⏫':turn===10?'🏁':''
 let hear=q?.listen&&ui.includes('id=options')?q:null
 listenUI(hear)
 if(ui!==lastUI){$('prompt').innerHTML=ui;$('prompt').classList.toggle('replay',!!hear);$('prompt').classList.toggle('long6',grade===6&&q?.a.length===4);lastUI=ui}
@@ -4691,7 +4708,7 @@ function desk(){
 function hostPanel(){
  menu.classList.add('hostPanel')
  const u=new URL(location.href);u.search='';u.hash=''
- u.searchParams.set('room',room);u.searchParams.set('v','flow6')
+ u.searchParams.set('room',room);u.searchParams.set('v','flow7')
  menu.innerHTML='<section><div class=brand>SKY <em>ODYSSEY</em></div><canvas id=scan aria-label="Join this room"></canvas><div id=bigCode>'+room+'</div><button id=share>🔗 Copy link</button></section><section><div id=config></div><div id=netmsg></div><div id=seats></div><div class=actions>'+backButton+'<button class=go id=go disabled onclick="goRace()">START ▶</button></div></section>'
  const qr=qrcode(0,'M');qr.addData(u.href);qr.make()
  const n=qr.getModuleCount(),canvas=$('scan'),ctx=canvas.getContext('2d')
