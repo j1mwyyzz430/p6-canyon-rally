@@ -613,6 +613,7 @@ function showQuiz(d){
  return q>=([1,3,6,9].includes(n)?448:[2,5,8].includes(n)?350:36)
 }
 function forgeSpeed(d,v){
+ if(course===3&&v>118&&forkInfo(d+165)>=0&&forkInfo(d)<0)return 118+12*Math.tanh((v-118)/80)
  if(course!==3||d%1050>825||!showQuiz(d))return v
  let safe=[1,3,6,9].includes(Math.floor(d/1050))?84:108
  return v>safe?safe+12*Math.tanh((v-safe)/75):v
