@@ -190,7 +190,7 @@ body#arena #teacher:not([hidden]){right:82px;color:#ffe370}
 #hud #prompt.replay{pointer-events:auto;touch-action:none;cursor:pointer;color:#8afff5}
 #hud #prompt.replay #options span{font-size:clamp(14px,3vw,32px);padding:3px 5px}
 @media(orientation:portrait){#hud #prompt.replay #options span{font-size:3.7vw;padding:3px}}
-</style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
+#menu .grade{display:flex;margin:10px 0}#menu .grade .pick{display:flex;gap:8px;flex:1}#menu .grade button{flex:1;padding:7px}#menu .grade button[aria-pressed=true]{background:#62f5e2;color:#082237}</style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
 <button aria-label="聲音" id=mute onclick="sound=!sound;applyLevels();this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span><span id="pullTag" style="display:block;color:#7fffee;font:800 clamp(12px,1.6vw,20px) system-ui"></span></div><div id="region"></div>
 <div id="courier"><svg viewBox="0 0 200 126"><g stroke="#092346" stroke-width="4" stroke-linejoin="round"><path fill="#6cffff" d="M62 64Q14 26 5 48Q11 81 57 83M138 64Q186 26 195 48Q189 81 143 83"/><path fill="#fff" d="M56 73Q49 21 96 25Q147 17 144 73L131 106H70Z"/><path fill="#ffd444" d="M53 52Q56 24 97 22Q141 16 151 52Z"/><path d="M99 25V13M57 81L41 108M144 81L159 108"/><rect fill="#102546" x="61" y="50" width="79" height="34" rx="17"/><circle cx="99" cy="11" r="7" fill="#ff5f6d"/></g><path stroke="#6ffff9" stroke-width="6" stroke-linecap="round" fill="none" d="M76 70q6-14 12 0M112 70q6-14 12 0"/></svg><b id="lapmsg"></b></div>
@@ -271,7 +271,7 @@ function mixRoad(t){
  engine.frequency.setTargetAtTime(rpm,now,.04);rasp.frequency.setTargetAtTime(2.01*rpm,now,.05)
  volume.gain.setTargetAtTime(run*(v>0?.041:.005),now,.03)
  wind.filter.frequency.setTargetAtTime(180+v*6,now,.12)
- wind.out.gain.setTargetAtTime(run*.21*(v/108)**1.6,now,.06)
+ wind.out.gain.setTargetAtTime(run*.21*Math.min(1.4,v/108)**1.6,now,.06)
  tyre.filter.frequency.setTargetAtTime(780+v*3+sin(t*.021)*77,now,.026)
  tyre.out.gain.setTargetAtTime(run*(sliding?.19:braking&&v>5?.22:0),now,.026)
  jet.out.gain.setTargetAtTime(run*(roar*.12+punch*.23),now,.04)
@@ -770,7 +770,7 @@ function specialRoad(){
   for(let j=-10;j<=10;j++){
    let s=d+j,n=pos.length/3
    for(let k of [-1,1]){
-    pos.push(...spinPoint(surface(s,lane)+k*4.55,height(s)+.154,s).toArray());uv.push(k>0?1:0,(10-j)/20)
+    pos.push(...spinPoint(surface(s,lane)+k*4.55,height(s)+.154,s).toArray());uv.push(k>0?1:0,(10+j)/20)
    }
    if(n)idx.push(n-2,n-1,n,n,n-1,n+1)
   }
@@ -795,7 +795,7 @@ function routePlay(t,dt){
   padUsed.add(p)
   if(p.cloud){hop=1.28;guard=Math.max(guard,1.28)}
   if(p.current){if(!magnet)magnetCount=0;magnet=Math.max(6,magnet);collect(2)}
-  else if(!braking)boost=Math.max(1.25,boost)
+  if(!braking)surge(1.65)
   ding(p.cloud?776:590)
  }
  for(let a of fxPads){
@@ -987,7 +987,46 @@ function icon(name){
 let paths={solo:'M7 4L20 12 7 20Z',room:'M2 16q0-4 5-4t5 4v3H2z M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0 M18 7v8m-4-4h8',enter:'M4 12h13m-5-5 5 5-5 5M16 3h5v18h-5',gas:'M5 18l7-6 7 6M5 10l7-6 7 6',brake:'M12 5a7 7 0 1 0 .01 0 M12 9v4m0 2v1M4 5Q-1 12 4 19M20 5Q25 12 20 19',sound:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8m3-11q7 7 0 14',mute:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6m0-6-6 6',box:'M3 7l9-5 9 5v10l-9 5-9-5z M3 7l9 5 9-5m-9 5v10'}
 return '<svg viewBox="0 0 24 24" fill="'+(name==='solo'?'currentColor':'none')+'" stroke="currentColor" stroke-width="'+(name==='brake'?1.8:name==='gas'?3:2)+'" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[name]+'"/></svg>'}
 $('gas').innerHTML=icon('gas');$('brake').innerHTML=icon('brake');$('item').innerHTML=icon('box');$('mute').innerHTML=icon('sound')
-const icons={'炸彈':'💣','香蕉皮':'🍌','氮氣':'🔥','護盾':'🛡️','火箭':'🚀','旋風':'🌀','磁石':'🧲','冰晶':'❄️','星核':'🌟','雷電':'⚡','彈殼':'🟢','獵殼':'🔴','追冠':'🛸','墨雨':'🦑','三蕉':'🍌','三連彈':'🟢','三連追':'🔴','三連焰':'🔥','金焰':'☄️','焰球':'🌋','回力':'🪃','吞吞':'🦈','汽笛':'📣','八寶':'🎡','錢袋':'💰','飛羽':'🪶','幻影':'👻'}
+let grade=4,comet=0,feather=0,layers=[],lastGold=-1000
+function chooseGrade(i){grade=i?6:4;teacher?desk():home()}
+function gradeMenu(){return '<div class="strip grade">'+options(['P4','P6'],grade===6?1:0,'chooseGrade')+'</div>'}
+const six=[
+['接（　）','待持侍'],['神色自（　）','若苦右'],['傲（　）','慢漫曼'],['假（　）','裝妝狀'],['若無其（　）','事是市'],['洋洋得（　）','意義音'],['故（　）','意音義'],['面不改（　）','色巴邑'],
+['（　）待','接按授'],['（　）色自若','神伸紳'],['（　）慢','傲做敖'],['（　）裝','假暇霞'],['若（　）其事','無舞午'],['洋洋（　）意','得待德'],['（　）意','故固估'],['面不（　）色','改收放'],
+['扌＋妾','接按授'],['彳＋寺','待持侍'],['忄＋曼','慢漫幔'],['亻＋敖','傲熬遨'],['音＋心','意億憶'],['氵＋羊','洋詳樣'],['礻＋申','神伸紳'],['古＋攵','故姑估'],
+['侍從開門迎（　）','賓濱繽'],['晏子昂首（　）步','闊活閱'],['大王何出此（　）','言語音'],['三百條街（　）','巷港卷'],['摩肩接（　）','踵種動'],['頓時遍地成（　）','蔭陰音']]
+function tickGold(){let n=performance.now();if(n-lastGold<300)return false;lastGold=n;return true}
+function surge(duration){
+ if(!boost)layers=[]
+ layers.push(duration);boost=Math.max(boost,duration);slow=0;punch=1
+}
+function prize(rank,gap){
+ const pick=a=>a[Math.floor(Math.random()*a.length)]
+ if(rank===1)return pick(['磁石','磁石','錢袋','香蕉皮'])
+ let chance=Math.min(.97,[0,0,.16,.37,.66,.80,.91][rank]+Math.min(.18,gap/3500))
+ if(Math.random()<chance){
+  if(Math.random()<[0,0,.06,.16,.38,.48,.56][rank])return '彗星'
+  return pick(['三連焰','金焰','星核','八寶','火箭','追冠','飛羽'])
+ }
+ return pick(['彈殼','獵殼','炸彈','墨雨','三蕉','護盾','三連追','三連彈','氮氣','冰晶','雷電','旋風','焰球','回力','吞吞','汽笛','幻影','飛羽'])
+}
+function cometBody(car,on,t){
+ if(!on&&!car.jet)return
+ if(!car.jet){
+  const g=car.jet=new T.Group();car.add(g);g.position.y=1.5
+  mesh(g,orb,'#132452',0,0,0,3.2,2.65,5)
+  mesh(g,orb,'#42ffff',0,0,1.75,2.8,2.3,1.5)
+  for(let i of [-1,1]){
+   mesh(g,box,'#309bff',i*1.7,0,.45,2,.25,1.7).rotation.y=-i*.52
+   mesh(g,box,'#ffcd38',i*2.5,.22,.84,.2,.75,1.65)
+  }
+  g.tail=mesh(g,orb,'#fff6ab',0,0,3,1.8,1.6,4)
+ }
+ if(on){for(let o of car.children)o.visible=o===car.jet;car.jet.tail.scale.z=4+sin(t*.025);car.jet.rotation.z=.26*sin(t*.006)}
+ else if(car.jet.visible){for(let o of car.children)if(o!==car.wing&&!car.fire.includes(o)&&o!==car.ink)o.visible=o!==car.jet}
+}
+
+const icons={'彗星':'☄️','炸彈':'💣','香蕉皮':'🍌','氮氣':'🔥','護盾':'🛡️','火箭':'🚀','旋風':'🌀','磁石':'🧲','冰晶':'❄️','星核':'🌟','雷電':'⚡','彈殼':'🟢','獵殼':'🔴','追冠':'🛸','墨雨':'🦑','三蕉':'🍌','三連彈':'🟢','三連追':'🔴','三連焰':'🔥','金焰':'🌞','焰球':'🌋','回力':'🪃','吞吞':'🦈','汽笛':'📣','八寶':'🎡','錢袋':'💰','飛羽':'🪶','幻影':'👻'}
 const keysOf=Object.keys(icons),getItem=h=>icons[h]||icon('box')
 let reel=0,queued='',spinIndex=-1,ammo=[],discs=[],hop=0,shark=0,phantom=0,nextStrike=0,inkLife=0,gold=0
 function roll(dt){
@@ -1003,9 +1042,9 @@ function roll(dt){
  }
 }
 function loot(){
- if(held||reel||gold>0)return
- if(!bag.length)bag=keysOf.slice()
- queued=bag.splice(Math.floor(Math.random()*bag.length),1)[0]
+ if(held||reel||gold>0||comet)return
+ let rank=1+players.filter(p=>p!==me&&(p.done||distance(p)>distance(me))).length
+ queued=prize(rank,Math.max(...players.map(distance))-distance(me))
  if(turn>=9&&queued==='火箭'&&me.lap===laps-1)queued='獵殼'
  reel=1.08;spinIndex=-1
 }
@@ -1160,6 +1199,7 @@ rounds=Array.from({length:laps},(_,lap)=>{
  questions.push({t,a:choices[0],opts:shuffle([...choices])})
  return shuffle(questions)
 })
+if(grade===6){let pool=shuffle(six);rounds=Array.from({length:laps},()=>pool.splice(0,10).map(([t,c])=>({t,a:c[0],opts:shuffle([...c])})))}
 deck=rounds[0]
 players=s.players.map((p,i)=>({...p,i}));me=players[s.me];turn=0;viewYaw=Math.atan(slope(0));me.yaw=viewYaw
 cars.forEach(a=>world.remove(a));cars=players.map(p=>kart(p.c))
@@ -1184,16 +1224,17 @@ function use(){
  if(teacher||!live||ended||rescue||Date.now()+offset<start)return
  if(braking&&(['氮氣','三連焰','金焰','火箭'].includes(held)||(!held&&gold))){pendingBoost=true;return}
  let el=$('item')
- if(!held&&gold>0){boost=Math.max(boost,1.35);ding(880);return}
+ if(!held&&gold>0){if(tickGold())surge(1.35);ding(880);return}
  if(!held){el.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],160);return}
  let t=performance.now(),rivals=players.filter(p=>p!==me&&!p.done).sort((a,b)=>distance(b)-distance(a))
- if(held==='火箭'&&auto){el.animate([{opacity:.35},{opacity:1}],300);return}ding(820)
+ if((held==='火箭'||held==='彗星')&&auto){el.animate([{opacity:.35},{opacity:1}],300);return}ding(820)
  switch(held){
  case '三蕉':banana();break
  case '三連追':shell('獵殼',rivals);break
  case '三連彈':shell('彈殼',rivals);break
  case '彈殼':case '獵殼':case '追冠':case '回力':case '焰球':shell(held,rivals);break
- case '飛羽':hop=1.28;guard=Math.max(guard,1.28);break
+ case '彗星':comet=5+Math.min(4,Math.max(0,...rivals.map(p=>distance(p)-distance(me)))/180);auto=true;endSlide(false);slow=angle=inkLife=0;break
+ case '飛羽':feather=1.28;hop=1.28;guard=Math.max(guard,3);if(!magnet)magnetCount=0;magnet=Math.max(4,magnet);slow=inkLife=0;surge(1.4);break
  case '錢袋':collect(5);break
  case '墨雨':{
   let targets=rivals.filter(p=>distance(p)>distance(me))
@@ -1205,14 +1246,14 @@ function use(){
  let p=rivals.find(p=>p.reserve)
  if(p){contact(p,'take');ammo.push(p.reserve);p.reserve='';burst(p,'👻')}else ammo.push('錢袋')
  break}
- case '金焰':gold=6.5;slow=0;boost=1.25;break
+ case '金焰':gold=6.5;slow=0;surge(1.25);break
  case '吞吞':shark=9;break
  case '汽笛':{
   let near=rivals.filter(p=>Math.abs(distance(p)-distance(me))<85)
   for(let p of near)hitCPU(p,2.2)
   reportHit('📣',near.length);inkLife=0;shield=true;break}
  case '八寶':collect(3);break
- case '三連焰':boost=Math.max(boost,1.9);break
+ case '三連焰':surge(1.9);break
 
  case '炸彈':bomb(rivals);break
  case '香蕉皮':banana();break
@@ -1223,7 +1264,7 @@ function use(){
  case '冰晶':rivals.forEach(p=>hitCPU(p,1.45));reportHit('❄️',rivals.length);break
  case '雷電':if(rivals[0]){hitCPU(rivals[0],3.9);burst(rivals[0],'⚡')}break
  case '星核':star=8;slow=0;break
- default:slow=0;boost=Math.max(boost,2.5)
+ default:slow=0;surge(2.5)
  }
  let badge=document.createElement('div');badge.className='pop';badge.textContent=getItem(held);document.body.append(badge);setTimeout(()=>badge.remove(),600)
  held=ammo.shift()||'';el.animate([{transform:'scale(.78)'},{transform:'none'}],180)
@@ -1280,7 +1321,7 @@ let sideSign=0,stage=0,braking=false,brakeLoad=0,roar=0,punch=0,wasJet=false,bra
 const tiers=['#fff8e1','#47ecff','#ffb029','#ff59eb']
 function endSlide(reward){
  if(reward&&stage){
-  boost=Math.max(boost,[0,.78,1.42,2.15][stage])
+  surge([0,.78,1.42,2.15][stage])
   punch=1;ding(660+stage*110)
  }
  stage=drift=sideSign=0;sliding=false
@@ -1294,9 +1335,9 @@ function control(dt){
  const trick=!!(hand||pedal)
  if(air&&trick&&!wasBrake&&trickJump!==air&&me.d-air<240){trickStart=performance.now();trickJump=air;ding(540)}
  wasBrake=trick
- braking=!!(pedal&&!air)
+ braking=!!(pedal&&!air&&!comet)
  if(!braking&&pendingBoost){pendingBoost=false;use()}
- boost=Math.max(0,boost-dt);slow=Math.max(0,slow-dt)
+ if(!boost||braking)layers.length=0;for(let i=layers.length-1;i>=0;i--)if((layers[i]-=dt)<=0)layers.splice(i,1);boost=Math.max(0,boost-dt);slow=Math.max(0,slow-dt)
  if(braking)boost=0
  if(!auto&&!sliding&&hand&&!braking&&gas&&!slow&&!air&&Math.abs(dir)>.24&&me.v>17){
   sliding=true;sideSign=Math.sign(dir);drift=stage=0;ding(212)
@@ -1309,10 +1350,11 @@ function control(dt){
    if(level>stage){stage=level;ding([0,465,622,831][stage])}
   }
  }
- const pace=auto?94:boost?108:slow?36:69+coins*.3
+ const pace=comet?178:auto?112:slow?36:69+coins*.3
  const accel=braking?-(116+me.v*.72):auto?70:boost?80:gas?42:-20
  const min=air?50:0
  if(braking)me.v=Math.max(0,me.v+accel*dt)
+ else if(boost)me.v+=dt*((me.v<pace?70:0)+layers.length*31/(1+Math.max(0,me.v-105)/55))
  else me.v=clamp(me.v+dt*accel,min,Math.max(sliding&&!boost?66:pace,me.v-dt*(sliding?22:80)))
  // Slide the rear outward independently from the velocity vector.
  const lateral=sliding?sideSign*3.6+dir*8.4:dir*(air?26:braking?14:24)
@@ -1332,6 +1374,8 @@ if(rescue>0){
  return
 }
 
+if(comet){comet=Math.max(0,comet-dt);if(!comet&&turn<10&&gate(turn)-me.d<350)comet=.05;if(!comet){auto=false;guard=Math.max(1,guard);ding(530)}}
+if(feather){feather=Math.max(0,feather-dt);if(!feather){surge(2.7);ding(1050)}}
 let flying=control(dt)
 let d0=me.d,splitNow=turn&&d0-gate(turn-1)<180,road=z=>splitNow?surface(z,me.path):center(z)
 let heading=Math.atan((road(d0+1)-road(Math.max(splitNow?gate(turn-1):0,d0-1)))*.5)
@@ -1342,16 +1386,16 @@ if(auto&&!splitNow&&turn===10)me.x+=(center(me.d)-me.x)*(1-Math.exp(-dt*4));if(a
  let f=Math.min(1,(me.d-d0)/Math.max(.01,gate(turn)-d0))
  me.x+=(aim-me.x)*Math.max(f,1-Math.exp(-dt*4))
 }
-if(flying&&!ramp(me.d)&&trickJump===flying){boost=Math.max(boost,1.8);ding(760)}
+if(flying&&!ramp(me.d)&&trickJump===flying){surge(1.8);ding(760)}
 me.yaw+=(heading+angle-me.yaw)*(1-Math.exp(-dt*11))
-for(let [i,o] of rings.entries())if(d0<o.d&&me.d>=o.d&&Math.abs(me.x-o.ring.position.x)<5.1){boost=Math.max(boost,1.15);ding(880);o.ring.visible=o.gem.visible=false;loot();lastRing=i}
+for(let [i,o] of rings.entries())if(d0<o.d&&me.d>=o.d&&Math.abs(me.x-o.ring.position.x)<5.1){surge(1.15);ding(880);o.ring.visible=o.gem.visible=false;loot();lastRing=i}
 let x=me.x-center(me.d)
 if(turn<10&&me.d>=gate(turn)){
 let q=deck[turn],k=clamp(Math.round(x/12),-1,1);me.path=k
-if(auto&&q.opts[k+1]===q.a){assists++;auto=false;chain=0;ding(900);flash('🚀　'+q.a)}
-else if(q.opts[k+1]===q.a){chain++;ding(650+chain*20);me.correct++;boost=2.35+Math.min(.9,(chain-1)*.22);slow=0;flash('✓　'+q.a)}
+if(auto&&q.opts[k+1]===q.a){assists++;chain=0;ding(900);flash('🚀　'+q.a)}
+else if(q.opts[k+1]===q.a){chain++;ding(650+chain*20);me.correct++;surge(2.35+Math.min(.9,(chain-1)*.22));slow=0;flash('✓　'+q.a)}
 else{chain=0;ding(155);miss.push(q);if(!shield&&!star){slow=2.7;boost=0}flash('✕　→　'+q.a+(star?'　🌟':shield?'　🛡️':''));if(!star)shield=false}
-auto=false;turn++;signs()
+auto=comet>0;turn++;signs()
 }
 let split=turn&&me.d-gate(turn-1)<180,ref=split?surface(me.d,me.path):center(me.d),edge=split?5:17
 if(!flying&&!guard&&!auto&&!phantom)for(let p of players){
@@ -1378,7 +1422,7 @@ if(me.d>=L){endSlide(false);braking=false;boost=0;me.v=0;ding(980);me.done=elaps
 }
 function update(t,dt){
 let elapsed=Date.now()+offset-start
-if(!teacher&&elapsed>=0&&!ended){let n=Math.ceil(dt/.0167);for(let i=0;i<n&&!ended;i++)drive(dt/n,elapsed)}
+if(!teacher&&elapsed>=0&&!ended){let n=Math.ceil(dt*Math.max(60,me.v/3));for(let i=0;i<n&&!ended;i++)drive(dt/n,elapsed)}
 
 players.forEach((p,i)=>{
 if(solo){if(i!==s.me){
@@ -1416,7 +1460,7 @@ if(p===me){
  if(sliding)a.position.y+=Math.max(0,sin(Math.min(1,drift/.22)*PI))*.25
  for(let w of a.wheels)if(w.position.z<0)w.rotation.y=-angle+slideYaw*.7
 }
-if(roll>0&&roll<1){a.wing.visible=false;a.position.y+=1.2*sin(PI*roll)}if(rollAt(p.d))a.rotateOnWorldAxis(new T.Vector3(0,0,1),rollAt(p.d));a.wheels.forEach(w=>w.rotation.x-=p.v*dt*2*(p===me&&braking?.33:1))
+cometBody(a,p===me&&!teacher?comet:networkFrame?.jet,t);if(roll>0&&roll<1){a.wing.visible=false;a.position.y+=1.2*sin(PI*roll)}if(rollAt(p.d))a.rotateOnWorldAxis(new T.Vector3(0,0,1),rollAt(p.d));a.wheels.forEach(w=>w.rotation.x-=p.v*dt*2*(p===me&&braking?.33:1))
 })
 if(!teacher&&!ended){hazards(dt);raceFX(dt,t);routePlay(t,dt)}
 let j=Math.max(0,Math.ceil((me.d-107)/525))
@@ -1442,7 +1486,7 @@ if(ammo.length)$('item').dataset.ammo=ammo.length+1;else delete $('item').datase
 let item=getItem(reel?keysOf[(spinIndex*7+1)%keysOf.length]:held||(gold?'金焰':''));if($('item')._icon!==item){$('item').ariaLabel=held||'道具';$('item').innerHTML=item;$('item')._icon=item;$('item').style.background=held?'#025884':'#09233bd9'}
 $('progress').style.width=me.d/L*100+'%'
 const spark=tiers[stage]
-let dr=shark?'🦈 '+Math.ceil(shark):phantom?'👻 '+Math.ceil(phantom):gold?'☄️ '+Math.ceil(gold):rescue?'':auto?'🚀':star?'🌟 '+Math.ceil(star):braking?'▼':sliding?'◆'.repeat(stage)+'◇'.repeat(3-stage):shield?'🛡️':guard>0?'🛟':boost?'⚡':slow?'▼':chain>1?'× '+chain:''
+let dr=comet?'☄️ '+Math.ceil(comet):feather?'🪶':boost&&layers.length>1?'⚡ ×'+layers.length:shark?'🦈 '+Math.ceil(shark):phantom?'👻 '+Math.ceil(phantom):gold?'☄️ '+Math.ceil(gold):rescue?'':auto?'🚀':star?'🌟 '+Math.ceil(star):braking?'▼':sliding?'◆'.repeat(stage)+'◇'.repeat(3-stage):shield?'🛡️':guard>0?'🛟':boost?'⚡':slow?'▼':chain>1?'× '+chain:''
 if($('drift').textContent!==dr){$('drift').textContent=dr;$('drift').style.color=braking?'#ff6553':sliding?spark:'#78faff'}
 stick.classList.toggle('skid',sliding)
 stick.style.setProperty('--spark',spark)
@@ -1563,7 +1607,7 @@ function gateLogin(){
  }
 }
 function desk(){garageOff();
- menu.innerHTML='<small>DIRECTOR　/　6 PLAYERS</small><h1>'+['FOREST','CITY','ORBIT'][course]+'</h1>'+maps()+lapMenu()+'<button class="go join" id=create onclick="createRace()">OPEN ROOM →</button><p></p>'+backButton
+ menu.innerHTML='<small>DIRECTOR　/　6 PLAYERS</small><h1>'+['FOREST','CITY','ORBIT'][course]+'</h1>'+gradeMenu()+maps()+lapMenu()+'<button class="go join" id=create onclick="createRace()">OPEN ROOM →</button><p></p>'+backButton
 }
 function createRace(){
  if(busy)return
@@ -1611,7 +1655,7 @@ function listRoom(){
  let key=JSON.stringify([roster.map(x=>[x.id,x.c]),laps,course,online])
  if(lastView===key)return
  lastView=key
- el.innerHTML='<b>'+titles[course]+'　'+laps+' 圈</b><p>'+roster.length+' / 6</p><div class=roomline>'+roster.map(p=>'<span class=seat>'+who(p)+(p.id===uid?' · 你':'')+(teacher?'<button onclick="kick(\''+p.id+'\')">移除</button>':'')+'</span>').join('')+'</div>'+(teacher?'<button id=go class=go '+(!online||roster.length<2?'disabled':'')+' onclick="goRace()">開始比賽</button><p></p>':'')
+ el.innerHTML='<b>P'+grade+' · '+titles[course]+'　'+laps+' 圈</b><p>'+roster.length+' / 6</p><div class=roomline>'+roster.map(p=>'<span class=seat>'+who(p)+(p.id===uid?' · 你':'')+(teacher?'<button onclick="kick(\''+p.id+'\')">移除</button>':'')+'</span>').join('')+'</div>'+(teacher?'<button id=go class=go '+(!online||roster.length<2?'disabled':'')+' onclick="goRace()">開始比賽</button><p></p>':'')
 }
 function kick(id){
  if(!teacher||live||!validId(id))return
@@ -1625,7 +1669,7 @@ function goRace(){
 function broadcast(){
  if(!send||!online)return
  lastBroadcast=Date.now()
- send({j:'host',h:uid,n:++hostSeq,ts:lastBroadcast,seed:roomSeed,start,course,laps,
+ send({j:'host',h:uid,n:++hostSeq,ts:lastBroadcast,seed:roomSeed,start,course,laps,grade,
   r:roster.map(p=>[p.id,p.c]),out:[...removed].slice(-12),end:[...finished]})
 }
 function pulse(){
@@ -1644,7 +1688,7 @@ function pulse(){
    nextTick=now+(joined?4300+Math.random()*950:850+Math.random()*700);lastPacket=now;send({j:'join',id:uid,c:col,ts:now,h:hostID})}
   if(live&&now>=nextTick){nextTick=now+(ended?1900:390+Math.random()*115);outbox=outbox.filter(a=>a.exp>now);
    lastPacket=now
-   send({j:'p',h:hostID,id:uid,t:now+offset,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',z:!!(boost||auto),e:outbox.map(a=>[a.n,a.to,a.kind,a.sec])})
+   send({j:'p',h:hostID,id:uid,t:now+offset,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',jet:!!comet,z:!!(boost||auto),e:outbox.map(a=>[a.n,a.to,a.kind,a.sec])})
   }
  }
 }
@@ -1662,7 +1706,7 @@ function receiveRace(v){
    let spot=roster.find(p=>p.id===uid)
    if(!spot&&v.start)return rejectRace('比賽已開始')
    if(!spot&&roster.length>=6)return rejectRace('已滿六人')
-   laps=v.laps;roomSeed=v.seed
+   grade=v.grade===6?6:4;laps=v.laps;roomSeed=v.seed
    if(course!==v.course)build(v.course)
    if(spot){col=spot.c;cars.forEach((o,i)=>o.visible=i===col)}
    noticeNet(spot?'已入房 · 等候老師開始':'正確認車位…')
@@ -1731,9 +1775,9 @@ function contact(p,kind,sec){
 function followPeer(p,dt,t){
  let v=snapshots.get(p.id);if(!v||p.done)return
  let age=Math.max(0,(t-v.at)/1000)
- let target=clamp(v.d+clamp(v.v,0,108)*Math.min(age,1.25)*cos(Math.atan(slope(v.d%L))),0,L*laps-.01)
+ let target=clamp(v.d+Math.max(0,v.v)*Math.min(age,1.25)*cos(Math.atan(slope(v.d%L))),0,L*laps-.01)
  let current=distance(p)
- let d=current+clamp((target-current)*(1-Math.exp(-dt*9)),0,dt*150)
+ let d=current+clamp((target-current)*(1-Math.exp(-dt*9)),0,dt*Math.max(150,v.v*1.5))
  if(target-current>250)d=target
  let side=p.x-center(p.d);p.d=d%L;p.lap=Math.floor(d/L)
  p.x=center(p.d)+side+clamp((v.x-side)*(1-Math.exp(-dt*10)),-dt*38,dt*38)
@@ -1782,7 +1826,7 @@ function home(){
  if(busy)return
  panel();gear.hidden=false;$('teacher').hidden=false;$('director').hidden=true
  menu.innerHTML='<div class=brand>SKY <em>ODYSSEY</em></div>'+options([glyph('one'),glyph('many')],+multi,'mode',['Single player','Multiplayer'])+
- (multi?'<form id=joinForm><input autocomplete=off id=pin aria-label="Room code" inputmode=numeric maxlength=6 placeholder="ROOM CODE" value="'+room+'"><span id=netmsg></span></form>':options(['🌲','🌃','🪐'],course,'selectMap',['Forest','City','Orbit'])+'<div class=strip>'+glyph('lap')+options([1,2,3],laps-1,'lapPick')+'</div>')+
+ (multi?'<form id=joinForm><input autocomplete=off id=pin aria-label="Room code" inputmode=numeric maxlength=6 placeholder="ROOM CODE" value="'+room+'"><span id=netmsg></span></form>':gradeMenu()+options(['🌲','🌃','🪐'],course,'selectMap',['Forest','City','Orbit'])+'<div class=strip>'+glyph('lap')+options([1,2,3],laps-1,'lapPick')+'</div>')+
  '<div class=swatches>'+options(paints.map(c=>'<i style="background:'+c+'"></i>'),col,'paint',paints.map((_,i)=>'Paint '+(i+1)))+'</div><button id=startBtn class="go join" '+(multi?'type=submit form=joinForm':'onclick="practice()"')+'>START '+glyph('play')+'</button>'
  cars.forEach((o,i)=>o.visible=i===col)
  if(!multi)return
