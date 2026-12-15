@@ -240,6 +240,31 @@ body#arena #teacher:not([hidden]){right:82px;color:#ffe370}
 #arena #meter.measure{background:#66f3da;color:#062541}
 #arena #readout{position:absolute;z-index:15;top:calc(3% + 52px);right:1.6%;color:#97ffe3;background:#031327e8;border-radius:11px;font:700 clamp(10px,1.2vw,14px)/1.48 monospace;white-space:pre;text-align:left;padding:8px 10px;pointer-events:none}
 @media(orientation:portrait){#arena:not(.park) #meter{right:2%;top:calc(3% + 92px)}#arena #readout{top:31%;font-size:10px}}
+#driverTag{display:block!important;box-sizing:border-box;width:100%;font:bold 18px system-ui;letter-spacing:2px;color:white;background:#0c203dad;border:1px solid #ffffff50;border-radius:13px;text-align:center;padding:8px;user-select:text;-webkit-user-select:text;touch-action:manipulation}
+#driverTag::placeholder{color:#afc6de}
+#menu.garage .rides{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#7ef4ea}
+#menu.garage .rides button{font-size:23px;min-width:0;width:48px;height:42px;padding:1px}
+#menu.garage .rides small{font:bold italic 13px system-ui}
+#prizes:not([hidden]){display:grid;position:fixed;inset:0;z-index:9999;place-items:center;background:#06132bc9;color:white;text-align:center;font:bold 16px system-ui}
+#prizes main{width:min(90vw,610px);position:relative;background:linear-gradient(155deg,#24416a,#0b1731 70%);padding:2vh 3vw;border-radius:25px;border:1px solid #91c8ff66;box-shadow:0 20px 70px #04112799}
+#prizes main>button:first-child{position:absolute;right:12px;top:10px}
+#prizes button{background:#ffffff19;border:0;color:white;font:bold 17px system-ui;border-radius:16px;padding:9px 16px}
+#prizes small{font-size:clamp(10px,1.65vh,14px);color:#c2daef}
+#prizes h2{font:italic 1000 clamp(18px,4vh,38px) system-ui;margin:0 0 1.5vh;color:#ffdd76}
+#prizes header{display:flex;align-items:end;justify-content:center;gap:4px}
+#prizes .step{width:32%;display:grid;justify-items:center;animation:rise .55s both;gap:2px}
+#prizes figure{width:min(14vh,20vw);aspect-ratio:1;margin:0;border:3px solid var(--medal);border-radius:50%;overflow:hidden}
+#prizes figure canvas{display:block;position:static;width:100%;height:100%}
+#prizes .s0{--medal:#ffce4b;--height:10vh}
+#prizes .s1{--medal:#c3ddf4;--height:6vh}
+#prizes .s2{--medal:#ffa17b;--height:4vh}
+#prizes strong{margin-top:.5vh;background:linear-gradient(var(--medal),#ffffff33);width:100%;height:var(--height);font:italic 1000 3.5vh system-ui;color:#112341;border-radius:10px 10px 0 0}
+#prizes article{max-height:22vh;overflow:auto;touch-action:pan-y;margin:1vh auto}
+#prizes article div{display:grid;grid-template-columns:12% 58% 30%;padding:5px 0;border-bottom:1px solid #ffffff22;font-size:clamp(12px,2vh,17px)}
+#prizes article span:first-of-type{text-align:left}
+#prizes .mine,#prizes footer{color:#85ffee}
+#prizes footer{margin-top:1vh}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
 </style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
 <button aria-label="聲音" id=mute onclick="sound=!sound;applyLevels();this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span><span id="pullTag" style="display:block;color:#7fffee;font:800 clamp(12px,1.6vw,20px) system-ui"></span></div><div id="region"></div>
@@ -388,7 +413,89 @@ function coachBake(obj,tag,parts,mat){
  }
  obj.remove(...parts);obj.add(new T.Mesh(geo,mat))
 }
-function kart(i,num=i+1){
+let ride=0,driver='',showcase=new Map()
+const rideNames=['SPRINT','MOTO','RALLY','ORBIT'],rideIcons=['🏎️','🏍️','🛻','🛸']
+function cleanID(v){return typeof v==='string'?Array.from(v.normalize('NFKC').replace(/[^A-Za-z0-9_\-一-鿿]/gu,'')).slice(0,8).join(''):''}
+function kind(v){return Number.isInteger(v)&&v>=0&&v<4?v:0}
+function dress(a,i,type,plate,shadow){
+ const c=paints[i],dark='#17263e',silver='#c3d7e6',cream='#ffefcc',gold='#ffaf27',bike=type===1,truck=type===2
+ const head=a.children.slice(4,8),ears=a.children.filter(m=>m.isMesh&&m.position.y>=2.1&&m!==plate&&!head.includes(m))
+ const keeps=new Set([...head,...ears,plate,shadow,...a.fire])
+ for(const child of [...a.children])if(!keeps.has(child))a.remove(child)
+ a.wheels=[]
+ const body=(geo,color,...p)=>mesh(a,geo,color,...p)
+ const panel=(...p)=>body(box,...p)
+ const ball=(...p)=>body(orb,...p)
+ const lift=truck?.38:bike?.14:.16
+ for(let m of [...head,...ears,plate]){m.position.y+=lift;if(bike)m.position.z-=.18}
+ shadow.scale.x=bike?.58:1
+ function wheel(x,z,r,width){
+  let w=new T.Group();w.position.set(x,r,z);a.add(w);a.wheels.push(w)
+  const side=Math.sign(x)||1
+  mesh(w,wheelGeo,dark,0,0,0,r*2.12,width,r*2.12).rotation.z=PI/2
+  for(const k of x?[side]:[-1,1]){
+   for(let [d,y,tone] of [[1.55,0,silver],[1.29,.025,dark],[.61,.065,c],[.28,.09,cream]])mesh(w,tube,tone,k*(width*.27+y),0,0,d*r,.06,d*r).rotation.z=PI/2
+   for(let j=0;j<4;j++)mesh(w,box,gold,k*(width*.27+.05),0,0,.035,r*1.22,.065).rotation.x=j*PI/4
+  }
+  if(truck)for(let j=0;j<12;j++){let u=j*PI/6;mesh(w,box,'#23344b',0,r*.97*sin(u),r*.97*cos(u),width*.49,.16,.1).rotation.x=-u}
+  coachBake(w,'tyre'+type+'-'+i+'-'+side+'-'+r,[...w.children],rubberMat)
+ }
+ if(bike){
+  wheel(0,-1.03,.59,.79);wheel(0,1.05,.62,.96)
+  ball(c,0,1.03,-.55,1.12,1.18,1.52)
+  ball(dark,0,1.42,-1.02,.85,.76,.7).rotation.x=-.4
+  panel(dark,0,1.12,.25,.72,.27,1.65).rotation.x=-.21
+  ball(c,0,1.36,.83,1.06,.39,1.24)
+  panel(cream,0,1.47,.93,.22,.12,.93)
+  for(let k of [-1,1]){
+   panel(silver,k*.25,.96,-.94,.105,1.24,.1).rotation.x=.35
+   ball(dark,k*.36,.89,.02,.36,.49,1.09)
+   panel(gold,k*.33,.66,.57,.1,.14,1.15)
+   ball(c,k*.39,1.36,-.57,.29,.33,.88).rotation.x=-.45
+   panel(dark,k*.43,1.48,-.89,.43,.12,.16)
+  }
+ }else if(truck){
+  panel(dark,0,.72,0,2,.38,3.4)
+  panel(c,0,1.16,0,2.15,.61,3.08)
+  panel(dark,0,1.48,.91,1.78,.14,1.07)
+  panel(silver,0,.75,1.68,2.12,.18,.2)
+  panel(dark,0,1.49,-.85,1.72,.47,.12).rotation.x=-.28
+  for(let k of [-1,1]){
+   for(let z of [-1,1]){wheel(k*1.12,z,.7,1.27);panel(c,k*1.17,1.37,z,.65,.17,1.15)}
+   panel(cream,k*1.07,1.25,0,.08,.11,3.1)
+   panel(dark,k*.79,1.88,.4,.13,1.1,.14)
+   panel(dark,k*.79,1.88,.81,.13,1.36,.14).rotation.x=-.6
+   panel(c,k*.86,1.53,1,.26,.24,1.14)
+  }
+  panel(dark,0,2.43,.4,1.71,.15,.17)
+  for(let x of [-.63,-.23,.23,.63])ball(gold,x,2.57,.4,.29,.27,.18)
+ }else{
+  ball(dark,0,.79,0,2.63,.96,3.96);ball(c,0,1.03,0,2.78,.79,3.81)
+  ball(cream,0,1.26,-.8,.28,.31,2.07)
+  for(let k of [-1,1]){
+   panel(c,k*1.16,.97,.18,1,.18,1.9).rotation.y=k*.38
+   ball(dark,k*1.4,.91,.48,.7,.79,2.37)
+   ball(c,k*1.4,1.07,.39,.72,.68,2.38)
+   panel(cream,k*1.41,1.38,1,.11,.78,.65).rotation.x=-.6
+  }
+ }
+ const height=bike?1.38:truck?1.21:1.02,z=bike?1.4:truck?1.55:1.8
+ let lamp=panel(cream,0,height,z,bike?.61:1.46,.14,.1);lamp.material=a.lamp
+ a.fire.forEach((f,j)=>{
+  const x=(j?1:-1)*(bike?.43:truck?.74:1.4),y=bike?1:truck?.94:.94,end=bike?1.19:truck?1.63:1.59
+  for(let [d,off,color] of [[.4,0,silver],[.31,.11,dark],[.22,.15,'#76f6ff']])body(tube,color,x,y,end+off,d,.24,d).rotation.x=PI/2
+  f.position.set(x,y,end+.33)
+ })
+}
+function previewRide(t){
+ ride=kind(t)
+ let k=ride+'-'+col
+ if(!showcase.has(k))showcase.set(k,kart(col,col+1,ride))
+ cars[col].visible=false;world.remove(cars[col]);cars[col]=showcase.get(k);world.add(cars[col])
+ home()
+}
+
+function kart(i,num=i+1,type=0){
 let a=new T.Group();world.add(a);let c=paints[i],black='#15243a',white='#fff7de',part=(...v)=>mesh(a,box,...v)
 for(let [key,color] of Object.entries({paint:c,ivory:'#fff6de',carbon:'#142439',light:'#fffb8a'})){
  a.add(new T.Mesh(model[key],key==='light'?new T.MeshBasicMaterial({color}):new T.MeshPhongMaterial({color,shininess:44,specular:0x554444})))}
@@ -427,7 +534,7 @@ for(let k of [-1,1]){
  mesh(a,tube,'#92fdfd',k*.35,.46,1.716,.15,.02,.15).rotation.x=PI/2
  mesh(a,orb,'#fff1db',k*.5,2.1,.22,.226,.33,.33)
 }
-coachBake(a,'coat'+i,a.children.filter(m=>m.isMesh&&m.material!==a.lamp&&!m.material.map&&!a.fire.includes(m)),enamel)
+if(type)dress(a,i,type,plate,shadow);a.kind=type;coachBake(a,'coat'+type+'-'+i,a.children.filter(m=>m.isMesh&&m.material!==a.lamp&&!m.material.map&&!a.fire.includes(m)),enamel)
 flightModel(a,c);return a}
 let cars=paints.map((_,i)=>kart(i));const L=10500,gate=j=>825+j*1050,center=d=>{let s=d/3.5;return 1.8*(course===1?17*sin(s*.018)+8*sin(s*.034):course===2?22*sin(s*.014)+7*sin(s*.032):21*sin(s*.012)+13*sin(s*.024))},slope=s=>(center(s+.5)-center(s-.5))
 let batches=new Map(),dummy=new T.Object3D()
@@ -1394,11 +1501,11 @@ function hazards(dt){
   if(a.life<=0){removeToken(a.obj);events.splice(i,1)}
  }
 }
-function racer(c,i){return {c,blind:0,lap:0,d:0,x:[0,5,-5,10,-10,15][i%6],v:0,yaw:0,correct:0,done:0}}
+function racer(c,i){return {c,driver:i?'CPU'+i:driver,ride:i?i%4:ride,num:i+1,blind:0,lap:0,d:0,x:[0,5,-5,10,-10,15][i%6],v:0,yaw:0,correct:0,done:0}}
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 let crateSkin=cloth(128,128,c=>{let f=c.createLinearGradient(0,0,128,128);f.addColorStop(0,'#36ffe1');f.addColorStop(.5,'#3857ff');f.addColorStop(1,'#fa4aba');c.fillStyle=f;c.fillRect(0,0,128,128);c.fillStyle='#ffffff32';c.beginPath();c.lineTo(0,0);c.lineTo(128,0);c.lineTo(128,30);c.lineTo(0,85);c.fill()
  c.lineWidth=5;c.strokeStyle='#dafaff';c.strokeRect(5,5,118,118);c.fillStyle='#ffffff';c.shadowColor='#25155f';c.shadowOffsetY=6;c.font='italic 1000 105px Arial';c.textAlign='center';c.fillText('?',61,103)})
-function begin(){menu.classList.remove('hostPanel');garageOff();
+function begin(){clearAwards();menu.classList.remove('hostPanel');garageOff();
 $('soloLink').hidden=true;
 $('teacher').hidden=true;live=true;menu.hidden=true;hud.hidden=false;start=s.start;incomingInk=1750;announce(warming?'AI · PRACTICE':'LAP 1 / '+laps);ding(310)
 let seed=s.seed,rnd=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
@@ -1697,7 +1804,7 @@ if(j>=0&&j<20&&picked!==j&&Math.abs(me.d-(102+j*525))<2.7&&!ramp(me.d)&&Math.abs
 if(braking)boost=0;
 if(me.d>=L&&me.lap+1<laps){nextLap();return}
 if(me.d>=L&&warming){resetHeat();warmLobby(window.lastLobby,roster.find(p=>p.id===uid));return}
-if(me.d>=L){endSlide(false);braking=false;boost=0;me.v=0;ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<div id=finishGuide></div><h1>🏁 '+laps+' / '+laps+'</h1><p>🪙 '+coinTotal+'</p><b>'+'✓ '+(me.correct+assists)+' / '+(10*laps)+'　・　'+(elapsed/1000).toFixed(1)+' 秒</b><p>自己答中 '+me.correct+'　🚀 代答 '+assists+'</p><div id=finish></div><p>'+miss.map(q=>q.listen?'🔊 '+q.a:q.t+' → '+q.a).join('　')+'</p><button onclick="leaveRoom()">HOME</button><p><small>🏁　LIVE CUP</small></p>';let guide=$('courier').cloneNode(true);guide.removeAttribute('id');guide.querySelector('b').remove();guide.querySelector('svg').style.cssText='width:90px;height:56px';$('finishGuide').append(guide);guide.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'}],{duration:780,direction:'alternate',iterations:Infinity})}
+if(me.d>=L){endSlide(false);braking=false;boost=0;me.v=0;ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<div id=finishGuide></div><h1>🏁 '+laps+' / '+laps+'</h1><p>🪙 '+coinTotal+'</p><b>'+'✓ '+(me.correct+assists)+' / '+(10*laps)+'　・　'+(elapsed/1000).toFixed(1)+' 秒</b><p>自己答中 '+me.correct+'　🚀 代答 '+assists+'</p><div id=finish></div><p>'+miss.map(q=>q.listen?'🔊 '+q.a:q.t+' → '+q.a).join('　')+'</p><button onclick="trophy()">🏆</button> <button onclick="leaveRoom()">HOME</button><p><small>🏁　LIVE CUP</small></p>';let guide=$('courier').cloneNode(true);guide.removeAttribute('id');guide.querySelector('b').remove();guide.querySelector('svg').style.cssText='width:90px;height:56px';$('finishGuide').append(guide);guide.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'}],{duration:780,direction:'alternate',iterations:Infinity})}
 }
 function update(t,dt){
 let nearSet=players.length>6?new Set(players.filter(p=>p!==me&&!p.done&&p.lap===me.lap&&Math.abs(p.d-me.d)<210&&Math.abs(p.d-me.d)>4).sort((a,b)=>Math.abs(a.d-me.d)-Math.abs(b.d-me.d)).slice(0,6)):null
@@ -1706,7 +1813,7 @@ if(!teacher&&elapsed>=0&&!ended){let n=Math.ceil(dt*Math.max(60,me.v/3));for(let
 
 players.forEach((p,i)=>{
 if(solo){if(i!==s.me){
-if(solo){if(!ended&&elapsed>0&&!p.done){
+if(solo){if(elapsed>0&&!p.done){
  if(!p.reserve&&p.d>50&&Math.floor(p.d/1500)+7*p.lap!==p.got){
   p.got=Math.floor(p.d/1500)+7*p.lap;p.reserve=i%2?'墨雨':'獵殼'
  }
@@ -1721,7 +1828,7 @@ let networkFrame=snapshots.get(p.id)
 let a=cars[i];a.visible=i===s.me||(nearSet?nearSet.has(p):!p.done&&p.lap===me.lap&&Math.abs(p.d-me.d)<210);let fly=ramp(p.d),lift=altitude(p.d),spread=fly?Math.min(1,(p.d-fly)/9,(fly+320-p.d)/9):0
 a.wing.visible=!!fly;a.wing.scale.set(Math.max(.01,spread),Math.max(.01,spread),1)
 a.position.copy(spinPoint(p.x,lift,p.d));a.rotation.order='YXZ';a.rotation.x=.76*Math.atan((altitude(p.d+2)-altitude(p.d-2))/4);a.rotation.y=-p.yaw-(p===me?slideYaw:0);a.fire.forEach(f=>{f.visible=p===me?(boost>0||auto):!!networkFrame?.z;f.scale.y=3.6+.58*sin(t*.043);f.position.z=1.68+f.scale.y*.5});let roll=p===me&&fly&&trickJump===fly?smooth((t-trickStart)/640):0
-a.rotation.z=p===me?-angle*(fly?.68:.14)+roll*PI*2:-.035*p.yaw;
+a.rotation.z=p===me?-angle*(fly?.68:.14)+roll*PI*2:-.035*p.yaw;if(a.kind===1&&!fly&&p===me)a.rotation.z-=angle*.55+slideYaw*.34;if(a.kind===3&&!fly)a.position.y+=.1*sin(t*.004);
 if(p===me&&rescue){
  let u=(1.5-rescue)/1.5
  a.rotation.z+=flip?PI*2*smooth(u):1.4*sin(PI*u)
@@ -1756,7 +1863,7 @@ let hear=q?.listen&&ui.includes('id=options')?q:null
 listenUI(hear)
 if(ui!==lastUI){$('prompt').innerHTML=ui;$('prompt').classList.toggle('replay',!!hear);$('prompt').classList.toggle('long6',grade===6&&q?.a.length===4);lastUI=ui}
 let ranks=[...players].sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:distance(b)-distance(a))
-let rank=ended?ranks.map((p,i)=>'<div style="color:'+(p===me?'#ffda50':'white')+'">'+(i+1)+'　'+(p===me?'你':nick[p.c]+(p.num||p.i+1))+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(distance(p))+'m')+'</div>').join(''):''
+podiumUpdate(ranks);let rank=ended?ranks.map((p,i)=>'<div style="color:'+(p===me?'#ffda50':'white')+'">'+(i+1)+'　'+(p===me?'你':who(p))+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(distance(p))+'m')+'</div>').join(''):''
 if(!ended)rank='<b>'+ (ranks.indexOf(me)+1)+'</b> / '+players.length+'<small>🏁 '+(me.lap+1)+' / '+laps+'　✓ '+(me.correct+assists)+'/'+(10*laps)+(assists?' 🚀'+assists:'')+'</small>';if(rank!==lastRank||ended&&!$('finish').innerHTML){$(ended?'finish':'rank').innerHTML=rank;lastRank=rank}
 let speed=Math.floor(me.v*3.6)+' km/h'
 if(speed!==lastSpeed){$('speed').innerHTML=speed.split(' ')[0]+' <em>KM/H</em>';$('speed').style.setProperty('--rpm',Math.min(100,me.v/1.08)+'%');lastSpeed=speed}
@@ -1840,7 +1947,7 @@ function finishPrime(){
 function frame(t){
 if(monitoring){requestAnimationFrame(frame);return}if(quality===1&&live&&!scaled&&frames.length<70){frames.push(t-prev);if(frames.length===70&&frames.slice(15).filter(n=>n>46).length>25){scaled=true;R.setSize(Math.round(R.domElement.width*.74),Math.round(R.domElement.height*.74),false)}}
 requestAnimationFrame(frame);if(t-prev<(scaled?29:14))return;let dt=Math.min(.075,(t-prev)/1000);prev=t;meterFrame(t)
-if(!live){let a=cars[col];a.position.set(center(26),0,-26);a.rotation.y=-.93+.13*sin(t*.001);cam.position.set(a.position.x-3.45,2.45,-19.0);cam.lookAt(a.position.x-(innerWidth>innerHeight?2.95:0),innerHeight>innerWidth?-.65:1.34,-26)}
+if(!live){let a=cars[col];a.position.set(center(26),0,-26);a.rotation.y=-1.16+.66*sin(t*.00087);cam.position.set(a.position.x-3.45,2.45,-19.0);cam.lookAt(a.position.x-(innerWidth>innerHeight?2.95:0),innerHeight>innerWidth?-.65:1.34,-26)}
 else update(t,dt)
 falls.forEach((a,i)=>{a.position.y=4+(t*.026+i*17)%29})
 windowRoad(live?me.d:26);sky.position.copy(cam.position);animateZone(t)
@@ -1913,14 +2020,14 @@ let warming=false
 window.isWarm=()=>warming
 const previewCars=cars, savedKarts=new Map()
 function borrowKart(p){
- const key=p.c+'-'+p.num
+ const key=p.c+'-'+p.num+'-'+kind(p.ride)
  let a=savedKarts.get(key)
  if(!a){
-  a=kart(p.c,p.num);savedKarts.set(key,a)
+  a=kart(p.c,p.num,kind(p.ride));savedKarts.set(key,a)
  }else world.add(a)
  return a
 }
-function resetHeat(){
+function resetHeat(){clearAwards();
  dispatchEvent(new Event('race-reset'))
  warming=false;live=solo=ended=false;window.pendingRace=null
  stopRead();currentListen=spoken=null
@@ -1961,13 +2068,13 @@ function reopenLobby(){
  hud.hidden=true;menu.hidden=false
  cars=previewCars;cars.forEach((a,i)=>{world.add(a);a.visible=i===col})
  roster.forEach(p=>p.last=Date.now())
- hostPanel();noticeNet('掃碼即入房 · 或輸入房號')
+ hostPanel();noticeNet('掃碼或輸入房號 · 選車後按 START')
 }
 function warmLobby(v,spot){
  window.lastLobby=v
  window.pendingRace={grade:v.grade===6?6:4,course:v.course,laps:v.laps}
  if(!warming){
-  col=spot.c;grade=window.pendingRace.grade;laps=1
+  col=spot.c;ride=kind(spot.ride);driver=cleanID(spot.driver);grade=window.pendingRace.grade;laps=1
   if(course!==v.course)build(v.course)
   warming=solo=true
   s={start:Date.now()+offset+1200,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))}
@@ -1982,7 +2089,7 @@ function warmLobby(v,spot){
 function waitForGreen(){return live&&!solo&&Date.now()+offset<start}
 let outbox=[],nextTick=0,lastRoom=0,uid='',send=null,online=false,seenHost=0,roomSeed=0,hostID='',lastBroadcast=0,roster=[],dropped=new Set(),removed=new Set(),finished=new Map(),snapshots=new Map(),lastPacket=0,caption='',lastView='',netLock=0,busTime=0,attackSeq=0,seenHits=new Set(),applied=new Set(),teacherStamp=0,hostSeq=0,lastPing=0,exitRoom=false,lagMin=Infinity
 const randomId=()=>crypto.randomUUID().slice(0,12),validId=x=>typeof x==='string'&&/^[a-f0-9-]{12}$/.test(x)
-const who=p=>'#'+String(p.num).padStart(2,'0')+' '+'<i class=pip style="background:'+paints[p.c]+'"></i>'+nick[p.c]
+const who=p=>'#'+String(p.num).padStart(2,'0')+' '+'<i class=pip style="background:'+paints[p.c]+'"></i>'+(cleanID(p.driver)||nick[p.c])+' '+rideIcons[kind(p.ride)]
 const backButton='<button onclick="leaveRoom()">←</button>'
 function practice(){if(live)return;$('warn').textContent="";solo=true;s={start:Date.now()+3000,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))};begin()}
 function gateLogin(){
@@ -4303,7 +4410,7 @@ function desk(){
 function hostPanel(){
  menu.classList.add('hostPanel')
  const u=new URL(location.href);u.search='';u.hash=''
- u.searchParams.set('room',room)
+ u.searchParams.set('room',room);u.searchParams.set('v','grid3')
  menu.innerHTML='<section><div class=brand>SKY <em>ODYSSEY</em></div><canvas id=scan aria-label="Join this room"></canvas><div id=bigCode>'+room+'</div><button id=share>🔗 Copy link</button></section><section><div id=config></div><div id=netmsg></div><div id=seats></div><div class=actions>'+backButton+'<button class=go id=go disabled onclick="goRace()">START ▶</button></div></section>'
  const qr=qrcode(0,'M');qr.addData(u.href);qr.make()
  const n=qr.getModuleCount(),canvas=$('scan'),ctx=canvas.getContext('2d')
@@ -4322,7 +4429,7 @@ function createRace(){
 function leaveRoom(){
  if(!teacher&&send&&(!live||warming))send({j:'bye',id:uid,h:hostID})
  exitRoom=true
- location.replace(location.pathname+'?v=lobby')
+ location.replace(location.pathname+'?v=grid3')
 }
 function noticeNet(t){
  caption=t
@@ -4347,7 +4454,7 @@ async function connectRace(code){
  busTime=Date.now()
  try{
   send=await channel('odyssey-practice-v1-'+code,receiveRace,msg=>{
-   online=!msg;noticeNet(msg||(teacher?'掃碼即入房 · 或輸入房號':'已連接，等候老師確認…'))
+   online=!msg;noticeNet(msg||(teacher?'掃碼或輸入房號 · 選車後按 START':'已連接，等候老師確認…'))
    if(online){if(teacher&&!live)roster.forEach(p=>p.last=Date.now());lastPacket=0;nextTick=0;lastBroadcast=0;setTimeout(pulse,10)}
   })
   timer=setInterval(pulse,100)
@@ -4375,7 +4482,7 @@ function broadcast(){
  if(!send||!online)return
  lastBroadcast=Date.now()
  send({j:'host',h:uid,n:++hostSeq,ts:lastBroadcast,seed:roomSeed,start,course,laps,grade,capacity,
-  r:roster.map(p=>[p.id,p.c,p.num]),out:[...removed].slice(-30),end:[...finished]})
+  r:roster.map(p=>[p.id,p.c,p.num,p.driver,p.ride]),out:[...removed].slice(-30),end:[...finished]})
 }
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden||!send||exitRoom)return
@@ -4395,7 +4502,7 @@ function pulse(){
  }else{
   if(now-(seenHost||busTime)>9500)noticeNet(seenHost?'老師訊號中斷，重連中…':'未收到老師訊號，請核對房號及網絡')
   if((!live||warming)&&now>=nextTick){let joined=roster.some(p=>p.id===uid)
-   nextTick=now+(joined?4300+Math.random()*950:850+Math.random()*700);lastPacket=now;send({j:'join',id:uid,c:col,ts:now,h:hostID})}
+   nextTick=now+(joined?4300+Math.random()*950:850+Math.random()*700);lastPacket=now;send({j:'join',id:uid,driver,ride,c:col,ts:now,h:hostID})}
   if(live&&!warming&&now>=nextTick){nextTick=now+(ended?1900:players.length>12?760+Math.random()*160:390+Math.random()*115);outbox=outbox.filter(a=>a.exp>now);
    lastPacket=now
    send({j:'p',h:hostID,id:uid,t:now+offset,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',jet:!!comet,z:!!(boost||auto),e:outbox.map(a=>[a.n,a.to,a.kind,a.sec])})
@@ -4413,7 +4520,7 @@ function receiveRace(v){
   if(v.out?.includes(uid))return rejectRace('老師已移除你的車位')
   if(live&&!warming&&roomSeed!==v.seed)resetHeat()
   if(!live||warming){
-   capacity=v.capacity===30?30:6;roster=v.r.map(([id,c,n],i)=>({id,c,num:Number.isInteger(n)&&n>0&&n<=30?n:i+1}))
+   capacity=v.capacity===30?30:6;roster=v.r.map(([id,c,n,tag,type],i)=>({id,c,driver:cleanID(tag),ride:kind(type),num:Number.isInteger(n)&&n>0&&n<=30?n:i+1}))
    let spot=roster.find(p=>p.id===uid)
    if(!spot&&v.start)return rejectRace('比賽已開始')
    if(!spot&&roster.length>=capacity)return rejectRace('房間已滿')
@@ -4442,7 +4549,7 @@ function receiveRace(v){
   if(p)p.last=now
   else if(roster.length<capacity){
    let used=roster.map(p=>p.c),free=[0,1,2,3,4,5].filter(n=>!used.includes(n))
-   roster.push({id:v.id,c:free.includes(v.c)?v.c:free[0]??([0,1,2,3,4,5].includes(v.c)?v.c:0),num:Array.from({length:capacity},(_,i)=>i+1).find(n=>!roster.some(p=>p.num===n)),last:now});lastBroadcast=0;listRoom()
+   roster.push({id:v.id,driver:cleanID(v.driver),ride:kind(v.ride),c:paints[v.c]&&Number.isInteger(v.c)?v.c:0,num:Array.from({length:capacity},(_,i)=>i+1).find(n=>!roster.some(p=>p.num===n)),last:now});lastBroadcast=0;listRoom()
   }
   if(!v.h||now-(roster.find(x=>x.id===v.id)?.ping||0)>10000){let joined=roster.find(x=>x.id===v.id);if(joined)joined.ping=now;send({j:'pong',to:v.id,h:uid,ts:now,ping:v.ts})}
   return
@@ -4475,7 +4582,7 @@ function receiveRace(v){
 function startLocal(){
  if(live)return
  solo=false
- s={seed:roomSeed,start,me:teacher?0:roster.findIndex(p=>p.id===uid),players:roster.map((p,i)=>({...racer(p.c,i),id:p.id,num:p.num}))}
+ s={seed:roomSeed,start,me:teacher?0:roster.findIndex(p=>p.id===uid),players:roster.map((p,i)=>({...racer(p.c,i),id:p.id,num:p.num,driver:p.driver,ride:p.ride}))}
  $('warn').textContent='';begin()
  nextTick=0;if(teacher){hud.hidden=true;$('director').hidden=false;directorView()}
 }
@@ -4499,7 +4606,7 @@ function followPeer(p,dt,t){
 }
 function directorView(){
  let el=$('director')
- if(!$('board'))el.innerHTML='<b>'+room+'　'+titles[course]+'　'+laps+' 圈</b>　<button onclick="document.getElementById(&quot;director&quot;).classList.toggle(&quot;compact&quot;)">切換</button> <button onclick="if(confirm(&quot;結束觀戰並返回？&quot;))leaveRoom()">退出</button> <button id=rematch onclick="if(confirm(&quot;結束本場，全部車手返回練習？&quot;))reopenLobby()">再開一場</button><div id=board></div>'
+ if(!$('board'))el.innerHTML='<b>'+room+'　'+titles[course]+'　'+laps+' 圈</b>　<button onclick="document.getElementById(&quot;director&quot;).classList.toggle(&quot;compact&quot;)">切換</button> <button onclick="if(confirm(&quot;結束觀戰並返回？&quot;))leaveRoom()">退出</button> <button onclick="trophy()">🏆</button> <button id=rematch onclick="if(confirm(&quot;結束本場，全部車手返回練習？&quot;))reopenLobby()">再開一場</button><div id=board></div>'
  const order=[...players].sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:distance(b)-distance(a))
  let html=order.map((p,i)=>'<button class="seat '+(p===me?'watch':'')+'" onclick="watchCar('+p.i+')"><strong>'+(i+1)+'　'+who(p)+'</strong> <small>'+(p.done?(p.done/1000).toFixed(2)+'s':performance.now()-(snapshots.get(p.id)?.at||0)>6000?'等候訊號':Math.floor(distance(p))+' m')+'　✓ '+p.correct+'　🚀 '+(p.assist||0)+'</small><div><em style="width:'+100*distance(p)/(laps*L)+'%;background:'+paints[p.c]+'"></em></div></button>').join('')
  if(html!==lastView){$('board').innerHTML=html;lastView=html}
@@ -4535,15 +4642,17 @@ function settings(){
 }
 function previewTone(i){audio();if(!ac)return;if(i)return ding(440);let a=ac.createOscillator(),g=ac.createGain();a.connect(g).connect(bgmBus);g.gain.value=.08;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.35);a.start();a.stop(ac.currentTime+.36)}
 function mode(i){multi=!!i;home()}
-function paint(i){col=i;home()}
+function paint(i){col=i;previewRide(ride)}
 function lapPick(i){chooseLap(i+1)}
 function home(){
  if(busy)return
  panel();gear.hidden=false;$('teacher').hidden=false;$('director').hidden=true
- menu.innerHTML='<div class=brand>SKY <em>ODYSSEY</em></div>'+options([glyph('one'),glyph('many')],+multi,'mode',['Single player','Multiplayer'])+
+ menu.innerHTML='<div class=brand>SKY <em>ODYSSEY</em></div><input id=driverTag placeholder="DRIVER ID" aria-label="Driver ID" autocomplete=off maxlength=8 value="'+cleanID(driver)+'">'+options([glyph('one'),glyph('many')],+multi,'mode',['Single player','Multiplayer'])+
  (multi?'<form id=joinForm><input autocomplete=off id=pin aria-label="Room code" inputmode=numeric maxlength=6 placeholder="ROOM CODE" value="'+room+'"><span id=netmsg></span></form>':gradeMenu()+options(['🌲','🌃','🪐'],course,'selectMap',['Forest','City','Orbit'])+'<div class=strip>'+glyph('lap')+options([1,2,3],laps-1,'lapPick')+'</div>')+
- '<div class=swatches>'+options(paints.map(c=>'<i style="background:'+c+'"></i>'),col,'paint',paints.map((_,i)=>'Paint '+(i+1)))+'</div><button id=startBtn class="go join" '+(multi?'type=submit form=joinForm':'onclick="practice()"')+'>START '+glyph('play')+'</button>'
+ '<div class=rides>'+options(rideIcons,ride,'previewRide',rideNames)+'<small>'+rideNames[ride]+'</small></div><div class=swatches>'+options(paints.map(c=>'<i style="background:'+c+'"></i>'),col,'paint',paints.map((_,i)=>'Paint '+(i+1)))+'</div><button id=startBtn class="go join" '+(multi?'type=submit form=joinForm':'onclick="practice()"')+'>START '+glyph('play')+'</button>'
  cars.forEach((o,i)=>o.visible=i===col)
+ $('driverTag').oninput=e=>{driver=cleanID(e.target.value);if(!e.isComposing)e.target.value=driver}
+ $('driverTag').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)e.target.blur()}
  if(!multi)return
  $('pin').oninput=e=>room=e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6)
  $('joinForm').onsubmit=e=>{e.preventDefault();let code=$('pin').value;if(!safeCode(code))return $('netmsg').textContent='6 DIGITS';$('pin').blur();connectRace(code)}
@@ -4586,5 +4695,46 @@ function meterFrame(t){
  sinceMeter=t;msLog.length=0
 }
 
-if(invite.has('teacher'))gateLogin();else if(room){home();connectRace(room)}else home()
+const prizes=document.createElement('section')
+prizes.id='prizes';prizes.hidden=true;document.body.append(prizes)
+let awardKey='',awardShown=false,portraits=new Map()
+function clearAwards(){prizes.hidden=true;prizes.innerHTML='';portraits.clear();awardKey='';awardShown=false}
+function portrait(p){
+ if(portraits.has(p.i))return portraits.get(p.i)
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(34,1,.1,40),a=cars[p.i].clone(true)
+ a.position.set(0,0,0);a.rotation.set(0,0,0);a.visible=true;a.scale.setScalar(1)
+ const light=new T.DirectionalLight(0xfff1dd,2.1);light.position.set(4,7,-5)
+ scene.background=new T.Color('#203552')
+ scene.add(a,new T.HemisphereLight(0xfff9ed,0xc4d4ff,1.85),light)
+ camera.position.set(-4.7,3.6,-5.6);camera.lookAt(0,1.3,0)
+ const src=R.domElement,n=Math.min(src.width,src.height),c=document.createElement('canvas')
+ c.width=c.height=240
+ camera.aspect=src.width/src.height;camera.updateProjectionMatrix()
+ R.render(scene,camera)
+ c.getContext('2d').drawImage(src,(src.width-n)/2,(src.height-n)/2,n,n,0,0,240,240)
+ portraits.set(p.i,c);return c
+}
+function podiumUpdate(ranks,force=false){
+ if(warming||!live)return
+ const done=ranks.filter(p=>p.done)
+ if(force||(!awardShown&&(teacher?done.length===players.length:ended))){
+  awardShown=true;prizes.hidden=false;awardKey='';ding(784)
+ }
+ if(prizes.hidden)return
+ const key=done.map(p=>p.i+'-'+p.done).join(',')
+ if(awardKey==='!'+key)return
+ awardKey='!'+key
+ const time=p=>(p.done/1000).toFixed(2)+' s',label=p=>cleanID(p.driver)||nick[p.c]
+ const repeat=!!prizes.querySelector("article");const row=prizes.querySelector('article')?.scrollTop||0
+ prizes.innerHTML='<main><button aria-label="Close" onclick="prizes.hidden=true">×</button><small>SKY ODYSSEY　 /　 '+done.length+' · '+players.length+'</small><h2>🏆 '+(done.length===players.length?'RACE RESULTS':'LIVE FINISH')+'</h2><header>'+[1,0,2].map(i=>{
+ let p=done[i]
+ return '<div class="step s'+i+'">'+(p?'<figure id=pic'+i+'></figure><b>'+label(p)+'</b><small>#'+p.num+'　'+time(p)+'</small>':'<b>···</b>')+'<strong>'+(i+1)+'</strong></div>'}).join('')+'</header>'+
+ (teacher?'':'<footer>#'+(done.indexOf(me)+1)+'　'+label(me)+'　 ✓ '+me.correct+'　🚀 '+assists+'　🪙 '+coinTotal+'</footer>')+
+ '<article>'+done.map((p,i)=>'<div class="'+(p===me&&!teacher?'mine':'')+'"><b>'+(i+1)+'</b><span>'+who(p)+'</span><span>'+time(p)+'</span></div>').join('')+'</article><button onclick="prizes.hidden=true">'+(teacher?'DIRECTOR':'DETAILS')+'　›</button></main>'
+ if(repeat)prizes.querySelectorAll(".step").forEach(el=>el.style.animation="none");done.slice(0,3).forEach((p,i)=>$('pic'+i).append(portrait(p)))
+ prizes.querySelector('article').scrollTop=row
+}
+function trophy(){podiumUpdate([...players].sort((a,b)=>a.done-b.done),true)}
+
+if(invite.has('teacher'))gateLogin();else home()
 </script></body></html>
