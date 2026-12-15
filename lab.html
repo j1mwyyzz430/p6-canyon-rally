@@ -1819,6 +1819,7 @@ function primeEffects(){
    o.position.copy(primeVector);o.scale.setScalar(.00001);o.frustumCulled=false
    world.add(o);primeObjects.push(o)
  }
+ if(primingPhase===1){for(const geo of [box,tube,orb])small(mesh(world,geo,'#132452',0,0,0,1,1,1))}
  if(!primingPhase){
    for(const m of [embers,plumePool]){
     if(m.count)continue
