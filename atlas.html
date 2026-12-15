@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-HK"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>飛行路書 · SKY ODYSSEY</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f0e6;color:#152e36;font:16px/1.65 system-ui,"PingFang TC",sans-serif;--accent:#fd9a50}main{max-width:1180px;margin:auto;padding:24px 4vw}header,nav,section,.key{display:flex;align-items:center;justify-content:space-between;gap:12px}header{border-bottom:2px solid;padding-bottom:12px;letter-spacing:2px}header b{font:bold italic 18px Arial}small,header span{font-size:12px;font-weight:700;letter-spacing:1.6px}nav{margin:20px 0}button{cursor:pointer;font:inherit;background:none;color:inherit;border:1px solid #b8c0b8;border-radius:10px;flex:1;padding:11px;touch-action:manipulation}button[aria-pressed=true]{background:#152e36;color:white;border-color:#152e36}button[aria-pressed=true] strong{color:var(--accent)}button:hover{border-color:#152e36}strong{font:bold 14px monospace;margin-right:10px}h1{font-size:clamp(26px,4.3vw,48px);line-height:1.2;letter-spacing:1px;margin:4px 0}p{margin:5px 0 13px}#status{display:inline-block;background:var(--accent);padding:3px 9px;border-radius:6px;letter-spacing:1px;font-size:13px;font-weight:bold;color:#10202c;white-space:nowrap}figure{background:#102731;color:white;border-radius:18px;margin:10px 0;padding:15px 2% 11px;overflow:hidden}.key{justify-content:flex-start;flex-wrap:wrap;font-size:13px;gap:5px 18px}.key span:first-child{color:var(--accent)}.key span:nth-child(2){color:#62e5d0}.key span:nth-child(3){color:#ffe086}svg{width:100%;display:block}svg text{font:600 15px system-ui;fill:#cde0e4}#dispatch{display:flex;align-items:center;gap:6px;margin:4px 0}#dispatch[hidden]{display:none}#dispatch button{font-size:14px;padding:6px}#dispatch button[aria-pressed=true]{background:#ffe086;color:#102731}#bar{display:flex;align-items:center;gap:16px;padding:0 4px}input{flex:1;min-width:30px;accent-color:var(--accent);cursor:pointer;height:28px}output{font:bold 16px monospace;color:var(--accent)}aside{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}aside div{border-top:1px solid #a3b6b7;padding-top:10px}h2{font-size:18px;margin:0}#stops{display:flex;gap:5px;flex-wrap:wrap}#stops button{font-size:14px;padding:8px 3px;min-width:105px}#stops strong{display:block;margin:0 0 2px}footer{border-top:2px solid;padding:14px 0;font-size:13px;color:#435f67}#note{font-size:13px;color:#aac4cd;margin:6px 4px 0}#lead{color:#3a5359}#info{min-height:72px;margin:12px 0}#info b{margin-right:10px}#info span{display:inline-block;font:700 15px monospace;color:#b24219}.dot{font-family:Arial;color:white}
+@media(max-width:650px){main{padding:14px}header b{font-size:15px}nav button{font-size:14px;font-weight:bold;padding:8px 1px}nav strong{display:block;margin:0}nav,section{gap:4px}nav{margin:10px 0}aside{grid-template-columns:1fr;gap:0}figure{margin:6px -6px;border-radius:12px}.key{gap:6px;font-size:11px}#bar{gap:5px}output{font-size:12px}#note{font-size:12px}svg text{font-size:22px}#status{font-size:11px}#lead{font-size:14px}}@media print{button{break-inside:avoid}main{padding:0}body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+<main>
+<header><b>SKY ODYSSEY　/　路書</b><span>TRACK ATLAS　01</span></header>
+<nav aria-label="選擇賽道"></nav>
+<section><h1></h1><span id="status"></span></section>
+<p id="lead"></p>
+<figure><div class="key"><span>━ 主路</span><span>━ 分流</span><span>┈ 飛躍</span><span>◇ 答題門</span><span>● 路段起點</span></div>
+<svg id="chart" viewBox="0 0 1000 423" role="img" aria-label="上方為俯視路線，下方為對應高度，從左向右行駛"></svg>
+<div id="dispatch"><small>✉ 快線預覽</small><button>第 1 圈</button><button>第 2 圈</button><button>第 3 圈</button></div><div id="bar"><small>起點</small><input type="range" aria-label="沿賽道移動" min="0" max="10500" step="1"><small>終點</small><output></output></div><div id="note">拖動滑桿或點按地圖查看路段。上圖向右行駛，畫面上方是左線。下圖顯示相對起點高度。</div></figure>
+<div id="stops"></div><div id="info"></div>
+<aside><div><h2>走線與回報</h2><p id="risk"></p></div><div><h2>最想學生記住的一幕</h2><p id="highlight"></p></div></aside>
+<footer id="source"></footer>
+</main>
+<script>
+const $=s=>document.querySelector(s),sin=Math.sin,cos=Math.cos,PI=Math.PI,clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),smooth=x=>(1-cos(PI*clamp(x,0,1)))/2
+function forgeCenter(d){
+ const path=[0,-38,34,12,-60,23,61,-27,-66,31,0]
+ const i=Math.max(0,Math.min(9,Math.floor(d/1050))),u=clamp((d-i*1050)/1050,0,1)
+ return path[i]+(path[i+1]-path[i])*smooth(u)+[39,-29,43,-44,51,32,-38,57,-46,41][i]*sin(2*PI*u)**3+17*sin(PI*u)**2
+}
+function forgeHeight(d){
+ return 48*smooth((d-180)/540)+46*smooth((d-1040)/690)-96*smooth((d-2430)/670)-60*smooth((d-3240)/740)+35*smooth((d-4200)/660)-28*smooth((d-5490)/530)+70*smooth((d-6340)/670)+89*smooth((d-7120)/780)-78*smooth((d-8740)/655)-26*smooth((d-9610)/610)
+}
+
+function expressSide(f,lap){return (lap+f)%2?1:-1}
+
+const wave=(d,k)=>sin(d/k)
+const tracks=[
+{title:'熔火天郵局',color:'#ffa355',lead:'從高空郵港起飛，穿越火山腹地。看準分流前的提示，替郵船選一條快線。',stops:[
+[0,'空郵港','先熟習方向。從第一道答題門出來後，準備揀選高架支線。'],
+[2000,'火山口','穿過第一串空中圓環後落地。接近第二個分流時，提早望向火山兩側。'],
+[4100,'熔爐','明亮天空收窄成熔岩工場。駛過第二座跳台，沿出口爬升。'],
+[6600,'雲上群島','分線合流，從火山內重新看見天光。利用闊路修正車身，再準備飛行。'],
+[8350,'歸航','最後一次滑翔後還有一次分流。重新對準答題門，通過最後一題才衝線。']],
+risk:'四次分流各長 310 米。中路較平順，兩側有高低差。快線位置隨圈數輪換，看到信封提示就提早選線，對準金環可獲三枚金幣及加速。白色菱形標示另一種分岔，學生在那裏駛向答案。',
+highlight:'俯衝進火山，再從熔爐升上雲海。把山地旅程的連續換景、高速選線和最後一跳串成一次送信任務。',
+jumps:[2100,5250,8400],forks:[1170,3270,6420,9570],center:forgeCenter,ground:forgeHeight},
+{title:'潮汐印刷廠',color:'#70e7cd',lead:'一張紙從河口漂入水力印刷廠，化成一幅海圖。車手要讀懂水流，挑選適合自己的水道。',stops:[
+[0,'河口紙坊','大水輪帶起紙漿。淺水彎給新手練習沿岸漂移，水紋箭頭先示範順流方向。'],
+[1130,'雙色水閘','藍橙雙閘交替蓄水。順流支線會推車向前，逆流支線則多放道具，中央船閘保持穩定。'],
+[3100,'沉墨水道','下潛到印刷廠的地基，從玻璃管看見上層水輪。經過答題門才進入一對相反方向的水彎。'],
+[5200,'壓印長廊','乘噴流跳出水面，從滾筒中間穿過。滾筒按節奏把圖案印到身旁長卷上，安全線不必停車等候。'],
+[8410,'海圖碼頭','水渠流向大海，紙帶攤成一張地圖。終段再選一次潮流線，沿燈塔滑向碼頭。']],
+risk:'借鑑 Big Blue 的高速分流。每圈交換順流的一側，閘前用箭頭及波紋提示。三線在下一個讀題區前合流，水流不會改變答題選線。',
+highlight:'從深水抬頭，先看見透明水槽上方有其他車經過。離水後才發現剛才的管道正繞過自己腳下。',
+center:d=>38*wave(d,405)+12*wave(d,117)-10*wave(d,188),ground:d=>24*smooth(d/1250)-86*smooth((d-2400)/1000)+86*smooth((d-4340)/1120)-24*smooth((d-8500)/1400),forks:[1170,4320,7470,9570],jumps:[2100,5250,8400]},
+{title:'月蝕觀測站',color:'#cbb6ff',lead:'沿海岸爬上天文台，跟着月影滑向星空。即使天空暫時熄燈，路肩仍然清晰。',stops:[
+[0,'觀星海岸','兩道寬彎讓車手望見遠處山頂的圓頂天文台。白色短刻度標出下一個轉彎方向。'],
+[2200,'鏡陣山脊','沿反射鏡外沿爬升。提早看清哪一條支線會穿過亮起的星點，連續收集可儲一次飛躍助推。'],
+[4480,'月影通道','月影掠過，天空轉暗，路緣的白線保持原有亮度。月影在路上投出下個彎的弧線。'],
+[7150,'裂月穹頂','鏡片逐層展開。中線直接通過，側線需要調整方向穿環，失手仍可在同一位置合流。'],
+[8400,'日冕落坡','沿鏡筒射向日冕，山下的起點海岸重現。落地後留一段緩坡給學生重整方向。']],
+risk:'借鑑 Rainbow Road 的終段氣勢。每圈改變能量星點的位置，視覺提示同時使用形狀與亮度。保留穩定的中央路面，避免翻轉鏡頭影響讀題。',
+highlight:'圓頂像花瓣一樣打開，眼前露出一輪黑色太陽。從鏡筒飛出的一刻，日光沿海岸逐段亮起。',
+center:d=>35*wave(d,430)-14*wave(d,164)+10*wave(d,113),ground:d=>75*smooth((d-360)/2200)+66*smooth((d-2480)/1700)-51*smooth((d-4300)/870)+40*smooth((d-6060)/990)-130*smooth((d-8130)/1800),forks:[3270,7470],jumps:[1050,5250,8400]}]
+let map,active,lapN=0
+const X=d=>38+930*d/10500,Y=d=>133+map.center(d)*.88,Z=d=>352-.64*map.ground(d)
+function flight(d){let j=map.jumps.find(j=>d>=j&&d<=j+320);if(!j)return 0;let u=(d-j)/320;return 160*u*(1-u)}
+function draw(i){
+ active=i;map=tracks[i];$('#dispatch').hidden=!!i
+ Array.from($('#dispatch').querySelectorAll('button')).forEach((b,k)=>{b.setAttribute('aria-pressed',k===lapN);b.onclick=()=>{let prev=+$('input').value;lapN=k;draw(i);move(prev)}});document.body.style.setProperty('--accent',map.color)
+ $('h1').textContent=map.title;$('#status').textContent=i?'概念設計 · 未製作':'試玩版 · 路線取樣'
+ for(let id of ['lead','risk','highlight'])$('#'+id).textContent=map[id]
+ $('nav').innerHTML=tracks.map((m,j)=>'<button aria-pressed="'+(j===i)+'" onclick="draw('+j+')"><strong>0'+(j+1)+'</strong>'+m.title+'</button>').join('')
+ $('#source').textContent=(i?'概念路書。路線、標高與玩法均屬設計提案，尚未經遊戲測試。':'俯視圖與高度剖面按試玩版中心線、分流及飛行公式取樣，並非遊戲截圖。車輛自動跟隨道路走向，玩家控制橫移、油門、漂移及道具。')+'　橫軸為賽道進度，並非實際行車里程。橫向彎幅和高度經放大以便閱讀。答題門後的小分岔以菱形簡化，圖中每條線代表路線中心。'
+ $('#stops').innerHTML=map.stops.map(([d,n],j)=>'<button onclick="move('+d+')"><strong>0'+(j+1)+'</strong>'+n+'</button>').join('')
+ let s='<defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="'+map.color+'" stop-opacity=".34"/><stop offset="1" stop-color="'+map.color+'" stop-opacity=".03"/></linearGradient></defs>'
+ const path=(a,b,f)=>{let points=[];for(let d=a;d<=b;d+=5)points.push(X(d).toFixed(1)+','+f(d).toFixed(1));return 'M'+points.join('L')}
+ function line(a,b,f,c,w,dash=''){s+='<path d="'+path(a,b,f)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-dasharray="'+dash+'"/>'}
+ function label(x,y,t){s+='<text x="'+x+'" y="'+y+'">'+t+'</text>'}
+ function circle(x,y,r,c){s+='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" stroke="#102731" stroke-width="2" fill="'+c+'"/>'}
+ for(let j=0;j<=10;j++){
+ let x=X(j*1050)
+ s+='<path d="M'+x+' 41V399" stroke="#36505a" stroke-dasharray="3 5"/>'
+ if(j%2===0)label(x-12,420,j*1050)
+ }
+ label(76,24,'01   俯視　→');label(28,264,'02   高度 / m')
+ for(let h of [-60,0,100]){
+ let y=352-h*.64;s+='<path d="M38 '+y+'H968" stroke="#36505a"/>'
+ label(0,y+5,h)
+ }
+ s+='<path d="'+path(0,10500,d=>Z(d)-.64*flight(d))+'L968 398H38Z" fill="url(#fade)"/>'
+ for(let top of [true,false]){
+ let f=top?Y:Z
+ line(0,10500,f,map.color,top?5:3)
+ for(let j of map.forks)for(let lane of [-1,1]){
+  line(j,j+310,d=>f(d)+(top?lane*.88*(12+11*sin(PI*(d-j)/310)**2):-.64*(lane<0?19:8)*sin(PI*(d-j)/310)**2),'#62e5d0',2.6)
+ }
+ for(let j of map.jumps){
+ line(j,j+320,f,'#102731',top?6:4)
+ line(j,j+320,d=>f(d)-(top?0:.64*flight(d)),'#ffe086',4,'5 3')
+ }
+ }
+ if(!i)map.forks.forEach((d,k)=>{
+ let u=d+155,h=expressSide(k,lapN),x=X(u),y=Y(u)+h*.88*23
+ s+='<g transform="translate('+x+' '+y+')" style="cursor:pointer" onclick="event.stopPropagation();move('+u+')"><rect x="-10" y="-7" width="20" height="14" fill="#ffe086" stroke="#102731" rx="2"/><path d="M-10 -6L0 1L10 -6" fill="none" stroke="#102731" stroke-width="2"/></g>'
+ })
+ for(let k=0;k<10;k++){let d=825+k*1050;s+='<path d="M'+X(d)+' '+Y(d)+'m-7 0l7 -8 7 8 -7 8z" fill="#102731" stroke="white" stroke-width="2.25"/>'}
+ for(let [j,[d]] of map.stops.entries()){
+ let x=X(d);circle(x,Y(d),6,'white')
+ s+='<path d="M'+x+' 27V'+(Y(d)-9)+'" stroke="#789da7"/>'
+ label(x-8,22,'0'+(j+1))
+ }
+ s+='<g id="cursor" stroke="white"><path d="M0 45V398" stroke-dasharray="6 3" opacity=".65"/><circle r="7" stroke-width="3" fill="#102731"/><circle r="6" stroke-width="3" fill="#102731"/></g>'
+ $('#chart').innerHTML=s;move(0)
+}
+function move(d){
+ d=Math.round(clamp(d,0,10500));$('input').value=d
+ let j=map.stops.filter(([m])=>m<=d).length-1,[start,name,detail]=map.stops[j]
+ let c=$('#cursor');c.setAttribute('transform','translate('+X(d)+' 0)');c.children[1].setAttribute('cy',Y(d));c.children[2].setAttribute('cy',Z(d)-.64*flight(d))
+ $('output').textContent=d+' m'
+ $('#info').innerHTML='<b>'+name+'</b><span>'+start+' – '+(map.stops[j+1]?.[0]||10500)+' m</span><p>'+detail+'</p>'
+ let fork=map.forks.findIndex(a=>d>=a&&d<=a+310)
+ if(!active&&fork>=0)$('#info p').textContent='第 '+(fork+1)+' 次分流　｜　快線位置　'+[0,1,2].map(lap=>'第 '+(lap+1)+' 圈 '+(expressSide(fork,lap)<0?'↖ 左':'↗ 右')).join('　')+'。左路最高升 19 米，右路升 8 米，中線維持原有坡度。'
+ Array.from($('#stops').children).forEach((b,k)=>b.setAttribute('aria-pressed',j===k))
+}
+$('input').oninput=e=>move(+e.target.value)
+$('#chart').onclick=e=>{let r=$('#chart').getBoundingClientRect();move(((e.clientX-r.left)/r.width*1000-38)*10500/930)}
+draw(0)
+</script></html>
