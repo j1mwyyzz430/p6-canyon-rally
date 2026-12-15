@@ -190,7 +190,7 @@ body#arena #teacher:not([hidden]){right:82px;color:#ffe370}
 #hud #prompt.replay{pointer-events:auto;touch-action:none;cursor:pointer;color:#8afff5}
 #hud #prompt.replay #options span{font-size:clamp(14px,3vw,32px);padding:3px 5px}
 @media(orientation:portrait){#hud #prompt.replay #options span{font-size:3.7vw;padding:3px}}
-#menu .grade{display:flex;margin:10px 0}#menu .grade .pick{display:flex;gap:8px;flex:1}#menu .grade button{flex:1;padding:7px}#menu .grade button[aria-pressed=true]{background:#62f5e2;color:#082237}</style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
+#menu .grade{display:flex;margin:10px 0}#menu .grade .pick{display:flex;gap:8px;flex:1}#menu .grade button{flex:1;padding:7px}#menu .grade button[aria-pressed=true]{background:#62f5e2;color:#082237}#menu .roomline{max-height:36vh;overflow:auto;overscroll-behavior:contain}#arena #board button.seat,#arena .roomline button{touch-action:pan-y!important}#arena #director{overflow-y:auto;touch-action:pan-y}#arena #board{touch-action:pan-y}</style><body id=arena><button id="refit" aria-label="復原畫面" title="復原畫面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15 M7 12H17 M12 7V17"/></svg></button><span id=netbadge></span><a hidden id=soloLink href="race.html?v=live1">多人賽 ↗</a><div id=wash></div><div id=jets></div><button id=teacher onclick="gateLogin()">教師登入</button><div id=director hidden></div>
 <div id=menu>準備 3D 賽道…</div><div id=warn></div>
 <button aria-label="聲音" id=mute onclick="sound=!sound;applyLevels();this.innerHTML=icon(sound?'sound':'mute');if(volume)volume.gain.value=0">聲音 開</button><div hidden id=hud><div id="ink" style="opacity:0"><i></i><i></i><i></i></div><canvas id="radar" width="290" height="640"></canvas><div id="bank"><i></i><span id="money">00</span><span id="pullTag" style="display:block;color:#7fffee;font:800 clamp(12px,1.6vw,20px) system-ui"></span></div><div id="region"></div>
 <div id="courier"><svg viewBox="0 0 200 126"><g stroke="#092346" stroke-width="4" stroke-linejoin="round"><path fill="#6cffff" d="M62 64Q14 26 5 48Q11 81 57 83M138 64Q186 26 195 48Q189 81 143 83"/><path fill="#fff" d="M56 73Q49 21 96 25Q147 17 144 73L131 106H70Z"/><path fill="#ffd444" d="M53 52Q56 24 97 22Q141 16 151 52Z"/><path d="M99 25V13M57 81L41 108M144 81L159 108"/><rect fill="#102546" x="61" y="50" width="79" height="34" rx="17"/><circle cx="99" cy="11" r="7" fill="#ff5f6d"/></g><path stroke="#6ffff9" stroke-width="6" stroke-linecap="round" fill="none" d="M76 70q6-14 12 0M112 70q6-14 12 0"/></svg><b id="lapmsg"></b></div>
@@ -291,7 +291,7 @@ for(const [name,[xyz,tri]] of Object.entries({"carbon":[[-0.797,0.19,1.407,-0.79
  const g=model[name]=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(tri);g.computeVertexNormals()
 }
-function kart(i){
+function kart(i,num=i+1){
 let a=new T.Group();world.add(a);let c=paints[i],black='#15243a',white='#fff7de',part=(...v)=>mesh(a,box,...v)
 for(let [key,color] of Object.entries({paint:c,ivory:'#fff6de',carbon:'#142439',light:'#fffb8a'})){
  a.add(new T.Mesh(model[key],key==='light'?new T.MeshBasicMaterial({color}):new T.MeshPhongMaterial({color,shininess:44,specular:0x554444})))}
@@ -305,7 +305,7 @@ for(let j of [-1,1]){let w=new T.Group();w.position.set(k*.97,.47,j*.91);a.add(w
 mesh(w,tube,black,0,0,0,.94,.52,.94).rotation.z=PI/2;mesh(w,tube,'#d4e4eb',k*.264,0,0,.58,.035,.58).rotation.z=PI/2;mesh(w,box,c,k*.29,0,0,.04,.49,.14)}
 }
 let shadow=new T.Mesh(new T.PlaneGeometry(4.4,5.3),new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));shadow.rotation.x=-PI/2;shadow.position.y=.06;a.add(shadow)
-let badge=cloth(128,128,g=>{g.fillStyle='#0a1f32';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle='white';g.font='italic 900 82px Arial';g.textAlign='center';g.fillText('0'+(i+1),61,92)})
+let badge=cloth(128,128,g=>{g.fillStyle='#0a1f32';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.fillStyle='white';g.font='italic 900 82px Arial';g.textAlign='center';g.fillText(String(num).padStart(2,'0'),61,92)})
 let plate=new T.Mesh(new T.PlaneGeometry(.56,.56),new T.MeshBasicMaterial({map:badge,transparent:true}));plate.position.set(0,2.10,.62);a.add(plate)
 a.fire=[]
 for(let k of [-1,1]){
@@ -963,7 +963,7 @@ objects=world.children.filter(o=>!old.has(o))}
 build(0)
 let col=0,live=false,solo=false,busy=false,room='',timer,offset=0,turn=-1,s,host,pe,conn,peers=[],players=[],start=0,deck=[],ended=false
 const titles=['雲海秘境','霓虹機城','彩虹星環']
-let teacher=false,focusCam=-1,monitoring=false,lastPic=0,nextBeat=0,beat=0
+let capacity=6,teacher=false,focusCam=-1,monitoring=false,lastPic=0,nextBeat=0,beat=0
 function selectMap(k){if(busy)return;room=$('pin')?.value||room;if(k!==course)build(k);if(teacher)desk();else home()}
 function maps(){return '<div class=row>'+titles.map((v,k)=>'<button aria-label="'+v+'" class="'+(course===k?'go':'')+'" onclick="selectMap('+k+')">'+['🌲','🌃','🪐'][k]+'</button>').join('')+'</div>'}
 function music(){
@@ -1002,6 +1002,7 @@ function surge(duration){
 }
 function prize(rank,gap){
  const pick=a=>a[Math.floor(Math.random()*a.length)]
+ if(players.length>6&&rank>1)rank=2+Math.floor(4*(rank-2)/(players.length-2)+.5)
  if(rank===1)return pick(['磁石','磁石','錢袋','香蕉皮'])
  let chance=Math.min(.97,[0,0,.16,.37,.66,.80,.91][rank]+Math.min(.18,gap/3500))
  if(Math.random()<chance){
@@ -1179,7 +1180,7 @@ function hazards(dt){
   if(a.life<=0){removeToken(a.obj);events.splice(i,1)}
  }
 }
-function racer(c,i){return {c,blind:0,lap:0,d:0,x:[0,5,-5,10,-10,15][i],v:0,yaw:0,correct:0,done:0}}
+function racer(c,i){return {c,blind:0,lap:0,d:0,x:[0,5,-5,10,-10,15][i%6],v:0,yaw:0,correct:0,done:0}}
 let me,miss=[],angle=0,steering=0,keys={},boost=0,slow=0,held='',shield=false,notice='',until=0,net=0,picked=-1,lastUI='',lastRank='',lastSpeed='',gates=[],boxes=[]
 let crateSkin=cloth(128,128,c=>{let f=c.createLinearGradient(0,0,128,128);f.addColorStop(0,'#36ffe1');f.addColorStop(.5,'#3857ff');f.addColorStop(1,'#fa4aba');c.fillStyle=f;c.fillRect(0,0,128,128);c.lineWidth=8;c.strokeStyle='white';c.strokeRect(0,0,128,128);c.fillStyle='white';c.font='italic 1000 105px Arial';c.textAlign='center';c.fillText('?',61,103)})
 function begin(){garageOff();
@@ -1202,7 +1203,7 @@ rounds=Array.from({length:laps},(_,lap)=>{
 if(grade===6){let pool=shuffle(six);rounds=Array.from({length:laps},()=>pool.splice(0,10).map(([t,c])=>({t,a:c[0],opts:shuffle([...c])})))}
 deck=rounds[0]
 players=s.players.map((p,i)=>({...p,i}));me=players[s.me];turn=0;viewYaw=Math.atan(slope(0));me.yaw=viewYaw
-cars.forEach(a=>world.remove(a));cars=players.map(p=>kart(p.c))
+cars.forEach(a=>world.remove(a));cars=players.map(p=>kart(p.c,p.num))
 for(let k=-1;k<=1;k++){
 let group=new T.Group();world.add(group);let sheet=document.createElement('canvas');sheet.width=sheet.height=192;let tex=new T.CanvasTexture(sheet);tex.colorSpace=T.SRGBColorSpace
 let face=new T.Mesh(new T.PlaneGeometry(4.4,4.4),new T.MeshBasicMaterial({map:tex}));face.position.y=6.1;group.add(face)
@@ -1239,7 +1240,7 @@ function use(){
  case '墨雨':{
   let targets=rivals.filter(p=>distance(p)>distance(me))
   if(!targets.length)targets=rivals.slice(0,2)
-  for(let p of targets){contact(p,'ink');p.blind=t+4400;burst(p,'🦑')}
+  targets=targets.slice(-6);for(let p of targets){contact(p,'ink');p.blind=t+4400;burst(p,'🦑')}
   reportHit('🦑',targets.length);break}
  case '幻影':{
  phantom=5;inkLife=0
@@ -1261,7 +1262,7 @@ function use(){
  case '旋風':{let p=rivals.sort((a,b)=>Math.abs(distance(a)-distance(me))-Math.abs(distance(b)-distance(me)))[0];if(p){hitCPU(p,2.1);burst(p,'🌀')}break}
  case '護盾':shield=true;break
  case '磁石':magnetCount=0;magnet=24;break
- case '冰晶':rivals.forEach(p=>hitCPU(p,1.45));reportHit('❄️',rivals.length);break
+ case '冰晶':rivals=rivals.slice(0,6);rivals.forEach(p=>hitCPU(p,1.45));reportHit('❄️',rivals.length);break
  case '雷電':if(rivals[0]){hitCPU(rivals[0],3.9);burst(rivals[0],'⚡')}break
  case '星核':star=8;slow=0;break
  default:slow=0;surge(2.5)
@@ -1398,7 +1399,7 @@ else{chain=0;ding(155);miss.push(q);if(!shield&&!star){slow=2.7;boost=0}flash('�
 auto=comet>0;turn++;signs()
 }
 let split=turn&&me.d-gate(turn-1)<180,ref=split?surface(me.d,me.path):center(me.d),edge=split?5:17
-if(!flying&&!guard&&!auto&&!phantom)for(let p of players){
+if(players.length<=6&&!flying&&!guard&&!auto&&!phantom)for(let p of players){
  if(p===me||p.lap!==me.lap||p.done||p.bump>performance.now())continue
  let dx=me.x-p.x,dz=me.d-p.d
  if(Math.abs(dz)>4.4||Math.abs(dx)>5)continue
@@ -1421,6 +1422,7 @@ if(me.d>=L&&me.lap+1<laps){nextLap();return}
 if(me.d>=L){endSlide(false);braking=false;boost=0;me.v=0;ding(980);me.done=elapsed;ended=true;hud.hidden=true;menu.hidden=false;menu.innerHTML='<div id=finishGuide></div><h1>🏁 '+laps+' / '+laps+'</h1><p>🪙 '+coinTotal+'</p><b>'+'✓ '+(me.correct+assists)+' / '+(10*laps)+'　・　'+(elapsed/1000).toFixed(1)+' 秒</b><p>自己答中 '+me.correct+'　🚀 代答 '+assists+'</p><div id=finish></div><p>'+miss.map(q=>q.listen?'🔊 '+q.a:q.t+' → '+q.a).join('　')+'</p><button onclick="leaveRoom()">HOME</button><p><small>🏁　LIVE CUP</small></p>';let guide=$('courier').cloneNode(true);guide.removeAttribute('id');guide.querySelector('b').remove();guide.querySelector('svg').style.cssText='width:90px;height:56px';$('finishGuide').append(guide);guide.animate([{transform:'translateY(0)'},{transform:'translateY(-6px)'}],{duration:780,direction:'alternate',iterations:Infinity})}
 }
 function update(t,dt){
+let nearSet=players.length>6?new Set(players.filter(p=>p!==me&&!p.done&&p.lap===me.lap&&Math.abs(p.d-me.d)<210&&Math.abs(p.d-me.d)>4).sort((a,b)=>Math.abs(a.d-me.d)-Math.abs(b.d-me.d)).slice(0,6)):null
 let elapsed=Date.now()+offset-start
 if(!teacher&&elapsed>=0&&!ended){let n=Math.ceil(dt*Math.max(60,me.v/3));for(let i=0;i<n&&!ended;i++)drive(dt/n,elapsed)}
 
@@ -1438,7 +1440,7 @@ if(solo){if(!ended&&elapsed>0&&!p.done){
 }
 }else if(teacher||i!==s.me)followPeer(p,dt,t)
 let networkFrame=snapshots.get(p.id)
-let a=cars[i];a.visible=i===s.me||(!p.done&&p.lap===me.lap&&Math.abs(p.d-me.d)<210);let fly=ramp(p.d),lift=altitude(p.d),spread=fly?Math.min(1,(p.d-fly)/9,(fly+320-p.d)/9):0
+let a=cars[i];a.visible=i===s.me||(nearSet?nearSet.has(p):!p.done&&p.lap===me.lap&&Math.abs(p.d-me.d)<210);let fly=ramp(p.d),lift=altitude(p.d),spread=fly?Math.min(1,(p.d-fly)/9,(fly+320-p.d)/9):0
 a.wing.visible=!!fly;a.wing.scale.set(Math.max(.01,spread),Math.max(.01,spread),1)
 a.position.copy(spinPoint(p.x,lift,p.d));a.rotation.order='YXZ';a.rotation.x=.76*Math.atan((altitude(p.d+2)-altitude(p.d-2))/4);a.rotation.y=-p.yaw-(p===me?slideYaw:0);a.fire.forEach(f=>{f.visible=p===me?(boost>0||auto):!!networkFrame?.z;f.scale.y=3.6+.58*sin(t*.043);f.position.z=1.68+f.scale.y*.5});let roll=p===me&&fly&&trickJump===fly?smooth((t-trickStart)/640):0
 a.rotation.z=p===me?-angle*(fly?.68:.14)+roll*PI*2:-.035*p.yaw;
@@ -1476,7 +1478,7 @@ let hear=q?.listen&&ui.includes('id=options')?q:null
 listenUI(hear)
 if(ui!==lastUI){$('prompt').innerHTML=ui;$('prompt').classList.toggle('replay',!!hear);lastUI=ui}
 let ranks=[...players].sort((a,b)=>a.done&&b.done?a.done-b.done:a.done?-1:b.done?1:distance(b)-distance(a))
-let rank=ended?ranks.map((p,i)=>'<div style="color:'+(p===me?'#ffda50':'white')+'">'+(i+1)+'　'+(p===me?'你':nick[p.c]+(p.i+1))+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(distance(p))+'m')+'</div>').join(''):''
+let rank=ended?ranks.map((p,i)=>'<div style="color:'+(p===me?'#ffda50':'white')+'">'+(i+1)+'　'+(p===me?'你':nick[p.c]+(p.num||p.i+1))+'　'+(p.done?(p.done/1000).toFixed(1)+'s':Math.floor(distance(p))+'m')+'</div>').join(''):''
 if(!ended)rank='<b>'+ (ranks.indexOf(me)+1)+'</b> / '+players.length+'<small>🏁 '+(me.lap+1)+' / '+laps+'　✓ '+(me.correct+assists)+'/'+(10*laps)+(assists?' 🚀'+assists:'')+'</small>';if(rank!==lastRank||ended&&!$('finish').innerHTML){$(ended?'finish':'rank').innerHTML=rank;lastRank=rank}
 let speed=Math.floor(me.v*3.6)+' km/h'
 if(speed!==lastSpeed){$('speed').innerHTML=speed.split(' ')[0]+' <em>KM/H</em>';$('speed').style.setProperty('--rpm',Math.min(100,me.v/1.08)+'%');lastSpeed=speed}
@@ -1591,7 +1593,7 @@ dial();setInterval(()=>{if(ok)write(192,[])},15000);return send
 const invite=new URLSearchParams(location.search),safeCode=x=>/^\d{6}$/.test(x||'')
 let outbox=[],nextTick=0,lastRoom=0,uid='',send=null,online=false,seenHost=0,roomSeed=0,hostID='',lastBroadcast=0,roster=[],dropped=new Set(),removed=new Set(),finished=new Map(),snapshots=new Map(),lastPacket=0,caption='',lastView='',netLock=0,busTime=0,attackSeq=0,seenHits=new Set(),applied=new Set(),teacherStamp=0,hostSeq=0,lastPing=0,exitRoom=false,lagMin=Infinity
 const randomId=()=>crypto.randomUUID().slice(0,12),validId=x=>typeof x==='string'&&/^[a-f0-9-]{12}$/.test(x)
-const who=p=>'<i class=pip style="background:'+paints[p.c]+'"></i>'+nick[p.c]
+const who=p=>'#'+String(p.num).padStart(2,'0')+' '+'<i class=pip style="background:'+paints[p.c]+'"></i>'+nick[p.c]
 const backButton='<button onclick="leaveRoom()">←</button>'
 function practice(){if(live)return;$('warn').textContent="";solo=true;s={start:Date.now()+3000,me:0,seed:Math.floor(Math.random()*1e8),players:Array.from({length:6},(_,i)=>racer((col+i)%6,i))};begin()}
 function gateLogin(){
@@ -1606,8 +1608,9 @@ function gateLogin(){
   $('pass').blur();teacher=true;desk()
  }
 }
+function sizeRoom(i){capacity=i?30:6;desk()}
 function desk(){garageOff();
- menu.innerHTML='<small>DIRECTOR　/　6 PLAYERS</small><h1>'+['FOREST','CITY','ORBIT'][course]+'</h1>'+gradeMenu()+maps()+lapMenu()+'<button class="go join" id=create onclick="createRace()">OPEN ROOM →</button><p></p>'+backButton
+ menu.innerHTML='<small>DIRECTOR　/　'+capacity+' PLAYERS</small><h1>'+['FOREST','CITY','ORBIT'][course]+'</h1>'+'<div class=grade>'+options(['6','30'],capacity===30?1:0,'sizeRoom')+'</div>'+gradeMenu()+maps()+lapMenu()+'<button class="go join" id=create onclick="createRace()">OPEN ROOM →</button><p></p>'+backButton
 }
 function createRace(){
  if(busy)return
@@ -1652,10 +1655,10 @@ async function connectRace(code){
 function listRoom(){
  if(live||exitRoom)return
  let el=$('seats');if(!el)return
- let key=JSON.stringify([roster.map(x=>[x.id,x.c]),laps,course,online])
+ let key=JSON.stringify([capacity,roster.map(x=>[x.id,x.c]),laps,course,online])
  if(lastView===key)return
  lastView=key
- el.innerHTML='<b>P'+grade+' · '+titles[course]+'　'+laps+' 圈</b><p>'+roster.length+' / 6</p><div class=roomline>'+roster.map(p=>'<span class=seat>'+who(p)+(p.id===uid?' · 你':'')+(teacher?'<button onclick="kick(\''+p.id+'\')">移除</button>':'')+'</span>').join('')+'</div>'+(teacher?'<button id=go class=go '+(!online||roster.length<2?'disabled':'')+' onclick="goRace()">開始比賽</button><p></p>':'')
+ el.innerHTML='<b>P'+grade+' · '+titles[course]+'　'+laps+' 圈</b><p>'+roster.length+' / '+capacity+'</p><div class=roomline>'+roster.map(p=>'<span class=seat>'+who(p)+(p.id===uid?' · 你':'')+(teacher?'<button onclick="kick(\''+p.id+'\')">移除</button>':'')+'</span>').join('')+'</div>'+(teacher?'<button id=go class=go '+(!online||roster.length<2?'disabled':'')+' onclick="goRace()">開始比賽</button><p></p>':'')
 }
 function kick(id){
  if(!teacher||live||!validId(id))return
@@ -1669,8 +1672,8 @@ function goRace(){
 function broadcast(){
  if(!send||!online)return
  lastBroadcast=Date.now()
- send({j:'host',h:uid,n:++hostSeq,ts:lastBroadcast,seed:roomSeed,start,course,laps,grade,
-  r:roster.map(p=>[p.id,p.c]),out:[...removed].slice(-12),end:[...finished]})
+ send({j:'host',h:uid,n:++hostSeq,ts:lastBroadcast,seed:roomSeed,start,course,laps,grade,capacity,
+  r:roster.map(p=>[p.id,p.c,p.num]),out:[...removed].slice(-30),end:[...finished]})
 }
 function pulse(){
  if(exitRoom||!send)return
@@ -1686,7 +1689,7 @@ function pulse(){
   if(now-(seenHost||busTime)>9500)noticeNet(seenHost?'老師訊號中斷，重連中…':'未收到老師訊號，請核對房號及網絡')
   if(!live&&now>=nextTick){let joined=roster.some(p=>p.id===uid)
    nextTick=now+(joined?4300+Math.random()*950:850+Math.random()*700);lastPacket=now;send({j:'join',id:uid,c:col,ts:now,h:hostID})}
-  if(live&&now>=nextTick){nextTick=now+(ended?1900:390+Math.random()*115);outbox=outbox.filter(a=>a.exp>now);
+  if(live&&now>=nextTick){nextTick=now+(ended?1900:players.length>12?760+Math.random()*160:390+Math.random()*115);outbox=outbox.filter(a=>a.exp>now);
    lastPacket=now
    send({j:'p',h:hostID,id:uid,t:now+offset,k:roomSeed,d:Math.round(distance(me)*10)/10,x:Math.round((me.x-center(me.d))*10)/10,v:Math.round(me.v),a:Math.round(me.yaw*100),q:me.correct,b:assists,m:coinTotal,f:me.done,u:held||'',jet:!!comet,z:!!(boost||auto),e:outbox.map(a=>[a.n,a.to,a.kind,a.sec])})
   }
@@ -1696,20 +1699,20 @@ function receiveRace(v){
  if(!v||exitRoom||typeof v!=='object')return
  let now=Date.now()
  if(v.j==='host'){
-  if(!validId(v.h)||!Array.isArray(v.r)||v.r.length>6||!v.r.every(p=>Array.isArray(p)&&validId(p[0])&&Number.isInteger(p[1])&&p[1]>=0&&p[1]<6))return
+  if(!validId(v.h)||!Array.isArray(v.r)||v.r.length>(v.capacity===30?30:6)||!v.r.every(p=>Array.isArray(p)&&validId(p[0])&&Number.isInteger(p[1])&&p[1]>=0&&p[1]<6))return
   if(teacher){if(v.h!==uid&&!live&&v.ts<busTime)return rejectRace('房號已被使用，請重新開房');return}
   if(hostID&&hostID!==v.h||v.n<=teacherStamp||![0,1,2].includes(v.course)||![1,2,3].includes(v.laps))return
   teacherStamp=v.n;hostID=v.h;seenHost=now
   if(v.out?.includes(uid))return rejectRace('老師已移除你的車位')
   if(!live){
-   roster=v.r.map(([id,c])=>({id,c}))
+   capacity=v.capacity===30?30:6;roster=v.r.map(([id,c,n],i)=>({id,c,num:Number.isInteger(n)&&n>0&&n<=30?n:i+1}))
    let spot=roster.find(p=>p.id===uid)
    if(!spot&&v.start)return rejectRace('比賽已開始')
-   if(!spot&&roster.length>=6)return rejectRace('已滿六人')
+   if(!spot&&roster.length>=capacity)return rejectRace('房間已滿')
    grade=v.grade===6?6:4;laps=v.laps;roomSeed=v.seed
    if(course!==v.course)build(v.course)
    if(spot){col=spot.c;cars.forEach((o,i)=>o.visible=i===col)}
-   noticeNet(spot?'已入房 · 等候老師開始':'正確認車位…')
+   noticeNet(spot?'#'+spot.num+' 已入房 · 等候老師開始':'正確認車位…')
    listRoom()
    if(spot&&v.start){
     start=v.start
@@ -1726,9 +1729,9 @@ function receiveRace(v){
   if(removed.has(v.id)){send({j:'out',h:uid,to:v.id});return}
   let p=roster.find(p=>p.id===v.id)
   if(p)p.last=now
-  else if(roster.length<6){
+  else if(roster.length<capacity){
    let used=roster.map(p=>p.c),free=[0,1,2,3,4,5].filter(n=>!used.includes(n))
-   roster.push({id:v.id,c:free.includes(v.c)?v.c:free[0],last:now});lastBroadcast=0;listRoom()
+   roster.push({id:v.id,c:free.includes(v.c)?v.c:free[0]??([0,1,2,3,4,5].includes(v.c)?v.c:0),num:Array.from({length:capacity},(_,i)=>i+1).find(n=>!roster.some(p=>p.num===n)),last:now});lastBroadcast=0;listRoom()
   }
   if(!v.h||now-lastPing>2000){lastPing=now;send({j:'pong',to:v.id,h:uid,ts:now,ping:v.ts})}
   return
@@ -1761,7 +1764,7 @@ function receiveRace(v){
 function startLocal(){
  if(live)return
  solo=false
- s={seed:roomSeed,start,me:teacher?0:roster.findIndex(p=>p.id===uid),players:roster.map((p,i)=>({...racer(p.c,i),id:p.id}))}
+ s={seed:roomSeed,start,me:teacher?0:roster.findIndex(p=>p.id===uid),players:roster.map((p,i)=>({...racer(p.c,i),id:p.id,num:p.num}))}
  $('warn').textContent='';begin()
  nextTick=0;if(teacher){hud.hidden=true;$('director').hidden=false;directorView()}
 }
