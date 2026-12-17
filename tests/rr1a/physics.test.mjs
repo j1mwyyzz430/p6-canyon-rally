@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Vector3 as V } from '../../rr-1a-lab/vendor/three.module.min.js'
-import { build, D } from '../../rr-1a-lab/road.js'
-import { Driver, chase, STEP } from '../../rr-1a-lab/sim.js'
+import { build, D, fixture } from '../../rr-1a-lab/road.js'
+import { Driver, chase, STEP, legalLanding } from '../../rr-1a-lab/sim.js'
 
 const road = build()
 const { S09, S10, L, R, OUT } = road.edges
@@ -39,9 +39,9 @@ test('arc-length LUT and surface frames at centre and shoulders', () => {
   }
 })
 test('separate contact surfaces above the same plan position, no underside attraction', () => {
-  const down = new V(40, -80, -1680),
-    high = new V(40, 120, -1680),
-    mid = new V(40, 0, -1680)
+  const down = new V(40, -80, -1470),
+    high = new V(40, 120, -1470),
+    mid = new V(40, 0, -1470)
   const upper = L.sweep(high, down),
     lower = R.sweep(high, down)
   assert.equal(upper.id, 'L')
@@ -114,6 +114,23 @@ for (const [speed, layers, gas] of [
         ['launch', 'land'],
       )
       const [take, land] = d.events
+      console.log(
+        'case',
+        JSON.stringify({
+          speed,
+          gas,
+          layers,
+          offset: take.u,
+          vLaunch: take.v,
+          vAtHit: land.v,
+          flightTime: land.time - take.time,
+          station: land.s,
+          u: land.u,
+          height: land.height,
+          vy: land.vertical,
+          contactError: land.error,
+        }),
+      )
       assert.ok(land.vertical < 0 && land.error < 0.06)
       if (trial === 5)
         console.log(
@@ -143,14 +160,17 @@ test('flying wide misses, reset clears the flight and all transient state', () =
 })
 for (const dir of [-1, 1]) {
   test('three full drives via ' + (dir === -1 ? 'upper' : 'lower') + ' without pose edits', () => {
-    for (const start of [23.8, 24, 24.2]) {
+    for (const start of [132, 118, 103]) {
       const d = new Driver(road)
       let maxSpeed = 0,
         maxStack = 0,
         prev = d.pose.p,
         previousProgress = 0
       while (d.time < 60 && !d.finished && !d.failed) {
-        d.step({ gas: true, dir: d.time >= start && d.time < start + 0.42 ? dir : 0 })
+        d.step({
+          gas: true,
+          dir: d.id === 'S10' && S10.length - d.s <= start && S10.length - d.s > start - 37 ? dir : 0,
+        })
         const p = d.pose.p
         assert.ok(d.progress + 1e-6 >= previousProgress)
         previousProgress = d.progress
@@ -161,7 +181,7 @@ for (const dir of [-1, 1]) {
         maxSpeed = Math.max(d.v, maxSpeed)
         maxStack = Math.max(d.layers.length, maxStack)
       }
-      assert.ok(d.finished)
+      assert.ok(d.finished && d.validFinish && d.rescues === 0)
       assert.deepEqual(
         d.events.filter((e) => e.type !== 'boost').map((e) => e.type),
         ['launch', 'land', 'fork', 'merge', 'finish'],
@@ -173,7 +193,7 @@ for (const dir of [-1, 1]) {
         new Set(d.events.filter((e) => e.pad).map((e) => e.id + '-' + e.pad)).size,
         d.events.filter((e) => e.pad).length,
       )
-      if (start === 24) console.log('route', dir, 'time', d.time, 'speed', maxSpeed, 'layers', maxStack)
+      if (start === 118) console.log('route', dir, 'time', d.time, 'speed', maxSpeed, 'layers', maxStack)
     }
   })
 }
@@ -187,4 +207,120 @@ test('fork and merge do not bend through neighbouring shoulders', () => {
       assert.ok(inner(R.at(R.length - s), 1) < inner(L.at(L.length - s), -1))
     }
   }
+})
+
+test('adaptive steps follow angle, bank and width, keeping all knot positions', () => {
+  for (const e of Object.values(road.edges)) {
+    const { maxAngleDeg, maxWidthStep, longest } = fixture.sampling
+    const steps = []
+    for (let i = 1; i < e.frames.length; i++) {
+      const a = e.frames[i - 1],
+        b = e.frames[i]
+      assert.ok(b.s > a.s && b.s - a.s <= longest)
+      assert.ok(Math.abs(b.w - a.w) <= maxWidthStep)
+      assert.ok(((a.t.angleTo(b.t) + Math.abs(a.bank - b.bank)) * 180) / Math.PI <= maxAngleDeg)
+      steps.push(b.s - a.s)
+    }
+    for (const xyz of fixture.geometry[e.id])
+      assert.ok(e.frames.some((f) => f.p.distanceTo(new V(...xyz)) < 1e-6))
+    console.log(e.id, 'sections', e.frames.length, 'step', Math.min(...steps), Math.max(...steps))
+    if (e === S10) assert.ok(Math.max(...steps) > 5 * Math.min(...steps))
+  }
+})
+test('landing rejects wrong road, backwards, grazing approach and unsupported body', () => {
+  const hit = (s, u = 0) => ({ ...S10.at(s, u), id: 'S10' })
+  const f = hit(100)
+  const velocity = f.t.clone().addScaledVector(f.normal, -0.45)
+  assert.ok(legalLanding(road, 'S09', f, velocity))
+  for (const bad of [{ ...f, id: 'L' }, hit(0.5), hit(fixture.flight.landingEnd), hit(100, f.w / 2 - 0.1)])
+    assert.ok(!legalLanding(road, 'S09', bad, velocity))
+  assert.ok(!legalLanding(road, 'L', f, velocity))
+  for (const v of [
+    f.normal,
+    velocity.clone().negate(),
+    f.r.clone().addScaledVector(f.normal, -0.1),
+    velocity.clone().addScaledVector(f.t, -2),
+  ])
+    assert.ok(!legalLanding(road, 'S09', f, v))
+})
+test('very long downward sweeps stop at first surface without tunnelling', () => {
+  for (const e of [S10, L, R])
+    for (let j = 1; j <= 40; j++) {
+      const f = e.at((e.length * j) / 41, ((j % 3) - 1) * 4)
+      const from = f.p.clone().addScaledVector(f.normal, 50)
+      const to = f.p.clone().addScaledVector(f.normal, -50)
+      const hit = e.sweep(from, to)
+      assert.ok(hit && hit.distance < 50.22 && hit.distance > 49.78)
+      assert.ok(hit.contact.distanceTo(f.p) < 0.22)
+      assert.equal(e.sweep(to, from), null)
+    }
+})
+test('unpowered slow launch and overshoot: no artificial speed floor or cap, continuous recovery', () => {
+  for (const speed of [20, 31, 42, 210, 260]) {
+    const d = new Driver(road)
+    d.reset('S09', S09.length - 0.01, speed)
+    d.step({})
+    const v = d.v
+    assert.ok(d.air)
+    while (d.time < 10 && !d.failed) {
+      near(d.v, v)
+      d.step({ gas: true })
+    }
+    assert.ok(d.recovery)
+    const when = d.time
+    const pos = d.pose.p
+    let last = pos,
+      maxStep = 0
+    while (d.recovery && d.time < when + 5) {
+      d.step({ gas: true, dir: 1 })
+      maxStep = Math.max(maxStep, d.pose.p.distanceTo(last))
+      last = d.pose.p
+      assert.equal(d.v, 0)
+      assert.equal(d.gates.length, 0)
+    }
+    assert.ok(maxStep < 6)
+    near(d.time - when, fixture.flight.rescueSeconds, STEP + 0.00001)
+    assert.equal(d.id, 'S09')
+    near(d.s, fixture.flight.rescueStation)
+    near(last.distanceTo(S09.at(d.s).p), 0)
+    assert.deepEqual(
+      d.events.map((e) => e.type),
+      ['launch', 'miss', 'rescued'],
+    )
+    console.log('miss V', v, d.events[1].reason, 'rescue max step', maxStep)
+    while (d.time < when + 16 && d.id === 'S09') d.step({ gas: true })
+    assert.equal(d.id, 'S10')
+    assert.deepEqual(d.gates, ['launch/S09', 'land/S10'])
+  }
+})
+test('recovery after real input keeps the clock running and requires a fresh full gate sequence', () => {
+  const d = new Driver(road)
+  while (d.time < 60 && !d.finished) d.step({ gas: true, dir: d.air && !d.rescues ? 1 : 0 })
+  assert.equal(d.rescues, 1)
+  assert.ok(d.validFinish && d.time > 48)
+  assert.deepEqual(
+    d.events.filter((e) => ['land', 'merge', 'finish'].includes(e.type)).map((e) => e.type),
+    ['land', 'merge', 'finish'],
+  )
+})
+test('debug access cannot qualify and branch distance is not ranking distance', () => {
+  for (const e of [S10, L, R, OUT]) {
+    const d = new Driver(road)
+    d.reset(e.id, 32)
+    while (!d.finished && d.time < 45) d.step({ gas: true })
+    assert.ok(d.finished && !d.validFinish)
+  }
+  assert.notEqual(L.length, R.length)
+  for (let i = 0; i <= 100; i++)
+    near(road.progress('L', (L.length * i) / 100), road.progress('R', (R.length * i) / 100))
+})
+test('steering changes trajectory through an actual bend, free rolling drifts outward', () => {
+  const lateral = [-1, 0, 1].map((dir) => {
+    const d = new Driver(road)
+    d.reset('S10', 690, 69)
+    for (let i = 0; i < 108; i++) d.step({ gas: true, dir: i < 36 ? dir : 0 })
+    return d.u
+  })
+  console.log('Steered left, released, steered right offsets', lateral)
+  assert.ok(lateral[0] < lateral[1] - 5 && lateral[2] > lateral[1] + 5 && Math.abs(lateral[1]) > 1)
 })

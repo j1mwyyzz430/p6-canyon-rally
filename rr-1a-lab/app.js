@@ -1,9 +1,10 @@
 import * as T from './vendor/three.module.min.js'
 import { OrbitControls } from './vendor/OrbitControls.js'
-import { build, C, Y, clamp } from './road.js'
+import { build, C, Y, clamp, fixture } from './road.js'
 import { Driver, STEP, chase } from './sim.js'
 import { environment, course, kart, dispose } from './world.js'
 import { drawSheet } from './sheet.js'
+const camera = fixture.camera
 const $ = (id) => document.getElementById(id)
 const env = environment(),
   { scene } = env
@@ -68,11 +69,17 @@ function resize() {
   cam.updateProjectionMatrix()
   const w = Math.max(1420, 465 * a)
   Object.assign(ortho, { left: -w, right: w, top: w / a, bottom: -w / a })
-  ortho.position.set(100, 3200, -1095)
-  ortho.up.set(-1, 0, 0)
-  ortho.lookAt(100, 0, -1095)
+  if (mode === 'side') {
+    ortho.position.set(3200, 86, -990)
+    ortho.up.set(0, 1, 0)
+    ortho.lookAt(0, 86, -990)
+  } else {
+    ortho.position.set(100, 3200, -990)
+    ortho.up.set(-1, 0, 0)
+    ortho.lookAt(100, 0, -990)
+  }
   ortho.updateProjectionMatrix()
-  if (mode === 'sheet' || mode === 'map') drawSheet($('sheet'), road, driver, mode === 'map')
+  if (['sheet', 'map', 'side'].includes(mode)) drawSheet($('sheet'), road, driver, mode)
   snap = true
   dirty = true
 }
@@ -102,7 +109,7 @@ function reset() {
   dirty = true
 }
 function toggle() {
-  if (driver.failed || driver.finished) {
+  if (driver.finished) {
     reset()
     return
   }
@@ -115,11 +122,12 @@ function view(name) {
   mode = name
   controls.enabled = name === 'orbit'
   document.body.classList.toggle('inspect', name !== 'drive')
-  $('sheet').hidden = name !== 'sheet' && name !== 'map'
-  $('sheet').style.background = name === 'map' ? 'transparent' : '#f0f6fb'
-  env.sky.visible = env.cloud.visible = name !== 'map'
-  env.scene.fog = name === 'map' ? null : env.fog
-  track.deck.uniforms.haze.value = name === 'map' ? 0 : 1
+  const orthoView = name === 'map' || name === 'side'
+  $('sheet').hidden = name !== 'sheet' && !orthoView
+  $('sheet').style.background = orthoView ? 'transparent' : '#f0f6fb'
+  env.sky.visible = env.cloud.visible = !orthoView
+  env.scene.fog = orthoView ? null : env.fog
+  track.deck.uniforms.haze.value = orthoView ? 0 : 1
   if (name !== 'drive') setPaused(true)
   if (name === 'orbit') {
     cam.up.copy(Y)
@@ -129,11 +137,12 @@ function view(name) {
     cam.updateProjectionMatrix()
     controls.update()
   }
-  if (name === 'sheet' || name === 'map') drawSheet($('sheet'), road, driver, name === 'map')
+  if (name === 'sheet' || orthoView) resize()
   $('help').textContent = {
     drive: '行駛時可切換顯示項目。',
     orbit: '拖曳旋轉，雙指移動及縮放。',
     map: '全段俯視，關閉面板可看全圖。',
+    side: '正交側視，從起步向終點看高度變化。',
     sheet: '高度與橫截面，關閉面板可看全圖。',
   }[name]
   document
@@ -169,18 +178,18 @@ function display(dt, paint = true) {
     up.lerp(basis.up, mix).normalize()
     up.addScaledVector(look, -up.dot(look)).normalize()
     const rush = clamp(driver.v / 85, 0, 1)
-    const extra = driver.air ? 1.7 : 0
-    const dist = 15.5 + 1.05 * rush + extra
-    const lift = 6.25 + extra * 0.6
+    const extra = driver.air || driver.recovery ? camera.airPull : 0
+    const dist = camera.distance + 1.05 * rush + extra
+    const lift = camera.lift + extra * 0.6
     base.copy(f.p).addScaledVector(look, -dist).addScaledVector(up, lift)
     // Follow translation directly, filter rotations and the airborne pull-back.
     if (!snap) cam.position.add(f.p.clone().sub(display.last))
-    cam.position.lerp(base, snap ? 1 : 1 - Math.exp(-dt * 14))
+    cam.position.lerp(base, snap ? 1 : 1 - Math.exp(-dt * camera.followResponse))
     display.last = f.p
     cam.up.copy(up)
-    target.copy(f.p).addScaledVector(look, 13).addScaledVector(up, 1.12)
+    target.copy(f.p).addScaledVector(look, camera.aim).addScaledVector(up, camera.aimLift)
     cam.lookAt(target)
-    const hFov = 73 + 6 * rush + (driver.layers.length ? 4 : 0) + driver.punch * 2
+    const hFov = camera.hFov + 6 * rush + (driver.layers.length ? 4 : 0) + driver.punch * 2
     cam.fov +=
       ((2 * Math.atan(Math.tan((hFov * Math.PI) / 360) / clamp(cam.aspect, 1.23, 2.16)) * 180) / Math.PI -
         cam.fov) *
@@ -190,8 +199,8 @@ function display(dt, paint = true) {
   snap = false
   if (!paint) return
   env.sky.position.copy(cam.position)
-  if (mode !== 'sheet' && (dirty || (!paused && driver.time > 0 && !driver.finished && !driver.failed)))
-    renderer.render(scene, mode === 'map' ? ortho : cam)
+  if (mode !== 'sheet' && (dirty || (!paused && driver.time > 0 && !driver.finished)))
+    renderer.render(scene, mode === 'map' || mode === 'side' ? ortho : cam)
   dirty = false
   $('section').textContent = labels[driver.id]
   $('meter').style.width = (100 * driver.progress) / road.total + '%'
@@ -204,15 +213,19 @@ function display(dt, paint = true) {
       : driver.layers.length
         ? '加速 × ' + driver.layers.length
         : ''
-  const done = driver.finished || driver.failed
+  const done = driver.finished
   $('prompt').hidden = !((driver.time === 0 && !paused) || done)
-  if (done) $('prompt').textContent = driver.finished ? '完成試駕　↻ 再跑一次' : '錯過落點　↻ 重新起步'
+  if (done) $('prompt').textContent = (driver.validFinish ? '完成試駕' : '定位練習完成') + '　↻ 再跑一次'
   else if (driver.time === 0) $('prompt').textContent = '按住油門起步　W ↑'
   const fork = driver.id === 'S10' && driver.edge.length - driver.s < 190
-  $('notice').hidden = (!paused && !fork) || done
-  $('notice').textContent = paused ? '已暫停　▶ 繼續' : '← 左線高架　／　右線下層 →'
+  $('notice').hidden = (!paused && !fork && !driver.recovery) || done
+  $('notice').textContent = paused
+    ? '已暫停　▶ 繼續'
+    : driver.recovery
+      ? '錯過落點　救援返回飛橋起步區'
+      : '← 左線高架　／　右線下層 →'
   if (!$('panel').hidden || !$('telemetry').hidden) {
-    const hz = paused || driver.finished || driver.failed || !driver.time ? '—' : fps.toFixed(1)
+    const hz = paused || driver.finished || !driver.time ? '—' : fps.toFixed(1)
     const text = [
       driver.id + '  ·  ' + Math.round(driver.v * 3.6) + ' km/h   ' + hz + ' FPS',
       '高度 ' +
@@ -223,6 +236,12 @@ function display(dt, paint = true) {
         ((Math.asin(f.r.y) * 180) / Math.PI).toFixed(1) +
         '°',
       '路程 ' + driver.travel.toFixed(1) + '   時間 ' + driver.time.toFixed(2) + ' s',
+      '通過 ' +
+        driver.gates.length +
+        '/5   救援 ' +
+        driver.rescues +
+        '   ' +
+        (driver.air ? '垂直速度 ' + driver.air.vertical.toFixed(1) : driver.branch || ''),
     ].join('\n')
     $('telemetry').textContent = text
     $('data').textContent = text + (paused || done ? '\n' + performanceText() : '')
@@ -239,7 +258,7 @@ function input() {
 }
 function tick(dt, paint = true) {
   const action = input()
-  if (!paused && !driver.finished && !driver.failed && (driver.time || action.gas)) {
+  if (!paused && !driver.finished && (driver.time || action.gas)) {
     elapsed += Math.min(dt, 0.25)
     while (elapsed >= STEP) {
       driver.step(action)
@@ -296,7 +315,7 @@ $('close').onclick = () => ($('panel').hidden = true)
 $('reset').onclick = reset
 $('pause').onclick = $('toggle').onclick = toggle
 $('prompt').onclick = () => {
-  if (driver.finished || driver.failed) reset()
+  if (driver.finished) reset()
   else $('gas').animate([{ transform: 'scale(1.17)' }, { transform: 'scale(1)' }], 350)
 }
 document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => view(b.dataset.view)))
@@ -316,7 +335,7 @@ function sliders() {
     ['height', '拱高倍率', 0.74, 1.3, 0.02],
     ['bank', '橫坡倍率', 0, 1.35, 0.05],
     ['width', '路寬倍率', 0.8, 1.3, 0.05],
-    ['gravity', '重力', 8, 15, 0.1],
+    ['gravity', '重力', 8, 15, 0.05],
     ['preview', '前視秒數', 0.2, 0.8, 0.05],
     ['roll', '滾轉跟隨', 0, 1, 0.05],
     ['damping', '鏡頭阻尼秒數', 0.06, 0.32, 0.02],
@@ -340,7 +359,7 @@ let prev,
   last = 0
 function loop(t) {
   const dt = prev === undefined ? 0 : (t - prev) / 1000
-  if (!paused && driver.time > 0 && !driver.failed && !driver.finished && dt > 0 && samples.length < 36000)
+  if (!paused && driver.time > 0 && !driver.finished && dt > 0 && samples.length < 36000)
     samples.push(dt * 1000)
   prev = t
   frames++

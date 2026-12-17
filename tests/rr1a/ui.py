@@ -31,6 +31,7 @@ with sync_playwright() as pw:
     shot('inspector')
     tap('#collision')
     mode('map');shot('plan')
+    tap('#settings');mode('side');shot('side')
     tap('#settings');mode('sheet');shot('section')
     tap('#settings');mode('orbit')
     p.mouse.move(426,305);p.mouse.down();p.mouse.move(650,373,steps=10);p.mouse.up()

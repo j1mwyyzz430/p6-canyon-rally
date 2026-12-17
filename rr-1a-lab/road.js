@@ -1,7 +1,9 @@
 // RR00 v0.1. Synthetic fixture, in UI-01 game units. No map or image inputs.
 import { Vector3 as V, Quaternion, Ray, Box3, CatmullRomCurve3 } from './vendor/three.module.min.js'
-export const C = { height: 1, bank: 1, width: 1, gravity: 11.4, preview: 0.45, roll: 0.35, damping: 0.2 }
-export const D = { sourceCenterline: null, scale: null, grade: null, bank: null, camera: null, flight: null }
+import assumptions from './assumptions.json' with { type: 'json' }
+export const fixture = assumptions
+export const C = fixture.controls
+export const D = fixture.unknownD
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x))
 export const Y = new V(0, 1, 0)
 const smooth = (t) => t * t * (3 - 2 * t)
@@ -36,8 +38,10 @@ class Edge {
           .multiplyScalar(0.5 / (eps * n))
         const a = curve.points[i],
           b = curve.points[i + 1]
-        const da = head ? new V(0, -2, -70) : tangent,
-          db = head ? tangent : new V(0, 2, -70)
+        const diff = (a, b) => new V(...b).sub(new V(...a))
+        const { S10, OUT } = fixture.geometry
+        const da = head ? diff(S10.at(-2), S10.at(-1)) : tangent,
+          db = head ? tangent : diff(OUT[0], OUT[1])
         return out
           .copy(a)
           .lerp(b, smooth(u))
@@ -45,36 +49,58 @@ class Edge {
           .addScaledVector(db, u * u * (u - 1))
       }
     }
-    curve.arcLengthDivisions = 4096
+    curve.arcLengthDivisions = (keys.length - 1) * 512
     const lengths = curve.getLengths(),
       n = keys.length - 1
-    const stations = keys.map((_, i) => lengths[Math.round((i / n) * 4096)])
+    const stations = keys.map((_, i) => lengths[i * 512])
     this.length = lengths.at(-1)
-    const count = Math.ceil(this.length / 2.2)
-    this.ds = this.length / count
+    // Refine each control interval independently. Check at quarters as
+    // well as the midpoint so an S bend cannot cancel its own sagitta.
+    const limits = fixture.sampling
+    const evaluate = (s, ki) => {
+      const a = keys[ki],
+        b = keys[ki + 1]
+      const h = smooth(clamp((s - stations[ki]) / (stations[ki + 1] - stations[ki]), 0, 1))
+      return {
+        s,
+        p: curve.getPointAt(s / this.length),
+        t: curve.getTangentAt(s / this.length),
+        w: config.width * blend(a[3], b[3], h),
+        bank: (config.bank * blend(a[4], b[4], h) * Math.PI) / 180,
+      }
+    }
+    const samples = [evaluate(0, 0)]
+    const refine = (a, b, ki, depth) => {
+      if (depth > 20) throw Error('Non-converging road sample ' + id)
+      const mid = evaluate((a.s + b.s) / 2, ki)
+      const angle = a.t.angleTo(b.t) + Math.abs(a.bank - b.bank)
+      const split =
+        b.s - a.s > limits.longest ||
+        angle > (limits.maxAngleDeg * Math.PI) / 180 ||
+        Math.abs(a.w - b.w) > limits.maxWidthStep ||
+        [0.25, 0.5, 0.75].some((f) => {
+          const m = f === 0.5 ? mid : evaluate(blend(a.s, b.s, f), ki)
+          return (
+            m.p.distanceTo(a.p.clone().lerp(b.p, f)) > limits.maxSag ||
+            (Math.abs(m.bank - blend(a.bank, b.bank, f)) * m.w) / 2 > limits.maxSag
+          )
+        })
+      if (split) {
+        refine(a, mid, ki, depth + 1)
+        refine(mid, b, ki, depth + 1)
+      } else samples.push(b)
+    }
+    for (let k = 0; k < n; k++) refine(samples.at(-1), evaluate(stations[k + 1], k), k, 0)
+    const count = samples.length - 1
     this.frames = []
     let up = Y.clone(),
-      prev,
-      ki = 0
-    for (let i = 0; i <= count; i++) {
-      const s = i * this.ds
-      while (ki < n - 1 && s > stations[ki + 1]) ki++
-      const a = keys[ki],
-        b = keys[ki + 1],
-        h = smooth(clamp((s - stations[ki]) / (stations[ki + 1] - stations[ki]), 0, 1))
-      const p = curve.getPointAt(i / count),
-        t = curve.getTangentAt(i / count)
+      prev
+    for (const sample of samples) {
+      const { t } = sample
       if (prev) up.applyQuaternion(new Quaternion().setFromUnitVectors(prev, t))
       const right = t.clone().cross(up).normalize()
       up = right.clone().cross(t).normalize()
-      this.frames.push({
-        p,
-        t,
-        s,
-        up,
-        w: config.width * blend(a[3], b[3], h),
-        bank: (config.bank * blend(a[4], b[4], h) * Math.PI) / 180,
-      })
+      this.frames.push({ ...sample, up })
       prev = t
     }
     // Distribute residual transport twist so shared split/merge boundaries are level.
@@ -100,10 +126,17 @@ class Edge {
 
   at(s, u = 0) {
     s = clamp(s, 0, this.length)
-    const k = Math.min(this.frames.length - 2, Math.floor(s / this.ds))
+    let k = 0,
+      hi = this.frames.length - 1
+    while (hi > k + 1) {
+      const m = (hi + k) >> 1
+      if (this.frames[m].s <= s) k = m
+      else hi = m
+    }
     const a = this.frames[k],
       b = this.frames[k + 1],
-      f = clamp(s / this.ds - k, 0, 1)
+      ds = b.s - a.s,
+      f = clamp((s - a.s) / ds, 0, 1)
     const r = unit(a.r, b.r, f),
       t = unit(a.t, b.t, f)
     const n = r.clone().cross(t).normalize()
@@ -111,12 +144,12 @@ class Edge {
     const p = a.p.clone().lerp(b.p, f).addScaledVector(r, u)
     // The surface partial derivative changes along a bank transition off centre.
     const along = point(b, u).sub(point(a, u))
-    const metric = along.length() / this.ds
+    const metric = along.length() / ds
     // Use the spline tangent at the centre, then account for the rate
     // of change of the lateral basis at offset u. Blend to the matching
     // endpoint frame on the last and first tessellation interval.
-    const rim = smooth(clamp(Math.min(s, this.length - s) / this.ds, 0, 1))
-    const derivative = t.clone().addScaledVector(b.r.clone().sub(a.r), (u * rim) / this.ds)
+    const rim = smooth(clamp(Math.min(s, this.length - s) / ds, 0, 1))
+    const derivative = t.clone().addScaledVector(b.r.clone().sub(a.r), (u * rim) / ds)
     const normal = r.clone().cross(derivative).normalize()
     t.crossVectors(normal, r).normalize()
     return { p, r, t, normal, w: blend(a.w, b.w, f), bank: blend(a.bank, b.bank, f), s, u, metric }
@@ -147,7 +180,7 @@ class Edge {
         const d = from.distanceTo(v)
         if (d > len + 1e-7 || (best && d >= best.distance)) continue
         const axis = b.p.clone().sub(a.p)
-        const s = a.s + this.ds * clamp(v.clone().sub(a.p).dot(axis) / axis.lengthSq(), 0, 1)
+        const s = a.s + (b.s - a.s) * clamp(v.clone().sub(a.p).dot(axis) / axis.lengthSq(), 0, 1)
         const center = this.at(s),
           u = v.clone().sub(center.p).dot(center.r)
         const hit = this.at(s, u)
@@ -160,75 +193,29 @@ class Edge {
 }
 
 export function build(settings = {}) {
-  const cfg = { ...C, ...settings },
-    h = cfg.height,
-    x = 10.5 * cfg.width
-  // [x, height, z, full width, bank degrees]. All values are adjustable C fixtures.
-  const start = new Edge(
-    'S09',
-    [
-      [0, -12, 188, 38, 0],
-      [0, -7, 126, 38, 0],
-      [0, 7, 58, 36, 0],
-      [0, 20, 0, 36, 0],
-    ],
-    cfg,
-  )
-  const arch = new Edge(
-    'S10',
-    [
-      [0, -22, -185, 54, 0],
-      [0, -17, -260, 54, 0],
-      [0, -7, -345, 45, 0],
-      [0, 20, -444, 40, 0],
-      [12, 95 * h, -565, 38, 6],
-      [67, 173 * h, -656, 37, 18],
-      [159, 206 * h, -716, 38, 5],
-      [258, 196 * h, -775, 39, -22],
-      [291, 152 * h, -860, 40, -48],
-      [242, 95 * h, -957, 40, -38],
-      [124, 42, -1025, 39, -10],
-      [47, 22, -1110, 40, 16],
-      [40, 14, -1190, 42, 0],
-      [40, 12, -1260, 42, 0],
-    ],
-    cfg,
-  )
-  // Separate edges share the two halves of the entry and exit cross sections.
-  function fork(side) {
-    const top = side < 0
-    return new Edge(
-      top ? 'L' : 'R',
-      [
-        [40 + side * x, 12, -1260, 21, 0],
-        [40 + side * (x + 13 * cfg.width), top ? 17 : 7, -1330, 21, 0],
-        [40 + side * 52 * cfg.width, top ? 36 : 0, -1430, 24, side * 16],
-        [40 + side * 108 * cfg.width, top ? 74 * h : -14, -1535, 26, side * 25],
-        [40, top ? 85 * h : -27, -1680, 25, -side * 18],
-        [40 - side * 111 * cfg.width, top ? 42 : -16, -1815, 26, -side * 24],
-        [40 - side * 60 * cfg.width, top ? 17 : 2, -1930, 24, side * 12],
-        [40 - side * (x + 13 * cfg.width), top ? 17 : 7, -2020, 21, 0],
-        [40 - side * x, 12, -2090, 21, 0],
-      ],
-      cfg,
-    )
+  const cfg = { ...C, ...settings }
+  const keys = fixture.geometry
+  const splitX = keys.S10.at(-1)[0]
+  function make(id) {
+    const branch = id === 'L' || id === 'R'
+    const knots = keys[id].map(([x, y, z, w, bank], i) => {
+      const scaleY = (id === 'S10' && i >= 4 && i <= 9) || (id === 'L' && (i === 3 || i === 4))
+      return [branch ? splitX + (x - splitX) * cfg.width : x, scaleY ? y * cfg.height : y, z, w, bank]
+    })
+    return new Edge(id, knots, cfg)
   }
-  const left = fork(-1),
-    right = fork(1)
-  const exit = new Edge(
-    'OUT',
-    [
-      [40, 12, -2090, 42, 0],
-      [40, 14, -2160, 42, 0],
-      [40, 26, -2260, 42, 0],
-      [40, 45, -2380, 42, 0],
-    ],
-    cfg,
-  )
+  const [start, arch, left, right, exit] = ['S09', 'S10', 'L', 'R', 'OUT'].map(make)
   const edges = { S09: start, S10: arch, L: left, R: right, OUT: exit }
   const next = { S09: ['S10'], S10: ['L', 'R'], L: ['OUT'], R: ['OUT'], OUT: [] }
+  // Before the climb the approach runs toward -Z. Restrict the envelope
+  // to the legal receive span (including the final intersected strip).
+  const receiver = new Box3()
+  for (const frame of arch.frames) {
+    receiver.expandByPoint(frame.lipL).expandByPoint(frame.lipR)
+    if (frame.s >= fixture.flight.landingEnd) break
+  }
   const forkLength = (left.length + right.length) / 2
-  const airLength = 185
+  const airLength = start.frames.at(-1).p.distanceTo(arch.frames[0].p)
   const join = start.length + airLength + arch.length
   const total = join + forkLength + exit.length
   function progress(id, s) {
@@ -243,5 +230,5 @@ export function build(settings = {}) {
         return join + (forkLength * s) / edges[id].length
     }
   }
-  return { cfg, edges, next, total, progress, join, forkLength, airLength }
+  return { cfg, edges, next, receiver, total, progress, join, forkLength, airLength }
 }

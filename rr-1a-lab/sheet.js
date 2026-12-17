@@ -1,6 +1,6 @@
 // Rendered from the current road object. Distance along each fork is normalized
 // to shared progress on this plot; the simulator still uses its own edge length.
-export function drawSheet(canvas, road, driver, map = false) {
+export function drawSheet(canvas, road, driver, mode = 'sheet') {
   const w = innerWidth,
     h = innerHeight,
     d = Math.min(devicePixelRatio, 2)
@@ -31,13 +31,14 @@ export function drawSheet(canvas, road, driver, map = false) {
   const left = w * 0.067,
     right = w * 0.94,
     top = h * 0.25
-  if (map) {
+  if (mode === 'map' || mode === 'side') {
+    const side = mode === 'side'
     const zoom = w / (2 * Math.max(1420, (465 * w) / h))
     const p = (e, u) => {
       const q = e.at(e.length * u).p
-      return [w / 2 + (-q.z - 1095) * zoom, h * 0.5 + (q.x - 100) * zoom]
+      return [w / 2 + (-q.z - 990) * zoom, h * 0.5 + (side ? 86 - q.y : q.x - 100) * zoom]
     }
-    text('01   /   三維道路俯視', left, h * 0.22, ink, fs * 1.45)
+    text(side ? '03   /   三維道路側視' : '01   /   三維道路俯視', left, h * 0.22, ink, fs * 1.45)
     text('起步 → 終點   ·   正交投影', right, h * 0.22, muted, fs, 'right')
     for (const [id, u, name, c] of [
       ['S09', 0.57, 'S09   飛橋', blue],
@@ -47,7 +48,7 @@ export function drawSheet(canvas, road, driver, map = false) {
       ['OUT', 0.44, '合流', blue],
     ]) {
       const [x, y] = p(road.edges[id], u),
-        base = h * (id === 'R' || id === 'S10' ? 0.745 : 0.32)
+        base = h * (id === 'R' || (id === 'S10' && !side) ? 0.745 : 0.32)
       path(
         [
           [x, y],

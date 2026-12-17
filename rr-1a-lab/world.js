@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.min.js'
-import { Y, clamp } from './road.js'
+import { Y, clamp, fixture } from './road.js'
 import { pads } from './sim.js'
 const V = T.Vector3,
   PI = Math.PI
@@ -231,14 +231,40 @@ export function course(scene, road) {
     guide.add(
       new T.Line(new T.BufferGeometry().setFromPoints(center), new T.LineBasicMaterial({ color: 0x075bff })),
     )
-    const wire = []
+    const vectors = []
+    for (let s = 0; s < e.length; s += 22) {
+      const f = e.at(s)
+      vectors.push(f.p, offset(f, 0, 5))
+    }
+    guide.add(
+      new T.LineSegments(
+        new T.BufferGeometry().setFromPoints(vectors),
+        new T.LineBasicMaterial({ color: 0x066755 }),
+      ),
+    )
+    const legal = [],
+      wire = []
     for (let i = 1; i < e.frames.length; i++) {
       const f = e.frames[i],
         p = e.frames[i - 1]
       for (let sign of [-1, 1])
         wire.push(offset(p, (sign * p.w) / 2, 0.24), offset(f, (sign * f.w) / 2, 0.24))
+      if (e.id === 'S10' && p.s >= fixture.flight.landingStart && f.s <= fixture.flight.landingEnd) {
+        for (const sign of [-1, 1])
+          legal.push(
+            offset(p, sign * (p.w / 2 - fixture.body.halfWidth), 0.27),
+            offset(f, sign * (f.w / 2 - fixture.body.halfWidth), 0.27),
+          )
+      }
       if (i % 5 === 0) wire.push(offset(f, -f.w / 2, 0.24), offset(f, f.w / 2, 0.24))
     }
+    if (legal.length)
+      bounds.add(
+        new T.LineSegments(
+          new T.BufferGeometry().setFromPoints(legal),
+          new T.LineBasicMaterial({ color: 0x00bb64 }),
+        ),
+      )
     bounds.add(
       new T.LineSegments(
         new T.BufferGeometry().setFromPoints(wire),
@@ -248,7 +274,7 @@ export function course(scene, road) {
     for (const s of pads(e)) {
       for (let i = 0; i < 4; i++) {
         const f = e.at(s + i * 2.3),
-          half = (f.w / 2 - 1.5) * 0.62
+          half = (f.w / 2 - fixture.body.halfWidth) * 0.62
         for (const sign of [-1, 1]) {
           bar(
             offset(f, sign * half, 0.12),
@@ -268,16 +294,16 @@ export function course(scene, road) {
     if (e.id === 'L' || e.id === 'R') signal(e.at(138), e.id === 'L' ? 'L  /  HIGH' : 'R  /  LOW', accent)
   }
   // Gate silhouettes make distance and take-off direction visible at speed.
-  for (const z of [-85, -201]) {
+  for (const [x, y, z, radius] of fixture.flight.hoops) {
     const ring = new T.Group()
     group.add(ring)
-    ring.position.set(0, z === -85 ? 30 : 15, z)
+    ring.position.set(x, y, z)
     ring.rotation.z = z * 0.14
-    put(ring, new T.TorusGeometry(21, 0.81, 6, 64), steel)
+    put(ring, new T.TorusGeometry(radius, 0.81, 6, 64), steel)
     for (let i = 0; i < 8; i++) {
       const m = put(
         ring,
-        new T.TorusGeometry(21, 0.54, 5, 9, 0.62),
+        new T.TorusGeometry(radius, 0.54, 5, 9, 0.62),
         plain(i % 2 ? '#dfff56' : '#f4fcff'),
         0,
         0,
@@ -376,7 +402,7 @@ export function kart(scene) {
     place(driver, dt, snap) {
       const f = driver.pose,
         q = new T.Quaternion().setFromRotationMatrix(frame(f)).normalize()
-      shadow.visible = !driver.air
+      shadow.visible = !driver.air && !driver.recovery
       shadow.quaternion.copy(q)
       shadow.position.copy(f.p).addScaledVector(f.normal, 0.056)
       q.multiply(new T.Quaternion().setFromAxisAngle(Y, -driver.angle - driver.yaw))

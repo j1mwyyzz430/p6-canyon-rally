@@ -1,10 +1,24 @@
-import { Vector3 as V } from './vendor/three.module.min.js'
-import { Y, clamp } from './road.js'
+import { Vector3 as V, Quaternion } from './vendor/three.module.min.js'
+import { Y, clamp, fixture } from './road.js'
 export const STEP = 1 / 120
 export const segment = (id) => (id === 'S09' || id === 'S10' ? id : 'S11')
-export const PAD = { S10: [515, 545, (arch) => arch.length - 116], L: [290], R: [300], OUT: [80] }
-export const pads = (edge) => (PAD[edge.id] || []).map((k) => (typeof k === 'function' ? k(edge) : k))
-const HALF = 1.5
+const { flight, body, boost } = fixture
+export const pads = (edge) => (boost[edge.id] || []).map((k) => (k < 0 ? edge.length + k : k))
+const HALF = body.halfWidth
+// Validate both the contact and the projected footprint on the receiver.
+// A sweep against an unrelated road, including its underside, cannot count.
+export function legalLanding(road, fromId, hit, velocity) {
+  if (!hit || fromId !== 'S09' || !road.next[fromId].includes(hit.id)) return false
+  if (velocity.dot(hit.normal) >= 0) return false
+  const along = velocity.dot(hit.t),
+    across = velocity.dot(hit.r)
+  const norm = Math.hypot(along, across)
+  if (norm === 0 || along / norm < flight.minForwardDot) return false
+  const w = (HALF * along + body.halfLength * Math.abs(across)) / norm
+  const length = (body.halfLength * along + HALF * Math.abs(across)) / norm
+  if (hit.s - length < flight.landingStart || hit.s + length > flight.landingEnd) return false
+  return [-length, length].every((ds) => Math.abs(hit.u) + w <= road.edges[hit.id].at(hit.s + ds).w / 2)
+}
 export class Driver {
   constructor(road) {
     this.road = road
@@ -26,28 +40,61 @@ export class Driver {
       air: null,
       time: 0,
       finished: false,
-      failed: false,
+      recovery: null,
+      rescues: 0,
+      fromStart: id === 'S09' && s === 14 && v === 0,
+      gates: [],
+      branch: null,
+      validFinish: false,
       events: [],
       punch: 0,
       travel: 0,
       barrier: false,
     })
   }
+  get failed() {
+    return !!this.recovery
+  }
   get edge() {
     return this.road.edges[this.id]
   }
   get progress() {
-    if (this.air) return this.edge.length + clamp(-this.air.pos.z, 0, this.road.airLength)
+    if (this.recovery) return this.recovery.progress
+    if (this.air) {
+      const lip = this.edge.frames.at(-1).p
+      const axis = this.road.edges.S10.frames[0].p.clone().sub(lip).normalize()
+      return this.edge.length + clamp(this.air.pos.clone().sub(lip).dot(axis), 0, this.road.airLength)
+    }
     return this.road.progress(this.id, this.s)
   }
   get pose() {
+    if (this.recovery) {
+      const { pos } = this.recovery
+      return {
+        p: pos.clone(),
+        t: new V(0, 0, -1),
+        normal: Y.clone(),
+        r: new V(1, 0, 0),
+        bank: 0,
+        w: 0,
+        u: pos.x,
+      }
+    }
     if (!this.air) return this.edge.at(this.s, this.u)
-    const { pos, vertical } = this.air
-    const t = new V(0, vertical, -Math.max(1, this.v)).normalize(),
-      r = new V(1, 0, 0)
+    const { pos, vertical, forward, r } = this.air
+    const t = forward.clone().multiplyScalar(this.v).addScaledVector(Y, vertical).normalize()
     return { p: pos.clone(), t, r, normal: r.clone().cross(t), bank: 0, w: 0, u: pos.x }
   }
   log(type, other = {}) {
+    if (['launch', 'land', 'fork', 'merge', 'finish'].includes(type)) {
+      if (type === 'fork') this.branch = this.id
+      this.gates.push(type + '/' + this.id)
+      if (type === 'finish')
+        this.validFinish =
+          this.fromStart &&
+          ['L', 'R'].includes(this.branch) &&
+          this.gates.join(',') === 'launch/S09,land/S10,fork/' + this.branch + ',merge/OUT,finish/OUT'
+    }
     this.events.push({ type, id: this.id, time: this.time, v: this.v, s: this.s, u: this.u, ...other })
   }
   surge(seconds) {
@@ -81,10 +128,11 @@ export class Driver {
     else if (this.layers.length)
       this.v +=
         dt * ((this.v < pace ? 70 : 0) + (this.layers.length * 31) / (1 + Math.max(0, this.v - 105) / 55))
-    else
+    // No drive wheel traction in free flight. Keep launch momentum when boosts expire.
+    else if (!air)
       this.v = clamp(
         this.v + dt * (gas ? 42 : -20),
-        air ? 50 : 0,
+        0,
         Math.max(this.sliding ? 66 : pace, this.v - dt * (this.sliding ? 22 : 80)),
       )
     const lateral =
@@ -98,40 +146,95 @@ export class Driver {
   }
   launch() {
     const f = this.pose
-    this.air = { pos: f.p, vertical: this.v * f.t.y * Math.cos(this.angle), forward: -f.t.z }
+    const forward = f.t.clone().setY(0)
+    const r = forward.clone().cross(Y).normalize()
+    this.air = { pos: f.p, vertical: this.v * f.t.y * Math.cos(this.angle), forward, r }
     this.log('launch', { height: f.p.y })
   }
   fly(dt) {
     const a = this.air,
       prev = a.pos.clone(),
       g = this.road.cfg.gravity
-    a.pos.x += Math.sin(this.angle) * this.v * dt
-    a.pos.z -= a.forward * Math.cos(this.angle) * this.v * dt
+    a.pos.addScaledVector(a.r, Math.sin(this.angle) * this.v * dt)
+    a.pos.addScaledVector(a.forward, Math.cos(this.angle) * this.v * dt)
     a.pos.y += a.vertical * dt - 0.5 * g * dt * dt
     a.vertical -= g * dt
     const target = this.road.edges[this.road.next[this.id][0]]
     const hit = target.sweep(prev, a.pos)
     if (hit) {
+      if (!legalLanding(this.road, this.id, hit, a.pos.clone().sub(prev))) {
+        this.miss('footprint or approach')
+        return
+      }
       this.travel += hit.distance
       this.id = hit.id
       this.s = hit.s
       this.u = hit.u
       this.air = null
-      this.log('land', { height: hit.p.y, vertical: a.vertical, error: hit.contact.distanceTo(hit.p) })
+      this.log('land', {
+        height: hit.p.y,
+        vertical: a.vertical + g * dt * (1 - hit.fraction),
+        error: hit.contact.distanceTo(hit.p),
+      })
       this.advance(dt * (1 - hit.fraction))
     } else {
       this.travel += prev.distanceTo(a.pos)
-      if (a.pos.y < -65 || a.pos.z < -600) {
-        this.failed = true
-        this.log('miss')
-      }
+      if (a.pos.y < flight.missHeight) this.miss('below deck')
+      else if (a.pos.z < this.road.receiver.min.z) this.miss('past receiver')
+    }
+  }
+  miss(reason) {
+    const pos = this.air.pos.clone()
+    this.log('miss', { reason, world: pos.toArray(), height: pos.y })
+    const progress = this.progress
+    this.air = null
+    const bounds = this.road.receiver
+    // Move out from under the deck before lifting a missed kart.
+    const path = pos.clone()
+    if (pos.z <= bounds.max.z && pos.y < bounds.min.y) {
+      path.x = pos.x < 0 ? Math.min(pos.x, bounds.min.x - 5) : Math.max(pos.x, bounds.max.x + 5)
+    }
+    this.recovery = {
+      from: pos.clone(),
+      pos,
+      path,
+      progress,
+      elapsed: 0,
+      to: this.road.edges.S09.at(flight.rescueStation).p,
+    }
+    this.v = this.angle = this.yaw = this.drift = this.stage = this.punch = 0
+    this.sliding = this.barrier = false
+    this.layers = []
+    this.gates = []
+    this.branch = null
+    this.rescues++
+  }
+  recover(dt) {
+    // A visible lift, return and descent. Do not award forward progress or
+    // stop the run clock. Resume from rest before the launch, never on S10.
+    const a = this.recovery
+    const t = clamp((a.elapsed += dt) / flight.rescueSeconds, 0, 1)
+    const ease = (x) => {
+      x = clamp(x, 0, 1)
+      return x * x * (3 - 2 * x)
+    }
+    a.pos.lerpVectors(a.from, a.path, ease(t / 0.14)).lerp(a.to, ease((t - 0.36) / 0.42))
+    const top = Math.max(a.from.y, a.to.y, this.road.receiver.max.y) + flight.liftClearance
+    a.pos.y = a.from.y + (top - a.from.y) * ease((t - 0.14) / 0.22) + (a.to.y - top) * ease((t - 0.78) / 0.22)
+    if (t >= 1) {
+      this.recovery = null
+      this.id = 'S09'
+      this.s = flight.rescueStation
+      this.u = 0
+      this.log('rescued')
     }
   }
   advance(dt) {
     const edge = this.edge,
       old = this.s
     const step = this.v * dt
-    const ds = (step * Math.cos(this.angle)) / Math.max(0.25, edge.at(old, this.u).metric)
+    const start = edge.at(old, this.u)
+    const ds = (step * Math.cos(this.angle)) / Math.max(0.25, start.metric)
     this.s = Math.min(edge.length, old + ds)
     const fraction = ds > 0 ? (this.s - old) / ds : 1
     this.travel += step * fraction
@@ -143,9 +246,14 @@ export class Driver {
       if (!this.barrier && blendIn === 1) this.log('rail')
       this.barrier = true
     } else this.barrier = false
+    // Carry the incoming heading into the next contact plane. Curvature
+    // creates lateral slip. Steering still acts through the UI-01 response.
+    const end = edge.at(this.s, this.u)
+    const incoming = start.t.applyQuaternion(new Quaternion().setFromUnitVectors(start.normal, end.normal))
+    this.angle += Math.atan2(incoming.dot(end.r), incoming.dot(end.t))
     for (const pad of pads(edge)) {
       if (old < pad && this.s >= pad && Math.abs(this.u) <= lim * 0.62) {
-        this.surge(0.85)
+        this.surge(boost.duration)
         this.log('boost', { pad })
       }
     }
@@ -171,8 +279,9 @@ export class Driver {
     }
   }
   step(input, dt = STEP) {
-    if (this.finished || this.failed) return
+    if (this.finished) return
     this.time += dt
+    if (this.recovery) return this.recover(dt)
     this.control(input, dt)
     if (this.air) this.fly(dt)
     else this.advance(dt)
@@ -183,12 +292,16 @@ export class Driver {
 export function chase(driver) {
   const { p, t, normal } = driver.pose,
     cfg = driver.road.cfg
+  if (driver.recovery) return { look: new V(0, -0.28, -1).normalize(), up: new V(0, 1, -0.28).normalize() }
   const distance = clamp(driver.v * cfg.preview, 16, 68)
   let focus = driver.edge.at(driver.s + distance, driver.u).p
   const extra = driver.s + distance - driver.edge.length
   if (driver.air) {
     focus = p.clone().addScaledVector(t, distance)
-    const toward = driver.road.edges.S10.at(Math.max(0, -p.z - 185) + 65, p.x * 0.4).p
+    const toward = driver.road.edges.S10.at(
+      Math.max(0, driver.road.edges.S10.frames[0].p.z - p.z) + 65,
+      p.x * 0.4,
+    ).p
     focus.lerp(toward, 0.13)
   } else if (extra > 0) {
     const next = driver.road.next[driver.id][driver.id === 'S10' && driver.u > 0 ? 1 : 0]
@@ -199,7 +312,7 @@ export function chase(driver) {
     } else focus.addScaledVector(t, extra)
   }
   const look = focus.sub(p).normalize().lerp(t, 0.45).normalize()
-  const up = Y.clone().lerp(normal, driver.air ? 0 : cfg.roll)
+  const up = Y.clone().lerp(normal, driver.air ? fixture.camera.bankAir : cfg.roll)
   up.addScaledVector(look, -up.dot(look)).normalize()
   return { look, up }
 }
