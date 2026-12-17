@@ -1,4 +1,16 @@
-# RR1A｜臨時試車場交接
+# RR1A｜S09–S11 第二版技術交接
+
+**狀態**　可試駕合成道路，正式驗收待素材。目標為完整三段並保留自由操控與加速疊加。製作人已改用單一私人研究包。未取得附件，未執行素材核驗、觀看影片或核對原片，未能套用 ACCEPTANCE.md。保留 A/B 來源待核，C 級假設集中在 assumptions.json，D 級未知值維持 null。
+
+- **版本**　[dev/rr-1a-validation @ 289c7e4](https://github.com/j1mwyyzz430/p6-canyon-rally/commit/289c7e4da1a6845fd91990afce11c2fa6ab5a8b7) 僅修改 rr-1a-lab 及 tests/rr1a。[單頁預覽](https://raw.githack.com/j1mwyyzz430/p6-canyon-rally/03af5289d79b5bba955b54595be2bf2584b41a76/index.html) 由 preview/rr-1a-validation 提供。線上檔案與本機雜湊相符，取回後在本地跑通兩線。未能從雲端打開該預覽網域。回退使用 dev/rr-1a-s09-s11 @ d1521c0。main、gh-pages 及研究分支不變。
+- **修改**　等距截面改成自適應。入彎方向保留慣性。移除空中最低速度，前向、支路、車體投影和接坡範圍皆須有效才接受接地。自動救援回到飛橋前，保留時間，重新取得合法進度。增加側視、道路法線和接地範圍。
+- **實測**　20 組通過，包括 40 次接地、10 次橫向飛失、120 對穿越測試、5 次低速或超越接坡後回航。六次左右線完整物理行駛。Chromium 兩種比例的事件一致。由離地計時左線 37.608 秒，右線 37.358 秒。此起點待原片確認。
+- **限制**　雲端 SwiftShader 完整右線平均 9.82 FPS，P95 幀時間 150.1 ms。單點掃掠加投影範圍，未驗證全車或橋底碰撞。單人測試頁未整合原有學習、連線或道具。錄影、實拍、物理數據及詳細報告已另作私人交付。待驗證 iPad、素材與地標，不進入美術。
+- **轉貼摘要**　Astra 請以 289c7e4 作臨時工程基線。優先核對飛橋起訖、越頂、兩線高差和合流地標。請勿從試車時間推定幾何正確。待私人精簡包核對後再審。
+
+---
+
+# RR1A｜前次臨時試車場交接
 
 **製作人已批准 Phase 1A。** 原定目標是先驗證三維道路、飛行、分流及開發者檢視。在 dev/rr-1a-s09-s11 上新增 [rr-1a-lab](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/034bf59/rr-1a-lab) 和 [測試工具](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/d1521c0/tests/rr1a)，沒有改動既有遊戲。回退點 5ef20c2。
 

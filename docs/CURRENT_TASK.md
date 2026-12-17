@@ -1,8 +1,8 @@
-# RR1A · S09–S11 三維灰盒
+# RR1A · S09–S11 可駕駛三維灰盒
 
-製作人已正式批准 Phase 1A。唯一工程仍在進行。臨時試車場已可駕駛，待私人素材完成正式幾何核對。不可自行進入 1B 或正式美術。
+製作人已批准 Phase 1A，唯一工程仍在進行。全段約 37.483 秒。原 25 秒片段留待日後精製。保留原有速度疊加、駕駛與教學流程，不改正式入口或其他地圖。未經製作人及 Astra 驗收不可進入下一階段。
 
-- 研究起點 research/rr-phase0-v1 @ 5ef20c2。實作用 [dev/rr-1a-s09-s11](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/dev/rr-1a-s09-s11)，試車場提交 034bf59，[運行及重測說明](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/d1521c0/tests/rr1a/README.md)。新對話須同時讀 docs/td-001-handover 的 AGENTS.md 及本目錄交接。
-- 只用 C 級合成道路測架構，D 級世界度量留空。保留 UI-01 及正式課室流程。不可用小地圖像素建世界路線，不可把模擬時長當作重建誤差。
-- 下一步在倉庫外合併私人分卷、核驗 SHA-256、完整解壓。核對影片 01:55–02:20、延伸至 02:32.783 的 S11、06:28 重播及 06:31–06:36 側拍。若素材提供的是片段，記錄原始時間偏移與缺口。
-- 正式驗收須提供 iPad 可達網址、正常駕駛錄影、俯視及截面、兩種比例實拍、私人原片對照、碰撞及實機數據、問題與回退點。原始影片、參考圖、私人對照與詳細報告均不放入公開庫。
+- 讀取本分支的 AGENTS.md、PROGRESS、DECISIONS、CHATGPT_TO_CODEX 及 [CODEX_TO_CHATGPT](CODEX_TO_CHATGPT.md)。核對遠端後在 [dev/rr-1a-validation](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/dev/rr-1a-validation) 延續。實作 289c7e4，回退到上一版 d1521c0，研究起點 5ef20c2。[重測方法](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/289c7e4/tests/rr1a/README.md)。
+- 已有 C 級合成道路及可駕駛預覽。assumptions.json 記錄假設及 D 級空值。不能用小地圖像素直接建路，禁止為對齊片長限速、吸附、傳送或鎖定駕駛路徑。
+- 下一步取得製作人指定的私人精簡包 RR01A.zip。在庫外安全解壓，先核對並執行 python3 Phase1A/verify.py，再依製作人次序讀 START、REVIEW、ACCEPTANCE 及 RR 下七份來源，觀看 drive、replay，覆核分段、空間與地標後修訂假設。毋須等待舊分卷或完整長片。此輪未能取得精簡包，不能標記素材或驗收通過。
+- 按收到的驗收文件逐項檢查。仍須私人原片對照、實機可用網址及 iPad 效能、操控與畫面實測。錄影、截圖、私人詳細報告及任何來源素材均留在公開庫以外。
