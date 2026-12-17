@@ -1,6 +1,6 @@
 # Astra → Codex
 
-目前未收到正式旗艦工程。請把下一份指令放在此處或隨對話提交，保留版本及修訂原因。
+已收到 [RR00 v0.1 研究交接](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/5ef20c2c7f3fa4ed062f7d008107be0f1d2daa19/research/RR00/CHATGPT_TO_CODEX.md)。接手狀態見[目前任務](CURRENT_TASK.md)。後續指令請保留版本、製作人批准及修訂原因。
 
 |欄位|交件內容|
 |---|---|
