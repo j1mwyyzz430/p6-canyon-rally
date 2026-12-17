@@ -1,0 +1,862 @@
+[
+ {
+  "id": "S00",
+  "title": "看台開場",
+  "stage": 0,
+  "frame_range": [
+   0,
+   924
+  ],
+  "sec": [
+   0.0,
+   15.4
+  ],
+  "refs": [
+   "REFERENCES/native/1.jpg",
+   "REFERENCES/native/4.jpg",
+   "REFERENCES/native/7.jpg"
+  ],
+  "observation": "跨越起跑線，沿紅毯向外推進，再切主車近鏡。",
+  "interpretation": "頂棚深度靠連續拱架讀出。遠處雙塔已框住出口。",
+  "mechanic": "鏡頭導引",
+  "test_C": "以第一組門柱校正消失點，片頭沒有可用車速。",
+  "assets": [
+   "A00.01",
+   "A00.02",
+   "A00.03",
+   "A00.04"
+  ]
+ },
+ {
+  "id": "S01",
+  "title": "體育場出口",
+  "stage": 1,
+  "frame_range": [
+   924,
+   1320
+  ],
+  "sec": [
+   15.4,
+   22.0
+  ],
+  "refs": [
+   "REFERENCES/native/14.jpg",
+   "REFERENCES/native/17.jpg",
+   "REFERENCES/native/21.jpg"
+  ],
+  "observation": "倒數期間主車已離地，GO 時接近路面，落地後向右轉，從車群中切過彎心。",
+  "interpretation": "拱門、路緣箭嘴、綠化島形成三層引導。",
+  "mechanic": "空中起跑接右彎",
+  "test_C": "把倒數與開場滑行分開，不能假定 GO 前世界完全靜止。",
+  "assets": [
+   "A01.01",
+   "A01.02",
+   "A01.03",
+   "A01.04"
+  ]
+ },
+ {
+  "id": "S02",
+  "title": "分級跳台",
+  "stage": 1,
+  "frame_range": [
+   1320,
+   2220
+  ],
+  "sec": [
+   22.0,
+   37.0
+  ],
+  "refs": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "observation": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "interpretation": "先見下一塊平面，再看見遠方水道，危險邊界在坡頂前亮起。",
+  "mechanic": "連跳與拾取",
+  "test_C": "檢查第二次起跳前後有沒有漏收道具。保留飛行期間嘅方向修正。",
+  "assets": [
+   "A02.01",
+   "A02.02",
+   "A02.03",
+   "A02.04",
+   "A02.05"
+  ]
+ },
+ {
+  "id": "S03",
+  "title": "水道追逐",
+  "stage": 1,
+  "frame_range": [
+   2220,
+   2820
+  ],
+  "sec": [
+   37.0,
+   47.0
+  ],
+  "refs": [
+   "REFERENCES/native/39.jpg",
+   "REFERENCES/native/42.jpg",
+   "REFERENCES/native/47.jpg"
+  ],
+  "observation": "滑翔收起，輪側噴水，藍色半球浮在水面。前方金幣排成走線。",
+  "interpretation": "低鏡頭令水面佔比突然增加。藍色物件有面部，碰撞結果未見。",
+  "mechanic": "水上滑行",
+  "test_C": "把水面當獨立接觸層，先不設定藍色物件傷害。",
+  "assets": [
+   "A03.01",
+   "A03.02",
+   "A03.03",
+   "A03.04"
+  ]
+ },
+ {
+  "id": "S04",
+  "title": "橙色浮台",
+  "stage": 1,
+  "frame_range": [
+   2820,
+   3810
+  ],
+  "sec": [
+   47.0,
+   63.5
+  ],
+  "refs": [
+   "REFERENCES/native/47.jpg",
+   "REFERENCES/native/53.jpg",
+   "REFERENCES/native/59.jpg"
+  ],
+  "observation": "上橙色台面，經過分離窄帶，沿中央突起衝向門環，再回水面。",
+  "interpretation": "正中央垂直光柱持續鎖定方向。兩側仍能見水。",
+  "mechanic": "窄線加速",
+  "test_C": "沿邊駛入水面應可繼續。比較留在平台與走水面兩條線。",
+  "assets": [
+   "A04.01",
+   "A04.02",
+   "A04.03",
+   "A04.04"
+  ]
+ },
+ {
+  "id": "S05",
+  "title": "光柱升空",
+  "stage": 1,
+  "frame_range": [
+   3810,
+   4350
+  ],
+  "sec": [
+   63.5,
+   72.5
+  ],
+  "refs": [
+   "REFERENCES/native/64.jpg",
+   "REFERENCES/native/66.jpg",
+   "REFERENCES/native/68.jpg"
+  ],
+  "observation": "跨多排箭板，視線仰向圓環軸，彩色光柱擴至白場。",
+  "interpretation": "白場遮蓋場景銜接，缺乏連續地標，兩端相距未知。",
+  "mechanic": "導向升空",
+  "test_C": "把入口和出口分開校準。白場期間不按視覺做碰撞，不推算世界高度。",
+  "assets": [
+   "A05.01",
+   "A05.02",
+   "A05.03",
+   "A05.04"
+  ]
+ },
+ {
+  "id": "S06",
+  "title": "第一道天門",
+  "stage": 1,
+  "frame_range": [
+   4350,
+   5081
+  ],
+  "sec": [
+   72.5,
+   84.6833
+  ],
+  "refs": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "observation": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "interpretation": "星盤逐步填滿畫面。穿門後雲隙露出遠方拱橋，衝線再見相似構圖。",
+  "mechanic": "穿圈與降落",
+  "test_C": "保留圓孔負空間，先見落點再收翼。落地早於 2/5 顯示。",
+  "assets": [
+   "A06.01",
+   "A06.02",
+   "A06.03",
+   "A06.04",
+   "A06.05"
+  ]
+ },
+ {
+  "id": "S07",
+  "title": "雲上彩磚",
+  "stage": 2,
+  "frame_range": [
+   5081,
+   5760
+  ],
+  "sec": [
+   84.6833,
+   96.0
+  ],
+  "refs": [
+   "REFERENCES/native/86.jpg",
+   "REFERENCES/native/89.jpg",
+   "REFERENCES/native/95.jpg"
+  ],
+  "observation": "入口右彎接反向修線，箱列橫跨彎前，坡頂短暫騰空。",
+  "interpretation": "彩色磚縫向彎心匯聚。兩側廣告板只在外圍形成速度參照。",
+  "mechanic": "漂移取箱",
+  "test_C": "以車尾能否看清下一排箱為鏡頭驗收點。94 秒白閃另列。",
+  "assets": [
+   "A07.01",
+   "A07.02",
+   "A07.03",
+   "A07.04"
+  ]
+ },
+ {
+  "id": "S08",
+  "title": "雲間連彎",
+  "stage": 2,
+  "frame_range": [
+   5760,
+   6918
+  ],
+  "sec": [
+   96.0,
+   115.3
+  ],
+  "refs": [
+   "REFERENCES/native/99.jpg",
+   "REFERENCES/native/105.jpg",
+   "REFERENCES/native/110.jpg"
+  ],
+  "observation": "繞過雲塊後路面向兩側交替傾斜，上方能見另一條道路。",
+  "interpretation": "護欄並不連續，彎內側以雲塊遮擋。遠處高路提供下一段預告。",
+  "mechanic": "交替壓彎",
+  "test_C": "讓路緣亮帶持續可讀。用獨立路層阻止貼近上方道路時誤吸附。",
+  "assets": [
+   "A08.01",
+   "A08.02",
+   "A08.03",
+   "A08.04"
+  ]
+ },
+ {
+  "id": "S09",
+  "title": "斷口飛橋",
+  "stage": 2,
+  "frame_range": [
+   6918,
+   7200
+  ],
+  "sec": [
+   115.3,
+   120.0
+  ],
+  "refs": [
+   "REFERENCES/native/115.jpg",
+   "REFERENCES/native/117.jpg",
+   "REFERENCES/native/120.jpg"
+  ],
+  "observation": "約 115.3 秒展翼，飛過兩個薄環，落在黑色鏤花起端。",
+  "interpretation": "短暫離開彩磚後，看見整個陡拱及入口，與 388 秒高空圖互證。",
+  "mechanic": "離地到接坡",
+  "test_C": "落點沿坡面掃描。空中翻動包含主車動作，不可照抄成鏡頭翻轉。",
+  "assets": [
+   "A09.01",
+   "A09.02",
+   "A09.03",
+   "A09.04"
+  ]
+ },
+ {
+  "id": "S10",
+  "title": "彩虹高拱",
+  "stage": 2,
+  "frame_range": [
+   7200,
+   8100
+  ],
+  "sec": [
+   120.0,
+   135.0
+  ],
+  "refs": [
+   "REFERENCES/native/120.jpg",
+   "REFERENCES/native/126.jpg",
+   "REFERENCES/native/129.jpg",
+   "REFERENCES/native/133.jpg"
+  ],
+  "observation": "向遠方拱頂衝刺，127–130 秒大幅側傾，之後向下展開，133 秒見道具列。",
+  "interpretation": "雲海從側面打開，前方低路提前露出。高拱剪影見 388 秒。",
+  "mechanic": "高速傾斜越頂",
+  "test_C": "用路面法線與攝影機各自控制傾角。畫面角度不能當成真實橫坡。",
+  "assets": [
+   "A10.01",
+   "A10.02",
+   "A10.03",
+   "A10.04"
+  ]
+ },
+ {
+  "id": "S11",
+  "title": "雲上分流",
+  "stage": 2,
+  "frame_range": [
+   8100,
+   9167
+  ],
+  "sec": [
+   135.0,
+   152.7833
+  ],
+  "refs": [
+   "REFERENCES/native/138.jpg",
+   "REFERENCES/native/142.jpg",
+   "REFERENCES/native/146.jpg",
+   "REFERENCES/native/150.jpg"
+  ],
+  "observation": "下坡越過箭板，主車走向畫面左側抬升支路，右邊見對手。兩帶交錯後靠近門。",
+  "interpretation": "透過中間空隙看見低路。重播 391–396 秒補出側架及路底。",
+  "mechanic": "雙線與合流",
+  "test_C": "另一線只確認局部，灰盒以兩條有獨立進度嘅道路測試，不先承諾對稱。",
+  "assets": [
+   "A11.01",
+   "A11.02",
+   "A11.03",
+   "A11.04"
+  ]
+ },
+ {
+  "id": "S12",
+  "title": "星環出雲",
+  "stage": 3,
+  "frame_range": [
+   9167,
+   9990
+  ],
+  "sec": [
+   152.7833,
+   166.5
+  ],
+  "refs": [
+   "REFERENCES/native/154.jpg",
+   "REFERENCES/native/158.jpg",
+   "REFERENCES/native/162.jpg"
+  ],
+  "observation": "通過 3/5 指示後躍出雲隙，穿金星環，背景由粉藍雲海變成深藍晶島。",
+  "interpretation": "雲牆收窄視野，再露出長水道。左上方有白色曲線遠景。",
+  "mechanic": "長滑翔",
+  "test_C": "靠兩側晶柱引導落點，預先載入噴濺材質。避免飛行時出閱讀題。",
+  "assets": [
+   "A12.01",
+   "A12.02",
+   "A12.03",
+   "A12.04"
+  ]
+ },
+ {
+  "id": "S13",
+  "title": "星河淺水",
+  "stage": 3,
+  "frame_range": [
+   9990,
+   11040
+  ],
+  "sec": [
+   166.5,
+   184.0
+  ],
+  "refs": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "observation": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "interpretation": "水花沿車輪外擴，407 秒側拍可見水面與車身關係。",
+  "mechanic": "波峰跳與水花",
+  "test_C": "以同一條波形驅動表面和車底。水花用固定池，效果不能穿過上層橋。",
+  "assets": [
+   "A13.01",
+   "A13.02",
+   "A13.03",
+   "A13.04",
+   "A13.05"
+  ]
+ },
+ {
+  "id": "S14",
+  "title": "水陸接合",
+  "stage": 3,
+  "frame_range": [
+   11040,
+   11700
+  ],
+  "sec": [
+   184.0,
+   195.0
+  ],
+  "refs": [
+   "REFERENCES/native/183.jpg",
+   "REFERENCES/native/185.jpg",
+   "REFERENCES/native/189.jpg",
+   "REFERENCES/native/194.jpg"
+  ],
+  "observation": "橋底水面上坡回到彩磚，外側有抬升路及道具列，隨後短跳。",
+  "interpretation": "藍色調持續，但接縫及水花改變，讓玩家讀出材質轉換。",
+  "mechanic": "出水接坡",
+  "test_C": "用連續法線處理材質交界。量輪底有無突跳，不假設出水有速度懲罰。",
+  "assets": [
+   "A14.01",
+   "A14.02",
+   "A14.03",
+   "A14.04"
+  ]
+ },
+ {
+  "id": "S15",
+  "title": "環島高架",
+  "stage": 3,
+  "frame_range": [
+   11700,
+   12707
+  ],
+  "sec": [
+   195.0,
+   211.7833
+  ],
+  "refs": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "observation": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "interpretation": "主車可在肩帶行駛，單憑一次片段無法證明肩帶阻力。",
+  "mechanic": "肩帶換線",
+  "test_C": "先記為可通行面。重播 410–414 秒用來核對色帶、護欄及側坡。",
+  "assets": [
+   "A15.01",
+   "A15.02",
+   "A15.03",
+   "A15.04",
+   "A15.05"
+  ]
+ },
+ {
+  "id": "S16",
+  "title": "升往太空站",
+  "stage": 4,
+  "frame_range": [
+   12707,
+   13536
+  ],
+  "sec": [
+   211.7833,
+   225.6
+  ],
+  "refs": [
+   "REFERENCES/native/213.jpg",
+   "REFERENCES/native/218.jpg",
+   "REFERENCES/native/224.jpg"
+  ],
+  "observation": "4/5 出現後從亮雲洞飛向黑色星空，站體紅色構件逐漸放大。",
+  "interpretation": "以明暗反差保留上方目標剪影，約 225 秒才露出發光接駁面。",
+  "mechanic": "上升滑翔",
+  "test_C": "先畫落點和結構輪廓，遠景星線與鏡頭速度分開控制。",
+  "assets": [
+   "A16.01",
+   "A16.02",
+   "A16.03",
+   "A16.04"
+  ]
+ },
+ {
+  "id": "S17",
+  "title": "機械螺旋",
+  "stage": 4,
+  "frame_range": [
+   13536,
+   14760
+  ],
+  "sec": [
+   225.6,
+   246.0
+  ],
+  "refs": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "observation": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "interpretation": "中間留空，重複黃黑邊條及白色車道線提示轉向，出口有強光。",
+  "mechanic": "螺旋下切",
+  "test_C": "切勿按平面最近點選道路。用跨層測試驗證頭頂路面對鏡頭及道具的影響。",
+  "assets": [
+   "A17.01",
+   "A17.02",
+   "A17.03",
+   "A17.04",
+   "A17.05"
+  ]
+ },
+ {
+  "id": "S18",
+  "title": "星站半管",
+  "stage": 4,
+  "frame_range": [
+   14760,
+   15720
+  ],
+  "sec": [
+   246.0,
+   262.0
+  ],
+  "refs": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "observation": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "interpretation": "截面與普通傾斜平路不同，同一截面左右兩邊都可以抬高。",
+  "mechanic": "攀壁避障",
+  "test_C": "把高度寫成橫向偏移的函數。方塊需共享時鐘及掃掠判定，影片未確認擊中損失。",
+  "assets": [
+   "A18.01",
+   "A18.02",
+   "A18.03",
+   "A18.04",
+   "A18.05"
+  ]
+ },
+ {
+  "id": "S19",
+  "title": "出站跑道",
+  "stage": 4,
+  "frame_range": [
+   15720,
+   16288
+  ],
+  "sec": [
+   262.0,
+   271.4667
+  ],
+  "refs": [
+   "REFERENCES/native/263.jpg",
+   "REFERENCES/native/266.jpg",
+   "REFERENCES/native/270.jpg"
+  ],
+  "observation": "越過橫向起伏後半管攤平，切至透孔金屬板，經多塊箭板駛向星門。",
+  "interpretation": "穿孔板下的暗色使箭板突出，重播 415–419 秒由遠處呈現跑道背後的圓筒。",
+  "mechanic": "重複加速",
+  "test_C": "跨幀掃描每組板的入口，每次穿越只結算一次。保留速度疊加。",
+  "assets": [
+   "A19.01",
+   "A19.02",
+   "A19.03",
+   "A19.04"
+  ]
+ },
+ {
+  "id": "S20",
+  "title": "倒懸星球",
+  "stage": 5,
+  "frame_range": [
+   16288,
+   17148
+  ],
+  "sec": [
+   271.4667,
+   285.8
+  ],
+  "refs": [
+   "REFERENCES/native/274.jpg",
+   "REFERENCES/native/279.jpg",
+   "REFERENCES/native/281.jpg",
+   "REFERENCES/native/285.jpg"
+  ],
+  "observation": "5/5 出現，星球位於畫面上方，主車飛向多個星環，彩色光流旋轉，紅路露出。",
+  "interpretation": "重播 419–425 秒確認飛行跨度。光流不能當作可落腳道路。",
+  "mechanic": "長距離俯衝",
+  "test_C": "用穿環順序和沿航道進度排名，小地圖頭像此時幾乎靜止。",
+  "assets": [
+   "A20.01",
+   "A20.02",
+   "A20.03",
+   "A20.04"
+  ]
+ },
+ {
+  "id": "S21",
+  "title": "緋色雙帶",
+  "stage": 5,
+  "frame_range": [
+   17148,
+   18120
+  ],
+  "sec": [
+   285.8,
+   302.0
+  ],
+  "refs": [
+   "REFERENCES/native/289.jpg",
+   "REFERENCES/native/292.jpg",
+   "REFERENCES/native/296.jpg",
+   "REFERENCES/native/301.jpg"
+  ],
+  "observation": "約 285.8 秒落在暖紅磚，前方可見兩帶纏繞，越過道具排後沿側坡轉向。",
+  "interpretation": "暖色三維路帶穿過灰雲，先顯示整體輪廓，再打開近處彎位。",
+  "mechanic": "分支俯衝",
+  "test_C": "將未跟拍分支標 C。進出口建立共用關卡進度，兩支保留獨立弧長。",
+  "assets": [
+   "A21.01",
+   "A21.02",
+   "A21.03",
+   "A21.04"
+  ]
+ },
+ {
+  "id": "S22",
+  "title": "連續箭帶",
+  "stage": 5,
+  "frame_range": [
+   18120,
+   19164
+  ],
+  "sec": [
+   302.0,
+   319.4
+  ],
+  "refs": [
+   "REFERENCES/native/304.jpg",
+   "REFERENCES/native/306.jpg",
+   "REFERENCES/native/308.jpg",
+   "REFERENCES/native/311.jpg",
+   "REFERENCES/native/316.jpg"
+  ],
+  "observation": "寬箭帶沿彎心展開，車手靠欄修線，再壓上白色短坡。上方多條支帶穿過。",
+  "interpretation": "相同加速色帶穿梭於不同高度，欄杆才是當前車道的辨別線索。",
+  "mechanic": "貼邊連鎖加速",
+  "test_C": "連續帶用進出事件，分離帶能疊加。避免每幀重發，必測外線漏判。",
+  "assets": [
+   "A22.01",
+   "A22.02",
+   "A22.03",
+   "A22.04"
+  ]
+ },
+ {
+  "id": "S23",
+  "title": "返回雲海",
+  "stage": 5,
+  "frame_range": [
+   19164,
+   19560
+  ],
+  "sec": [
+   319.4,
+   326.0
+  ],
+  "refs": [
+   "REFERENCES/native/319.jpg",
+   "REFERENCES/native/323.jpg",
+   "REFERENCES/native/326.jpg"
+  ],
+  "observation": "穿金星門，離開紅路，光流在身下收束，向直線彩路降落。",
+  "interpretation": "遠處星盤再次出現。以門框大小及路面消失點共同估計落點。",
+  "mechanic": "終段滑翔",
+  "test_C": "以門環中心至接台的投影作測試，確認極速落地不會越過關卡。",
+  "assets": [
+   "A23.01",
+   "A23.02",
+   "A23.03",
+   "A23.04"
+  ]
+ },
+ {
+  "id": "S24",
+  "title": "回歸彩虹",
+  "stage": 5,
+  "frame_range": [
+   19560,
+   20580
+  ],
+  "sec": [
+   326.0,
+   343.0
+  ],
+  "refs": [
+   "REFERENCES/native/326.jpg",
+   "REFERENCES/native/332.jpg",
+   "REFERENCES/native/334.jpg",
+   "REFERENCES/native/341.jpg"
+  ],
+  "observation": "回到多色方磚，向左再右，332.4 秒遭閃電，車縮小，341 秒穿過道具列。",
+  "interpretation": "受擊後畫面尺寸突然變化，這段不適合定標賽道寬度。",
+  "mechanic": "受擊與反超",
+  "test_C": "閃電影響列為車手事件，賽道不能固定在此重播。同時排除受擊鏡頭定標。",
+  "assets": [
+   "A24.01",
+   "A24.02",
+   "A24.03",
+   "A24.04"
+  ]
+ },
+ {
+  "id": "S25",
+  "title": "終點回望",
+  "stage": 5,
+  "frame_range": [
+   20580,
+   21605
+  ],
+  "sec": [
+   343.0,
+   360.0833
+  ],
+  "refs": [
+   "REFERENCES/native/345.jpg",
+   "REFERENCES/native/351.jpg",
+   "REFERENCES/native/356.jpg",
+   "REFERENCES/native/359.jpg"
+  ],
+  "observation": "沿曲線轉回圓門，兩次靠近內欄，經發光板起飛，從門心穿過。",
+  "interpretation": "首次天門的造型重新出現。427–430 秒遠攝補充門背及跑道轉接。",
+  "mechanic": "空中終點",
+  "test_C": "門面和計時面分開校準。檢查高速越線、倒飛回穿、漏段直達。",
+  "assets": [
+   "A25.01",
+   "A25.02",
+   "A25.03",
+   "A25.04"
+  ]
+ },
+ {
+  "id": "S26",
+  "title": "衝線及排名",
+  "stage": 0,
+  "frame_range": [
+   21605,
+   22920
+  ],
+  "sec": [
+   360.0833,
+   382.0
+  ],
+  "refs": [
+   "REFERENCES/native/361.jpg",
+   "REFERENCES/native/365.jpg",
+   "REFERENCES/native/370.jpg",
+   "REFERENCES/native/379.jpg"
+  ],
+  "observation": "空中出現 FINISH，鏡頭切向正面，角色慶祝，排名及選項浮現。",
+  "interpretation": "車手繼續前進，有助核對門後道路。",
+  "mechanic": "結算",
+  "test_C": "在首個合法穿面鎖定成績，鏡頭仍可繼續。",
+  "assets": [
+   "A26.01",
+   "A26.02",
+   "A26.03"
+  ]
+ },
+ {
+  "id": "S27",
+  "title": "過場",
+  "stage": 0,
+  "frame_range": [
+   22920,
+   23280
+  ],
+  "sec": [
+   382.0,
+   388.0
+  ],
+  "refs": [
+   "REFERENCES/native/386.jpg"
+  ],
+  "observation": "暗場後出現徽章，進入重播。",
+  "interpretation": "時間線在此中斷，不能連入駕駛軌跡。",
+  "mechanic": "剪接",
+  "test_C": "重設特徵追蹤。",
+  "assets": [
+   "A27.01"
+  ]
+ },
+ {
+  "id": "S28",
+  "title": "重播補視角",
+  "stage": 0,
+  "frame_range": [
+   23280,
+   25860
+  ],
+  "sec": [
+   388.0,
+   431.0
+  ],
+  "refs": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "observation": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "interpretation": "高拱左右並非普通環島，外側鏤空結構在第三身駕駛時大多不可見。",
+  "mechanic": "交叉驗證",
+  "test_C": "按地標對應，禁止把重播秒數當作第二趟連續圈速。",
+  "assets": [
+   "A28.01",
+   "A28.02",
+   "A28.03",
+   "A28.04",
+   "A28.05"
+  ]
+ },
+ {
+  "id": "S29",
+  "title": "獎盃及片尾",
+  "stage": 0,
+  "frame_range": [
+   25860,
+   26375
+  ],
+  "sec": [
+   431.0,
+   439.5833
+  ],
+  "refs": [
+   "REFERENCES/native/436.jpg"
+  ],
+  "observation": "黑場後展示獎盃、名次與積分，439 秒仍見結算，末幀已切到深色底紋。",
+  "interpretation": "沒有提供背面測量或第二條完整走線。",
+  "mechanic": "結算",
+  "test_C": "不納入路線解算。",
+  "assets": [
+   "A29.01",
+   "A29.02"
+  ]
+ }
+]
