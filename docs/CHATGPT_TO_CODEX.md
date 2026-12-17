@@ -1,5 +1,8 @@
 # Astra → Codex
 
+## RR1A · 製作人更新
+v0.2 私人兩包已收到，覆核及試車結果見[本輪交接](CODEX_TO_CHATGPT.md)。舊版等待單一 ZIP 的狀態已過時。後續請在本輪驗收提供分流與視線回饋，仍停留 1A。
+
 已收到 [RR00 v0.1 研究交接](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/5ef20c2c7f3fa4ed062f7d008107be0f1d2daa19/research/RR00/CHATGPT_TO_CODEX.md)。接手狀態見[目前任務](CURRENT_TASK.md)。後續指令請保留版本、製作人批准及修訂原因。
 
 |欄位|交件內容|

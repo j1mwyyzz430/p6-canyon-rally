@@ -1,8 +1,7 @@
-# RR1A · S09–S11 可駕駛三維灰盒
+# RR1A · 三段可駕駛灰盒，等待製作人與 Astra 審查
 
-製作人已批准 Phase 1A，唯一工程仍在進行。全段約 37.483 秒。原 25 秒片段留待日後精製。保留原有速度疊加、駕駛與教學流程，不改正式入口或其他地圖。未經製作人及 Astra 驗收不可進入下一階段。
+製作人已批准 1A。唯一任務為 S09 飛橋、S10 高拱、S11 分流至出口。已核對新版私人研究包，舊版等待附件的記錄已過時。不要開始精製或改動正式遊戲。
 
-- 讀取本分支的 AGENTS.md、PROGRESS、DECISIONS、CHATGPT_TO_CODEX 及 [CODEX_TO_CHATGPT](CODEX_TO_CHATGPT.md)。核對遠端後在 [dev/rr-1a-validation](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/dev/rr-1a-validation) 延續。實作 289c7e4，回退到上一版 d1521c0，研究起點 5ef20c2。[重測方法](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/289c7e4/tests/rr1a/README.md)。
-- 已有 C 級合成道路及可駕駛預覽。assumptions.json 記錄假設及 D 級空值。不能用小地圖像素直接建路，禁止為對齊片長限速、吸附、傳送或鎖定駕駛路徑。
-- 下一步取得製作人指定的私人精簡包 RR01A.zip。在庫外安全解壓，先核對並執行 python3 Phase1A/verify.py，再依製作人次序讀 START、REVIEW、ACCEPTANCE 及 RR 下七份來源，觀看 drive、replay，覆核分段、空間與地標後修訂假設。毋須等待舊分卷或完整長片。此輪未能取得精簡包，不能標記素材或驗收通過。
-- 按收到的驗收文件逐項檢查。仍須私人原片對照、實機可用網址及 iPad 效能、操控與畫面實測。錄影、截圖、私人詳細報告及任何來源素材均留在公開庫以外。
+- 先讀 AGENTS、PROGRESS、DECISIONS、CHATGPT_TO_CODEX、[技術報告](CODEX_TO_CHATGPT.md)。執行 git status -sb、git log -1 與 git ls-remote 核對分支。實作在 [dev/rr-1a-v02 @ d562fc4](https://github.com/j1mwyyzz430/p6-canyon-rally/commit/d562fc4c055119d64c87e98e83fdef869af73747)，備份 backup/rr-1a-289c7e4。研究起點 5ef20c2。[試駕入口](https://raw.githack.com/j1mwyyzz430/p6-canyon-rally/b334f8da39c8a0feab60ab7d2d2e3dade41af4ae/index.html) · [重測方法](https://github.com/j1mwyyzz430/p6-canyon-rally/blob/d562fc4c055119d64c87e98e83fdef869af73747/tests/rr1a/README.md)。
+- 驗收按 RR01A v0.2 的 REVIEW 和 ACCEPTANCE，完整三段約 37.483 秒。不得從小地圖像素建路、以限速對時、強制吸附或瞬移。假設記在 assumptions.json，未知真值維持 null。原片、原圖、研究原件和含圖比較只作私人交付。
+- 尚未通過視覺及實機驗收。現有地標不足以確認右支及出口。收到回饋後先核對分流前交疊、上層視線、出口位置與 iPad Safari 三次紀錄。雲端未能直接打開預覽域名。若新環境沒有私人來源，先從製作人指定位置取得，不能假設公開庫有原件。

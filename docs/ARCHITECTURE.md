@@ -22,3 +22,6 @@ main 的 L=10500，中心橫移依里程計算，答題門、車、鏡頭及地�
 
 ## RR1A · 獨立試驗 289c7e4
 [試車場](https://github.com/j1mwyyzz430/p6-canyon-rally/tree/289c7e4/rr-1a-lab)採用三維樣條與弧長、自適應截面及平行搬運。road.js 定義路層和進度，sim.js 管理方向、飛行、接地和救援。world.js 的路網與接觸三角形共用截面。app.js 及 sheet.js 管攝影機、觸控、俯側視與截面。assumptions.json 隔離臨時參數。單人試驗尚未連到教學或多人入口。
+
+## RR1A · 獨立實驗 d562fc4
+rr-1a-lab 只由試車頁載入。road.js 用三維弧長表及平行搬運截面生成道路和接地網格。S09 → AIR → S10 → L 或 R → OUT。分段標題與物理邊界分開，AIR 只提供飛行進度。sim.js 的固定步進、contact.js 的輪球掃掠及路層過濾與 world.js 的視覺姿態分離。app.js 及 sheet.js 負責觸控、鏡頭、檢視和本地輸出。未連入原遊戲。
