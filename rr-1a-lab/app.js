@@ -1,0 +1,365 @@
+import * as T from './vendor/three.module.min.js'
+import { OrbitControls } from './vendor/OrbitControls.js'
+import { build, C, Y, clamp } from './road.js'
+import { Driver, STEP, chase } from './sim.js'
+import { environment, course, kart, dispose } from './world.js'
+import { drawSheet } from './sheet.js'
+const $ = (id) => document.getElementById(id)
+const env = environment(),
+  { scene } = env
+let dirty = true
+let road,
+  driver,
+  track,
+  mode = 'drive',
+  paused = false,
+  snap = true,
+  elapsed = 0,
+  fps = 0
+const cam = new T.PerspectiveCamera(55, 1, 0.24, 6200)
+const ortho = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 5200)
+const renderer = new T.WebGLRenderer({
+  canvas: $('screen'),
+  antialias: true,
+  alpha: false,
+  powerPreference: 'high-performance',
+})
+const car = kart(scene),
+  controls = new OrbitControls(cam, $('screen'))
+controls.addEventListener('change', () => {
+  dirty = true
+})
+controls.enabled = false
+controls.maxDistance = 2600
+controls.minDistance = 5
+controls.screenSpacePanning = true
+const samples = []
+function performanceText() {
+  if (!samples.length) return '未有行駛樣本'
+  const sorted = samples.slice().sort((a, b) => a - b)
+  const ms = (p) => sorted[Math.ceil(p * sorted.length) - 1].toFixed(1)
+  const fps = (1000 * sorted.length) / sorted.reduce((sum, t) => sum + t, 0)
+  const ratio = (t) => ((100 * sorted.filter((v) => v > t).length) / sorted.length).toFixed(1)
+  return [
+    sorted.length + ' 幀　平均 ' + fps.toFixed(1) + ' FPS',
+    'P50 / 95 / 99　' + [0.5, 0.95, 0.99].map(ms).join(' / ') + ' ms',
+    '最慢 ' + ms(1) + ' ms　>33.3 / 50 ms',
+    ratio(33.3) + '% / ' + ratio(50) + '%',
+  ].join('\n')
+}
+const keys = new Set(),
+  touch = new Map()
+const labels = {
+  S09: 'S09　斷口飛橋',
+  S10: 'S10　彩虹高拱',
+  L: 'S11　左線高架',
+  R: 'S11　右線下層',
+  OUT: 'S11　匯合',
+}
+const look = new T.Vector3(),
+  up = new T.Vector3(),
+  base = new T.Vector3(),
+  target = new T.Vector3()
+function resize() {
+  const a = innerWidth / innerHeight
+  const d = Math.min(devicePixelRatio, 1.65, 1800 / innerWidth, 1250 / innerHeight)
+  renderer.setSize(Math.round(innerWidth * d), Math.round(innerHeight * d), false)
+  cam.aspect = a
+  cam.updateProjectionMatrix()
+  const w = Math.max(1420, 465 * a)
+  Object.assign(ortho, { left: -w, right: w, top: w / a, bottom: -w / a })
+  ortho.position.set(100, 3200, -1095)
+  ortho.up.set(-1, 0, 0)
+  ortho.lookAt(100, 0, -1095)
+  ortho.updateProjectionMatrix()
+  if (mode === 'sheet' || mode === 'map') drawSheet($('sheet'), road, driver, mode === 'map')
+  snap = true
+  dirty = true
+}
+function rebuild(cfg) {
+  if (track) dispose(track.group)
+  road = build(cfg)
+  driver = new Driver(road)
+  track = course(scene, road)
+  for (const [i, node] of document.querySelectorAll('#progress i').entries())
+    node.style.left = (100 * [road.edges.S09.length + road.airLength, road.join][i]) / road.total + '%'
+  track.guide.visible = $('line').classList.contains('active')
+  track.bounds.visible = $('collision').classList.contains('active')
+}
+function setPaused(p) {
+  dirty = true
+  paused = p
+  elapsed = 0
+  $('pause').textContent = p ? '▶' : 'Ⅱ'
+  $('toggle').textContent = p ? '繼續駕駛' : '暫停'
+}
+function reset() {
+  samples.length = 0
+  driver.reset()
+  view('drive')
+  setPaused(false)
+  snap = true
+  dirty = true
+}
+function toggle() {
+  if (driver.failed || driver.finished) {
+    reset()
+    return
+  }
+  if (mode !== 'drive') {
+    view('drive')
+    setPaused(false)
+  } else setPaused(!paused)
+}
+function view(name) {
+  mode = name
+  controls.enabled = name === 'orbit'
+  document.body.classList.toggle('inspect', name !== 'drive')
+  $('sheet').hidden = name !== 'sheet' && name !== 'map'
+  $('sheet').style.background = name === 'map' ? 'transparent' : '#f0f6fb'
+  env.sky.visible = env.cloud.visible = name !== 'map'
+  env.scene.fog = name === 'map' ? null : env.fog
+  track.deck.uniforms.haze.value = name === 'map' ? 0 : 1
+  if (name !== 'drive') setPaused(true)
+  if (name === 'orbit') {
+    cam.up.copy(Y)
+    controls.target.copy(driver.pose.p)
+    cam.position.copy(driver.pose.p).add(new T.Vector3(76, 40, 84))
+    cam.fov = 55
+    cam.updateProjectionMatrix()
+    controls.update()
+  }
+  if (name === 'sheet' || name === 'map') drawSheet($('sheet'), road, driver, name === 'map')
+  $('help').textContent = {
+    drive: '行駛時可切換顯示項目。',
+    orbit: '拖曳旋轉，雙指移動及縮放。',
+    map: '全段俯視，關閉面板可看全圖。',
+    sheet: '高度與橫截面，關閉面板可看全圖。',
+  }[name]
+  document
+    .querySelectorAll('[data-view]')
+    .forEach((b) => b.classList.toggle('active', name === b.dataset.view))
+  snap = true
+  dirty = true
+}
+function seek(n) {
+  const [id, s] = [
+    ['S09', 14],
+    ['S10', 420],
+    ['S10', road.edges.S10.length - 180],
+    ['L', 310],
+    ['R', 310],
+  ][n]
+  samples.length = 0
+  driver.reset(id, s)
+  setPaused(true)
+  view(mode)
+  snap = true
+  dirty = true
+}
+function display(dt, paint = true) {
+  if (paused && !snap) dt = 0
+  const f = driver.pose
+  car.place(driver, dt, snap)
+  if (mode === 'drive') {
+    const basis = chase(driver),
+      cfg = road.cfg
+    const mix = snap ? 1 : 1 - Math.exp(-dt / cfg.damping)
+    look.lerp(basis.look, mix).normalize()
+    up.lerp(basis.up, mix).normalize()
+    up.addScaledVector(look, -up.dot(look)).normalize()
+    const rush = clamp(driver.v / 85, 0, 1)
+    const extra = driver.air ? 1.7 : 0
+    const dist = 15.5 + 1.05 * rush + extra
+    const lift = 6.25 + extra * 0.6
+    base.copy(f.p).addScaledVector(look, -dist).addScaledVector(up, lift)
+    // Follow translation directly, filter rotations and the airborne pull-back.
+    if (!snap) cam.position.add(f.p.clone().sub(display.last))
+    cam.position.lerp(base, snap ? 1 : 1 - Math.exp(-dt * 14))
+    display.last = f.p
+    cam.up.copy(up)
+    target.copy(f.p).addScaledVector(look, 13).addScaledVector(up, 1.12)
+    cam.lookAt(target)
+    const hFov = 73 + 6 * rush + (driver.layers.length ? 4 : 0) + driver.punch * 2
+    cam.fov +=
+      ((2 * Math.atan(Math.tan((hFov * Math.PI) / 360) / clamp(cam.aspect, 1.23, 2.16)) * 180) / Math.PI -
+        cam.fov) *
+      mix
+    cam.updateProjectionMatrix()
+  }
+  snap = false
+  if (!paint) return
+  env.sky.position.copy(cam.position)
+  if (mode !== 'sheet' && (dirty || (!paused && driver.time > 0 && !driver.finished && !driver.failed)))
+    renderer.render(scene, mode === 'map' ? ortho : cam)
+  dirty = false
+  $('section').textContent = labels[driver.id]
+  $('meter').style.width = (100 * driver.progress) / road.total + '%'
+  $('value').textContent = Math.round(driver.v * 3.6)
+  document.querySelector('.tach div').style.width = Math.min(100, driver.v / 1.32) + '%'
+  $('effect').textContent = driver.air
+    ? '飛行'
+    : driver.sliding
+      ? '漂移 ' + driver.stage
+      : driver.layers.length
+        ? '加速 × ' + driver.layers.length
+        : ''
+  const done = driver.finished || driver.failed
+  $('prompt').hidden = !((driver.time === 0 && !paused) || done)
+  if (done) $('prompt').textContent = driver.finished ? '完成試駕　↻ 再跑一次' : '錯過落點　↻ 重新起步'
+  else if (driver.time === 0) $('prompt').textContent = '按住油門起步　W ↑'
+  const fork = driver.id === 'S10' && driver.edge.length - driver.s < 190
+  $('notice').hidden = (!paused && !fork) || done
+  $('notice').textContent = paused ? '已暫停　▶ 繼續' : '← 左線高架　／　右線下層 →'
+  if (!$('panel').hidden || !$('telemetry').hidden) {
+    const hz = paused || driver.finished || driver.failed || !driver.time ? '—' : fps.toFixed(1)
+    const text = [
+      driver.id + '  ·  ' + Math.round(driver.v * 3.6) + ' km/h   ' + hz + ' FPS',
+      '高度 ' +
+        f.p.y.toFixed(1) +
+        '   橫移 ' +
+        f.u.toFixed(1) +
+        '   橫坡 ' +
+        ((Math.asin(f.r.y) * 180) / Math.PI).toFixed(1) +
+        '°',
+      '路程 ' + driver.travel.toFixed(1) + '   時間 ' + driver.time.toFixed(2) + ' s',
+    ].join('\n')
+    $('telemetry').textContent = text
+    $('data').textContent = text + (paused || done ? '\n' + performanceText() : '')
+  }
+}
+const active = (id, ...codes) => [...touch.values()].includes(id) || codes.some((c) => keys.has(c))
+function input() {
+  return {
+    dir: +active('right', 'KeyD', 'ArrowRight') - active('left', 'KeyA', 'ArrowLeft'),
+    gas: active('gas', 'KeyW', 'ArrowUp'),
+    brake: active('brake', 'KeyS', 'ArrowDown'),
+    drift: active('shift', 'ShiftLeft', 'ShiftRight'),
+  }
+}
+function tick(dt, paint = true) {
+  const action = input()
+  if (!paused && !driver.finished && !driver.failed && (driver.time || action.gas)) {
+    elapsed += Math.min(dt, 0.25)
+    while (elapsed >= STEP) {
+      driver.step(action)
+      elapsed -= STEP
+    }
+    dirty = true
+  }
+  display(dt, paint)
+}
+const buttons = ['left', 'right', 'gas', 'brake', 'shift']
+for (const id of buttons) {
+  const b = $(id)
+  b.onpointerdown = (e) => {
+    b.setPointerCapture(e.pointerId)
+    touch.set(e.pointerId, id)
+    b.classList.add('pressed')
+  }
+  b.onpointerup =
+    b.onpointercancel =
+    b.onlostpointercapture =
+      (e) => {
+        touch.delete(e.pointerId)
+        b.classList.toggle('pressed', active(id))
+      }
+}
+function clear() {
+  keys.clear()
+  touch.clear()
+  buttons.forEach((id) => $(id).classList.remove('pressed'))
+  if (driver.time) setPaused(true)
+}
+addEventListener('blur', clear)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) clear()
+})
+addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT') return
+  if (e.code.startsWith('Arrow')) e.preventDefault()
+  keys.add(e.code)
+  if (!e.repeat) {
+    if (e.code === 'KeyP') toggle()
+    if (e.code === 'KeyR') reset()
+    if (e.code === 'KeyH') $('hud').hidden = !$('hud').hidden
+    if (e.code === 'Escape') {
+      $('panel').hidden = true
+      $('hud').hidden = false
+      view('drive')
+    }
+  }
+})
+addEventListener('keyup', (e) => keys.delete(e.code))
+$('settings').onclick = () => ($('panel').hidden = !$('panel').hidden)
+$('close').onclick = () => ($('panel').hidden = true)
+$('reset').onclick = reset
+$('pause').onclick = $('toggle').onclick = toggle
+$('prompt').onclick = () => {
+  if (driver.finished || driver.failed) reset()
+  else $('gas').animate([{ transform: 'scale(1.17)' }, { transform: 'scale(1)' }], 350)
+}
+document.querySelectorAll('[data-view]').forEach((b) => (b.onclick = () => view(b.dataset.view)))
+document.querySelectorAll('[data-jump]').forEach((b) => (b.onclick = () => seek(+b.dataset.jump)))
+$('line').onclick = () => {
+  track.guide.visible = $('line').classList.toggle('active')
+  dirty = true
+}
+$('collision').onclick = () => {
+  track.bounds.visible = $('collision').classList.toggle('active')
+  dirty = true
+}
+$('stats').onclick = () => ($('telemetry').hidden = !$('stats').classList.toggle('active'))
+function sliders() {
+  $('sliders').replaceChildren()
+  for (const [key, label, min, max, step] of [
+    ['height', '拱高倍率', 0.74, 1.3, 0.02],
+    ['bank', '橫坡倍率', 0, 1.35, 0.05],
+    ['width', '路寬倍率', 0.8, 1.3, 0.05],
+    ['gravity', '重力', 8, 15, 0.1],
+    ['preview', '前視秒數', 0.2, 0.8, 0.05],
+    ['roll', '滾轉跟隨', 0, 1, 0.05],
+    ['damping', '鏡頭阻尼秒數', 0.06, 0.32, 0.02],
+  ]) {
+    const tag = document.createElement('label'),
+      bar = document.createElement('input')
+    Object.assign(bar, { type: 'range', min, max, step, value: C[key], id: key })
+    tag.htmlFor = key
+    bar.oninput = () => (tag.textContent = label + '　' + bar.value)
+    bar.oninput()
+    $('sliders').append(tag, bar)
+  }
+}
+$('defaults').onclick = sliders
+$('apply').onclick = () => {
+  rebuild(Object.fromEntries(Object.keys(C).map((k) => [k, +$(k).value])))
+  reset()
+}
+let prev,
+  frames = 0,
+  last = 0
+function loop(t) {
+  const dt = prev === undefined ? 0 : (t - prev) / 1000
+  if (!paused && driver.time > 0 && !driver.failed && !driver.finished && dt > 0 && samples.length < 36000)
+    samples.push(dt * 1000)
+  prev = t
+  frames++
+  if (t - last >= 700) {
+    fps = (1000 * frames) / (t - last)
+    frames = 0
+    last = t
+  }
+  tick(dt)
+  requestAnimationFrame(loop)
+}
+addEventListener('resize', resize)
+sliders()
+rebuild(C)
+resize()
+reset()
+display(0)
+$('error').hidden = true
+// Test harness controls wall time only. Input and physics use the normal path.
+if (new URLSearchParams(location.search).has('capture')) {
+  window.rr = { tick, view, seek, driver, road, renderer, cam }
+} else requestAnimationFrame(loop)

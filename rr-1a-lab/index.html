@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>漢字拉力賽 · 雲端試車場 ｜ RR 1A</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="screen"></canvas>
+<main id="hud">
+  <header>
+    <div class="badge"><strong>RR<span> / 1A</span></strong><b id="section">S09　斷口飛橋</b></div>
+    <div id="progress"><div id="meter"></div><i></i><i></i></div>
+    <nav>
+      <button id="reset" aria-label="重新起步"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7"/></svg></button>
+      <button id="pause" aria-label="暫停或繼續">Ⅱ</button>
+      <button id="settings" aria-label="開發者檢視"><svg viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg></button>
+    </nav>
+  </header>
+  <div id="prototype">臨時道路　/　幾何測試</div>
+  <div id="notice" hidden></div>
+  <div id="drive">
+    <div class="steer"><button id="left" aria-label="左轉">❮</button><button id="right" aria-label="右轉">❯</button></div>
+    <div class="pedals"><button id="shift">漂移</button><button id="brake">煞車</button><button id="gas" aria-label="加速"><svg viewBox="0 0 32 32"><path d="M5 17 16 6l11 11M5 28l11-11 11 11"/></svg></button></div>
+    <div id="speed"><div><strong id="value">0</strong> <small>KM/H</small></div><div class="tach"><div></div></div><span id="effect"></span></div>
+  </div>
+  <button id="prompt">按住油門起步　<span>W ↑</span></button>
+  <article id="panel" hidden>
+    <h2>賽道檢視 <button id="close" aria-label="關閉面板">×</button></h2>
+    <output id="data"></output>
+    <label>攝影機</label>
+    <div class="row" id="modes"><button data-view="drive">駕駛</button><button data-view="orbit">自由</button><button data-view="map">俯視</button><button data-view="sheet">截面</button></div>
+    <p id="help"></p>
+    <label>快速定位 · 停車檢視</label>
+    <div class="row" id="seek"><button data-jump="0">飛橋</button><button data-jump="1">高拱</button><button data-jump="2">分流</button><button data-jump="3">上層</button><button data-jump="4">下層</button></div>
+    <div class="row"><button id="line">中心線</button><button id="collision">碰撞面</button><button id="stats">數據</button></div>
+    <button id="toggle">暫停</button>
+    <details><summary>調校 C 級假設</summary><div id="sliders"></div><button id="apply">套用並重新起步</button><button id="defaults">預設</button></details>
+    <p>WASD 或方向鍵駕駛 · Shift 漂移<br>P 暫停 · R 重來 · H 隱藏介面</p>
+  </article>
+  <output id="telemetry" hidden></output>
+</main>
+<canvas id="sheet" hidden></canvas>
+<div id="error">正在載入試車場…</div>
+<script type="module" src="./app.js"></script>
+</body></html>
