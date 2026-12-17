@@ -190,7 +190,7 @@ svg {
   stroke-width: 4;
 }
 #speed {
-  left: 50%;
+  left: 32%;
   transform: translateX(-50%) skew(-8deg);
   background: var(--glass);
   padding: 7px 18px 10px;
@@ -414,3 +414,5 @@ summary {
     bottom: 29%;
   }
 }
+
+@media(max-width:850px){#speed{left:29%;min-width:90px;padding:5px 9px;}#value{font-size:24px}}

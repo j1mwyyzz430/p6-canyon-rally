@@ -1,68 +1,122 @@
-"""Playwright uses keyboard events, with the simulation clock advanced one output frame at a time."""
-import argparse, json, os, subprocess
+"""Drive by actual key/touch events, export raw input and contact logs. No pose writes."""
+import argparse
+import csv
+import json
+import os
+import subprocess
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-ap=argparse.ArgumentParser()
-ap.add_argument('--url',default='http://127.0.0.1:3171/')
-ap.add_argument('--out',type=Path,required=True)
-ap.add_argument('--film',action='store_true')
-ap.add_argument('--right',action='store_true')
-ap.add_argument('--four',action='store_true')
-ap.add_argument('--fps',type=int,default=24)
-args=ap.parse_args()
-args.out.mkdir(parents=True,exist_ok=True)
-tag=('R' if args.right else 'L')+('-43' if args.four else '-169')
-width,height=(960,540) if args.film else (1024,768) if args.four else (1280,720)
+parser = argparse.ArgumentParser()
+parser.add_argument('--url', default='http://127.0.0.1:3172/')
+parser.add_argument('--out', type=Path, required=True)
+parser.add_argument('--film', action='store_true')
+parser.add_argument('--touch', action='store_true')
+parser.add_argument('--right', action='store_true')
+parser.add_argument('--four', action='store_true')
+parser.add_argument('--trial', type=int, default=0)
+args = parser.parse_args()
+args.out.mkdir(parents=True, exist_ok=True)
+tag = ('R' if args.right else 'L') + ('-43' if args.four else '-169')
+if args.trial:
+    tag += '-trial' + str(args.trial)
+width, height = ((800, 600) if args.four else (960, 540)) if args.film else ((1024, 768) if args.four else (1280, 720))
+fps = 30
+# One anchor at source F6924 for all comparisons (hypothesis). Do not retime later frames.
+marks = {s * fps - 3361: str(s) for s in [115, 117, 119, 120, 123, 126, 129, 133, 135, 138, 142, 146, 150, 152]}
+marks[101] = 'launch'
+marks[206] = 'touch'
+marks[1222] = 'exit'
+commands = {0: 0, 432: -1, 447: 0, 819 + args.trial * 3: 1 if args.right else -1,
+            (843 if args.right else 849) + args.trial * 3: 0}
 if args.film:
-    vid=subprocess.Popen(['ffmpeg','-loglevel','error','-y','-framerate',str(args.fps),'-f','image2pipe','-vcodec','mjpeg','-i','-','-an','-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p','-crf','18','-movflags','+faststart',str(args.out/(tag+'.mp4'))],stdin=subprocess.PIPE)
-def shot(name):
-    page.screenshot(path=args.out/(tag+'-'+name+'.jpg'),quality=93)
+    vid = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-framerate', str(fps),
+                            '-f', 'image2pipe', '-vcodec', 'mjpeg', '-i', '-', '-an', '-c:v', 'libx264',
+                            '-threads', '2', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-crf', '19',
+                            '-movflags', '+faststart', str(args.out / (tag+'.mp4'))], stdin=subprocess.PIPE)
+
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/chromium'),args=['--enable-unsafe-swiftshader'])
-    page=browser.new_page(viewport=dict(width=width,height=height))
-    errors=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
+    browser = pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/chromium'),
+                                 args=['--use-gl=angle','--use-angle=gl-egl','--ignore-gpu-blocklist','--enable-webgl'])
+    page = browser.new_page(viewport=dict(width=width, height=height), has_touch=args.touch)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(args.url+'?capture')
-    page.wait_for_function("!!window.rr",timeout=12000)
-    shot('start')
-    page.keyboard.down('w')
-    fps=args.fps
-    # Choose a branch by steering during the approach. No position or speed overrides.
-    route='d' if args.right else 'a'
-    marks={3.375:'launch',5.375:'air',8.125:'touch',11:'climb',14.75:'summit',16.75:'bank',21.375:'choice',25.5:'split',29.75:'cross',31.25:'bridge',36.25:'merge'}
-    steer=False
-    for n in range(1,fps*60+1):
-        # Only control keys. The driver selects its road from its lateral position.
-        done,turn=page.evaluate('''([dt,paint])=>{
-            rr.tick(dt,paint)
-            const d=rr.driver, distance=d.edge.length-d.s
-            return [d.finished||d.failed,d.id==='S10'&&distance<118&&distance>81]
-        }''',[1/fps,args.film or n/fps in marks])
-        if steer!=turn:
-            (page.keyboard.down if turn else page.keyboard.up)(route)
-            steer=turn
+    page.wait_for_function('!!window.rr', timeout=20000)
+    session = page.context.new_cdp_session(page)
+
+    def point(name, identifier):
+        box = page.locator('#'+name).bounding_box()
+        return dict(x=box['x']+box['width']/2, y=box['y']+box['height']/2, id=identifier)
+
+    def touch(kind, points):
+        session.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': points})
+
+    def shot(name):
+        page.screenshot(path=args.out / (tag+'-'+name+'.jpg'), quality=94)
+
+    def direction(new):
+        if args.touch:
+            if new:
+                touch('touchStart', [gas, point('right' if new > 0 else 'left', 2)])
+            elif old:
+                # CDP touchEnd releases all fingers. Re-press gas before the next physics step.
+                touch('touchEnd', [])
+                touch('touchStart', [gas])
+            assert page.locator('.pressed').count() == 1 + abs(new)
+        else:
+            if old:
+                page.keyboard.up('d' if old > 0 else 'a')
+            if new:
+                page.keyboard.down('d' if new > 0 else 'a')
+
+    if args.touch:
+        gas = point('gas', 1)
+        touch('touchStart', [gas])
+    else:
+        page.keyboard.down('w')
+    old = 0
+    trace = []
+    for frame in range(fps*60):
+        if frame in commands:
+            direction(commands[frame])
+            old = commands[frame]
+        n = frame + 1
+        info = page.evaluate("""paint=>{
+            rr.tick(1/30,paint)
+            const d=rr.driver, f=d.pose
+            return [d.finished||d.failed, d.time,d.id,d.s,d.u,d.v,...f.p.toArray(),
+                Math.asin(f.t.y),Math.asin(f.r.y),d.angle+d.yaw,d.gates.length,d.layers.length]
+        }""", args.film or n in marks)
+        trace.append([frame, 'touch' if args.touch else 'keyboard', 1, old, 0, 0, *info[1:]])
         if args.film:
-            jpg=page.screenshot(type='jpeg',quality=90)
-            vid.stdin.write(jpg)
-        if n/fps in marks:
-            shot(marks[n/fps])
+            vid.stdin.write(page.screenshot(type='jpeg', quality=91))
+        if n in marks and not args.trial:
             if not args.film:
-                page.keyboard.press('h');shot(marks[n/fps]+'-clean');page.keyboard.press('h')
-            print(tag,n/fps,marks[n/fps],flush=True)
-        if done:break
-    page.keyboard.up('w')
-    page.evaluate('rr.tick(0)')
-    shot('result')
-    state=page.evaluate('''()=>{const d=rr.driver;return {duration:d.time,travel:d.travel,finished:d.finished,valid:d.validFinish,rescues:d.rescues,gates:d.gates,events:d.events}}''')
-    times=[e['time'] for e in state['events'] if e['type'] in ('launch','land','fork','finish')]
-    state['sectors']=[round(b-a,5) for a,b in zip(times,times[1:])]
-    state['elapsedFromLaunch']=round(times[-1]-times[0],5)
-    print(json.dumps(state),flush=True)
-    (args.out/(tag+'.json')).write_text(json.dumps(state,indent=2))
+                shot(marks[n])
+                page.keyboard.press('h')
+                shot(marks[n]+'-clean')
+                page.keyboard.press('h')
+            print(tag, n, marks[n], flush=True)
+        if info[0]:
+            break
+    if args.touch:
+        touch('touchEnd', [])
+    else:
+        page.keyboard.up('w')
     if args.film:
         vid.stdin.close()
-        assert vid.wait()==0
-    assert not errors,errors
-    assert state['finished'] and state['valid'] and not state['rescues'] and [e['id'] for e in state['events'] if e['type']=='fork']==[tag[0]]
-    assert [e['type'] for e in state['events'] if e['type']!='boost']==['launch','land','fork','merge','finish']
+        assert vid.wait() == 0
+    state = page.evaluate("""()=>{const d=rr.driver;return {duration:d.time,travel:d.travel,
+        valid:d.validFinish,rescues:d.rescues,gates:d.gates,events:d.events}}""")
+    state['frames'] = len(trace)
+    state['cadence'] = fps
+    print(tag, state['duration'], state['gates'], flush=True)
+    (args.out / (tag+'.json')).write_text(json.dumps(state, indent=2))
+    with (args.out / (tag+'.csv')).open('w') as f:
+        out = csv.writer(f)
+        out.writerow('inputFrame,device,gas,dir,brake,drift,endTime,edge,s,u,speed,x,y,z,pitchRad,rollRad,yawRad,gates,layers'.split(','))
+        out.writerows(trace)
+    assert not errors, errors
+    assert state['valid'] and not state['rescues'] and state['gates'][2] == 'fork/'+tag[0], state
+    assert not any(e['type']=='rail' for e in state['events'])

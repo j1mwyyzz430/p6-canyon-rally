@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', type=Path, required=True)
-parser.add_argument('--url', default='http://127.0.0.1:3171/')
+parser.add_argument('--url', default='http://127.0.0.1:3172/')
 args = parser.parse_args()
 args.out.mkdir(parents=True, exist_ok=True)
 
@@ -57,6 +57,14 @@ with sync_playwright() as pw:
     page.wait_for_function('!!window.runDone', timeout=75000)
     page.keyboard.up('w')
     data = page.evaluate('frameGaps')
+    page.locator('#settings').click()
+    with page.expect_download() as saved:
+        page.locator('#exportStats').click()
+    saved.value.save_as(args.out/'RR1A-runs.json')
+    record = json.loads((args.out/'RR1A-runs.json').read_text())
+    assert record['firstFrameMs'] > 0 and len(record['runs']) == 1
+    run = record['runs'][0]
+    assert run['complete'] and run['route'] == 'R' and run['stats']['count'] == len(run['samplesMs'])
     result = page.evaluate('runDone')
     assert '完成試駕' in result and not errors, (result, errors)
     assert any('右線下層' in s for s in data), data.keys()

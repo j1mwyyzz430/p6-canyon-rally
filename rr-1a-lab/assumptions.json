@@ -1,43 +1,275 @@
 {
-  "version": "1A.2-fixture",
+  "version": "RR1A v0.2.1",
   "evidence": "C",
-  "description": "Synthetic test only. Units are UI-01 game units. No HUD or footage coordinates.",
+  "description": "Playable hypothesis in UI-01 units. No source footage, textures or map coordinates.",
   "unknownD": {
-    "sourceCenterline": null, "scale": null, "grade": null, "bank": null,
-    "camera": null, "flight": null, "branchDimensions": null, "rescue": null
+    "sourceCenterline": null,
+    "scale": null,
+    "grade": null,
+    "bank": null,
+    "camera": null,
+    "flight": null,
+    "branchDimensions": null,
+    "rescue": null,
+    "rightPath": null,
+    "merge": null,
+    "crestAdhesion": null,
+    "liftoffFrame": null,
+    "contactFrame": null
   },
-  "controls": { "height": 1, "bank": 1, "width": 1, "gravity": 9.25, "preview": 0.45, "roll": 0.35, "damping": 0.2 },
-  "sampling": { "longest": 8, "maxSag": 0.016, "maxAngleDeg": 1.7, "maxWidthStep": 0.8 },
-  "body": { "halfWidth": 1.54, "halfLength": 1.9 },
+  "controls": {
+    "height": 1,
+    "bank": 1,
+    "width": 1,
+    "gravity": 12,
+    "preview": 0.55,
+    "roll": 0.22,
+    "damping": 0.14
+  },
+  "sampling": {
+    "longest": 8,
+    "maxSag": 0.016,
+    "maxAngleDeg": 1.7,
+    "maxWidthStep": 0.8,
+    "lanes": 12
+  },
+  "body": {
+    "halfWidth": 1.54,
+    "halfLength": 1.9,
+    "wheelRadius": 0.54,
+    "axle": [1.22, -1.18],
+    "trackHalf": 1.19
+  },
   "flight": {
-    "landingStart": 0, "landingEnd": 475, "minForwardDot": 0.55, "missHeight": -65,
-    "rescueStation": 36, "liftClearance": 135, "rescueSeconds": 3.8,
-    "hoops": [[0,31,-85,21],[0,23,-201,21]]
+    "landingStart": 0,
+    "landingEnd": 350,
+    "minForwardDot": 0.55,
+    "missHeight": -72,
+    "rescueStation": 36,
+    "liftClearance": 60,
+    "rescueSeconds": 3.8,
+    "hoops": [
+      [0, 32, -142, 32],
+      [0, 24, -191, 30]
+    ],
+    "maxChord": 0.65,
+    "crestLoad": 53
   },
   "camera": {
-    "distance": 15.5, "lift": 6.25, "hFov": 73, "airPull": 1.7,
-    "aim": 13, "aimLift": 1.12, "followResponse": 14, "bankAir": 0
+    "distance": 15.9,
+    "lift": 6.2,
+    "hFov": 75,
+    "airPull": 2.2,
+    "contactRow": 0.79,
+    "approachLift": 5.95,
+    "airLift": 3.25,
+    "lipLift": 8.28,
+    "bendLift": 1.5,
+    "exitLift": 7.55,
+    "followResponse": 16,
+    "bankAir": 0,
+    "targetLook": 0.94,
+    "curvePeek": 0.61,
+    "horizonSeconds": 4.05,
+    "forkLift": 5.4
   },
-  "boost": { "S10": [475,505,-116], "L": [290], "R": [300], "OUT": [80], "duration": 0.85 },
+  "boost": {
+    "S10": [1240, 1272, 1500],
+    "OUT": [48],
+    "duration": 0.85
+  },
   "geometry": {
-    "format": ["x","y","z","fullWidth","bankDegrees"],
-    "S09": [[0,-12,188,38,0],[0,-7,126,38,0],[0,7,58,36,0],[0,20,0,36,0]],
+    "format": ["x", "y", "z", "fullWidth", "bankDegrees"],
+    "S09": [
+      [0, 11, 188, 68, 0],
+      [0, 17, 125, 69, 0],
+      [0, 30, 59, 71, 0],
+      [0, 36, 0, 71, 0]
+    ],
     "S10": [
-      [0,-22,-185,54,0],[0,-17,-260,54,0],[0,-7,-345,45,0],[0,20,-440,40,0],
-      [12,95,-541,38,6],[67,173,-614,37,18],[159,206,-663,38,5],
-      [240,196,-705,39,-22],[268,152,-761,40,-48],[229,95,-825,40,-38],
-      [124,42,-878,39,-10],[47,22,-930,40,16],[40,14,-980,42,0],[40,12,-1050,42,0]
+      [0, -24, -158, 84, 0],
+      [0, -12, -239, 86, 0],
+      [0, 4, -333, 86, 0],
+      [7, 30, -456, 82, 0],
+      [19, 50, -579, 78, 0],
+      [27, 102, -680, 78, -13],
+      [23, 166, -766, 72, -35],
+      [-19, 203, -825, 68, -61],
+      [-105, 220, -863, 66, -70],
+      [-196, 194, -836, 68, -54],
+      [-268, 136, -766, 74, -18],
+      [-310, 92, -682, 82, -2],
+      [-340, 50, -588, 85, 0],
+      [-374, 23, -509, 84, 1],
+      [-418, -2, -431, 84, 5],
+      [-450, -19, -347, 85, 7],
+      [-462, -23, -254, 88, 0],
+      [-462, -23, -176, 88, 0]
     ],
     "L": [
-      [29.5,12,-1050,21,0],[16.5,17,-1120,21,0],[-12,36,-1220,24,-16],
-      [-68,74,-1325,26,-25],[40,85,-1470,25,18],[151,42,-1605,26,24],
-      [100,17,-1720,24,-12],[63.5,10,-1810,21,0],[50.5,12,-1880,21,0]
+      [-440, -23, -176, 44, 0],
+      [-421, -13, -100, 44, -3],
+      [-376, 16, -37, 47, -7],
+      [-356, 42, 25, 48, 27],
+      [-394, 81, 91, 47, 54],
+      [-462, 71, 135, 46, 38],
+      [-508, 27, 185, 46, 19],
+      [-520, 1, 237, 45, -9],
+      [-500, 0, 299, 44, -6],
+      [-484, 5, 353, 44, 0]
     ],
     "R": [
-      [50.5,12,-1050,21,0],[63.5,7,-1120,21,0],[92,0,-1220,24,16],
-      [148,-14,-1325,26,25],[40,-27,-1470,25,-18],[-71,-16,-1605,26,-24],
-      [-20,2,-1720,24,12],[16.5,10,-1810,21,0],[29.5,12,-1880,21,0]
+      [-484, -23, -176, 44, 0],
+      [-502, -31, -100, 44, -5],
+      [-542, -36, -46, 46, -11],
+      [-555, -39, 24, 45, -20],
+      [-528, -32, 88, 46, -18],
+      [-462, -23, 135, 47, -9],
+      [-409, 0, 186, 47, 3],
+      [-395, 10, 242, 46, 19],
+      [-420, 10, 300, 44, 8],
+      [-440, 5, 353, 44, 0]
     ],
-    "OUT": [[40,12,-1880,42,0],[40,14,-1950,42,0],[40,26,-2050,42,0],[40,45,-2170,42,0]]
+    "OUT": [
+      [-462, 5, 353, 88, 0],
+      [-462, 5, 410, 88, 0],
+      [-472, 11, 468, 84, -4],
+      [-487, 16, 516, 80, 0]
+    ]
+  },
+  "revised": "2026-12-17",
+  "carWidth": 3.08,
+  "alternateR": [
+    [-484, -23, -176, 44, 0],
+    [-502, -31, -100, 44, -5],
+    [-557, -27, -46, 46, -11],
+    [-576, -32, 24, 45, -20],
+    [-540, -24, 88, 46, -18],
+    [-462, -6, 135, 47, -9],
+    [-418, 0, 193, 47, -3],
+    [-406, -5, 240, 46, 16],
+    [-427, 4, 298, 44, 8],
+    [-440, 5, 353, 44, 0]
+  ],
+  "markers": {
+    "itemRow": 1130,
+    "stage11": 1200,
+    "grid": 12.6,
+    "checker": 5,
+    "exitRing": 130
+  },
+  "metadata": {
+    "defaultGrade": "C",
+    "revisionField": "revised",
+    "schema": ["keys", "units", "sourceFrames", "range", "verification"],
+    "note": "Each leaf inherits grade, revision and the matching row below. Ranges are trial envelopes, not measurements. One W = carWidth. unknownD is never used for computation.",
+    "rows": [
+      [
+        "geometry.S09",
+        "x,y,z,width in units; roll degrees",
+        [6900, 6918, 6930],
+        ["xyz \u00b125", "width 55\u201390", "bank \u00b110"],
+        "lip projection"
+      ],
+      [
+        "geometry.S10",
+        "x,y,z,width in units; roll degrees",
+        [7200, 7740, 23280],
+        ["xyz \u00b175", "width 68\u2013100", "bank \u00b180"],
+        "silhouette, bend and arc audit"
+      ],
+      [
+        "geometry.L,geometry.R,alternateR,geometry.OUT",
+        "x,y,z,width in units; roll degrees",
+        [8520, 9000],
+        ["xyz \u00b160", "width 35\u2013100", "bank \u00b160"],
+        "fork gaps, common tangents and crossing clearance"
+      ],
+      [
+        "controls.height,controls.width,controls.bank",
+        "factor",
+        [7200, 7740, 8520],
+        [
+          [0.74, 1.3],
+          [0.8, 1.3],
+          [0, 1.35]
+        ],
+        "seams and profiles"
+      ],
+      [
+        "controls.gravity,flight.crestLoad",
+        "unit/s\u00b2",
+        [6918, 7200, 7740],
+        [
+          [8, 15],
+          [0, 80]
+        ],
+        "speed sweep and crest release"
+      ],
+      [
+        "controls.preview,controls.roll,controls.damping",
+        "s, fraction, s",
+        [7200, 7740],
+        [
+          [0.2, 0.8],
+          [0, 1],
+          [0.06, 0.32]
+        ],
+        "straight width, roll and landing"
+      ],
+      ["body,carWidth", "units", [], [0.3, 4], "wheel and chassis geometry"],
+      [
+        "camera",
+        "units; hFov degrees; followResponse 1/s; bankAir fraction",
+        [6900, 7200, 7740],
+        ["lengths 0\u201322", "hFov 65\u201388", "response 6\u201324", "roll 0\u20131"],
+        "width and contact row in both aspects"
+      ],
+      [
+        "flight.hoops",
+        "x,y,z,radius in units",
+        [6900, 6918, 7200],
+        ["xyz \u00b130", "radius 22\u201344"],
+        "visible gap sequence"
+      ],
+      [
+        "flight.landingStart,flight.landingEnd,flight.missHeight,flight.rescueStation,flight.liftClearance,flight.maxChord",
+        "units",
+        [6918, 7200],
+        [
+          [-10, 20],
+          [270, 450],
+          [-130, -45],
+          [20, 85],
+          [30, 150],
+          [0.25, 1]
+        ],
+        "swept approach and rescue tests"
+      ],
+      [
+        "flight.minForwardDot,flight.rescueSeconds",
+        "fraction, s",
+        [],
+        [
+          [0.3, 0.8],
+          [2, 6]
+        ],
+        "wrong approach and reset"
+      ],
+      [
+        "sampling",
+        "units except maxAngleDeg in degrees",
+        [],
+        ["step 1\u20138", "sag .005\u2013.03", "angle .5\u20132", "width .1\u20131"],
+        "quadruple density"
+      ],
+      [
+        "boost,markers",
+        "arc or spacing in units; duration s",
+        [8100, 8520, 9000],
+        ["stations 0\u2013edge length", "grid 9\u201315", "duration .5\u20131.2"],
+        "order, stack and gate alignment"
+      ]
+    ]
   }
 }

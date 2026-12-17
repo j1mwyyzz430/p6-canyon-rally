@@ -35,17 +35,64 @@ controls.maxDistance = 2600
 controls.minDistance = 5
 controls.screenSpacePanning = true
 const samples = []
-function performanceText() {
-  if (!samples.length) return '未有行駛樣本'
+const historyRuns = []
+let firstFrameMs = null
+function stats() {
+  if (!samples.length) return null
   const sorted = samples.slice().sort((a, b) => a - b)
-  const ms = (p) => sorted[Math.ceil(p * sorted.length) - 1].toFixed(1)
-  const fps = (1000 * sorted.length) / sorted.reduce((sum, t) => sum + t, 0)
-  const ratio = (t) => ((100 * sorted.filter((v) => v > t).length) / sorted.length).toFixed(1)
+  const ms = (p) => sorted[Math.ceil(p * sorted.length) - 1]
+  const ratio = (t) => (100 * sorted.filter((v) => v > t).length) / sorted.length
+  return {
+    count: sorted.length,
+    fps: (1000 * sorted.length) / sorted.reduce((sum, v) => sum + v, 0),
+    p50: ms(0.5),
+    p95: ms(0.95),
+    p99: ms(0.99),
+    slowest: ms(1),
+    pctOver33_3: ratio(33.3),
+    pctOver50: ratio(50),
+  }
+}
+function runRecord() {
+  return {
+    route: driver.branch,
+    complete: driver.validFinish,
+    simulationSeconds: driver.time,
+    rescues: driver.rescues,
+    viewport: [innerWidth, innerHeight],
+    pixels: [renderer.domElement.width, renderer.domElement.height],
+    config: road.cfg,
+    stats: stats(),
+    samplesMs: samples.slice(),
+    events: driver.events.slice(),
+  }
+}
+// Store at most three completed drives in this tab. A download is always local.
+$('exportStats').onclick = () => {
+  const payload = {
+    version: fixture.version,
+    firstFrameMs,
+    runs: historyRuns,
+    partial: !driver.finished && samples.length ? runRecord() : null,
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: 'application/json' }))
+  const link = document.createElement('a')
+  link.download = 'RR1A-runs.json'
+  link.href = url
+  document.body.append(link)
+  link.click()
+  link.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 30000)
+}
+function performanceText() {
+  const m = stats()
+  if (!m) return '未有行駛樣本'
   return [
-    sorted.length + ' 幀　平均 ' + fps.toFixed(1) + ' FPS',
-    'P50 / 95 / 99　' + [0.5, 0.95, 0.99].map(ms).join(' / ') + ' ms',
-    '最慢 ' + ms(1) + ' ms　>33.3 / 50 ms',
-    ratio(33.3) + '% / ' + ratio(50) + '%',
+    m.count + ' 幀　平均 ' + m.fps.toFixed(1) + ' FPS',
+    'P50 / 95 / 99　' + [m.p50, m.p95, m.p99].map((v) => v.toFixed(1)).join(' / ') + ' ms',
+    '最慢 ' + m.slowest.toFixed(1) + ' ms　>33.3 / 50 ms',
+    m.pctOver33_3.toFixed(1) + '% / ' + m.pctOver50.toFixed(1) + '%',
+    '本頁已保存 ' + historyRuns.length + ' 次完整紀錄',
   ].join('\n')
 }
 const keys = new Set(),
@@ -67,29 +114,37 @@ function resize() {
   renderer.setSize(Math.round(innerWidth * d), Math.round(innerHeight * d), false)
   cam.aspect = a
   cam.updateProjectionMatrix()
-  const w = Math.max(1420, 465 * a)
+  const side = mode === 'side' || mode === 'reverse'
+  const w = Math.max(825, (side ? 390 : 490) * a)
   Object.assign(ortho, { left: -w, right: w, top: w / a, bottom: -w / a })
-  if (mode === 'side') {
-    ortho.position.set(3200, 86, -990)
+  if (side) {
+    ortho.position.set(mode === 'side' ? 2600 : -3000, 120, -150)
     ortho.up.set(0, 1, 0)
-    ortho.lookAt(0, 86, -990)
+    ortho.lookAt(-265, 120, -150)
   } else {
-    ortho.position.set(100, 3200, -990)
+    ortho.position.set(-265, 3200, -150)
     ortho.up.set(-1, 0, 0)
-    ortho.lookAt(100, 0, -990)
+    ortho.lookAt(-265, 0, -150)
   }
+  ortho.updateMatrixWorld()
   ortho.updateProjectionMatrix()
-  if (['sheet', 'map', 'side'].includes(mode)) drawSheet($('sheet'), road, driver, mode)
+  if (['sheet', 'map', 'side', 'reverse'].includes(mode)) drawSheet($('sheet'), road, driver, mode, ortho)
   snap = true
   dirty = true
 }
 function rebuild(cfg) {
   if (track) dispose(track.group)
-  road = build(cfg)
+  road = build({ ...cfg, alternate: $('alternate').classList.contains('active') })
   driver = new Driver(road)
   track = course(scene, road)
   for (const [i, node] of document.querySelectorAll('#progress i').entries())
-    node.style.left = (100 * [road.edges.S09.length + road.airLength, road.join][i]) / road.total + '%'
+    node.style.left =
+      (100 *
+        [road.edges.S09.length + road.airLength + 150, road.progress('S10', fixture.markers.stage11)][i]) /
+        road.total +
+      '%'
+  for (const key of ['tangents', 'normals', 'cameraGuide'])
+    track[key].visible = $(key).classList.contains('active')
   track.guide.visible = $('line').classList.contains('active')
   track.bounds.visible = $('collision').classList.contains('active')
 }
@@ -122,7 +177,7 @@ function view(name) {
   mode = name
   controls.enabled = name === 'orbit'
   document.body.classList.toggle('inspect', name !== 'drive')
-  const orthoView = name === 'map' || name === 'side'
+  const orthoView = name === 'map' || name === 'side' || name === 'reverse'
   $('sheet').hidden = name !== 'sheet' && !orthoView
   $('sheet').style.background = orthoView ? 'transparent' : '#f0f6fb'
   env.sky.visible = env.cloud.visible = !orthoView
@@ -130,6 +185,7 @@ function view(name) {
   track.deck.uniforms.haze.value = orthoView ? 0 : 1
   if (name !== 'drive') setPaused(true)
   if (name === 'orbit') {
+    cam.clearViewOffset()
     cam.up.copy(Y)
     controls.target.copy(driver.pose.p)
     cam.position.copy(driver.pose.p).add(new T.Vector3(76, 40, 84))
@@ -142,6 +198,7 @@ function view(name) {
     drive: '行駛時可切換顯示項目。',
     orbit: '拖曳旋轉，雙指移動及縮放。',
     map: '全段俯視，關閉面板可看全圖。',
+    reverse: '反方向正交側視，核對橋底及交疊。',
     side: '正交側視，從起步向終點看高度變化。',
     sheet: '高度與橫截面，關閉面板可看全圖。',
   }[name]
@@ -170,39 +227,65 @@ function display(dt, paint = true) {
   if (paused && !snap) dt = 0
   const f = driver.pose
   car.place(driver, dt, snap)
+  const basis = chase(driver)
+  if (track.cameraGuide.visible) {
+    track.cameraArrow.position.copy(f.p).addScaledVector(basis.up, 2)
+    track.cameraArrow.setDirection(basis.look)
+  }
+  track.zone.visible = !!driver.lastContact
+  if (track.zone.visible) {
+    const hit = driver.lastContact
+    track.zone.position.copy(hit.contact).addScaledVector(hit.normal, 0.4)
+    track.zone.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), hit.normal)
+  }
   if (mode === 'drive') {
-    const basis = chase(driver),
-      cfg = road.cfg
+    const cfg = road.cfg
     const mix = snap ? 1 : 1 - Math.exp(-dt / cfg.damping)
     look.lerp(basis.look, mix).normalize()
     up.lerp(basis.up, mix).normalize()
     up.addScaledVector(look, -up.dot(look)).normalize()
-    const rush = clamp(driver.v / 85, 0, 1)
-    const extra = driver.air || driver.recovery ? camera.airPull : 0
-    const dist = camera.distance + 1.05 * rush + extra
-    const lift = camera.lift + extra * 0.6
+
+    const extra = (driver.air && !driver.air.crest) || driver.recovery ? camera.airPull : 0
+    const banked = Math.abs(f.r.y)
+    const approach = driver.id === 'S10' ? clamp((450 - driver.s) / 180, 0, 1) : 0
+    const lift =
+      driver.air && !driver.air.crest
+        ? camera.airLift
+        : (driver.id === 'S09'
+            ? camera.lipLift
+            : driver.id === 'L'
+              ? camera.forkLift + (camera.exitLift - camera.forkLift) * clamp((driver.s - 180) / 310, 0, 1)
+              : driver.id === 'OUT'
+                ? camera.exitLift
+                : camera.lift + (camera.approachLift - camera.lift) * approach) +
+          banked * camera.bendLift
+    const dist = camera.distance + extra - (driver.air ? 0 : clamp((lift - 4) * 0.36, 0, 3.6))
     base.copy(f.p).addScaledVector(look, -dist).addScaledVector(up, lift)
     // Follow translation directly, filter rotations and the airborne pull-back.
     if (!snap) cam.position.add(f.p.clone().sub(display.last))
     cam.position.lerp(base, snap ? 1 : 1 - Math.exp(-dt * camera.followResponse))
     display.last = f.p
     cam.up.copy(up)
-    target.copy(f.p).addScaledVector(look, camera.aim).addScaledVector(up, camera.aimLift)
-    cam.lookAt(target)
-    const hFov = camera.hFov + 6 * rush + (driver.layers.length ? 4 : 0) + driver.punch * 2
+    cam.lookAt(f.p)
+    const hFov = camera.hFov + (driver.layers.length ? 8 : 0) + driver.punch * 2
     cam.fov +=
       ((2 * Math.atan(Math.tan((hFov * Math.PI) / 360) / clamp(cam.aspect, 1.23, 2.16)) * 180) / Math.PI -
         cam.fov) *
       mix
+    // Frame the rear axle consistently in both aspect ratios by rotating
+    // the lens around its optical centre, independently of the vehicle roll.
+    const row = driver.air && !driver.air.crest ? 0.742 : camera.contactRow
+    cam.rotateX(Math.atan((2 * row - 1) * Math.tan((cam.fov * Math.PI) / 360)))
     cam.updateProjectionMatrix()
   }
   snap = false
   if (!paint) return
   env.sky.position.copy(cam.position)
   if (mode !== 'sheet' && (dirty || (!paused && driver.time > 0 && !driver.finished)))
-    renderer.render(scene, mode === 'map' || mode === 'side' ? ortho : cam)
+    renderer.render(scene, mode === 'map' || mode === 'side' || mode === 'reverse' ? ortho : cam)
   dirty = false
-  $('section').textContent = labels[driver.id]
+  $('section').textContent =
+    driver.id === 'S10' && driver.s >= fixture.markers.stage11 ? 'S11　分流前坡' : labels[driver.id]
   $('meter').style.width = (100 * driver.progress) / road.total + '%'
   $('value').textContent = Math.round(driver.v * 3.6)
   document.querySelector('.tach div').style.width = Math.min(100, driver.v / 1.32) + '%'
@@ -222,7 +305,7 @@ function display(dt, paint = true) {
   $('notice').textContent = paused
     ? '已暫停　▶ 繼續'
     : driver.recovery
-      ? '錯過落點　救援返回飛橋起步區'
+      ? '錯過落點　救援返回安全位置'
       : '← 左線高架　／　右線下層 →'
   if (!$('panel').hidden || !$('telemetry').hidden) {
     const hz = paused || driver.finished || !driver.time ? '—' : fps.toFixed(1)
@@ -260,7 +343,7 @@ function tick(dt, paint = true) {
   const action = input()
   if (!paused && !driver.finished && (driver.time || action.gas)) {
     elapsed += Math.min(dt, 0.25)
-    while (elapsed >= STEP) {
+    while (elapsed + 1e-10 >= STEP) {
       driver.step(action)
       elapsed -= STEP
     }
@@ -329,6 +412,17 @@ $('collision').onclick = () => {
   dirty = true
 }
 $('stats').onclick = () => ($('telemetry').hidden = !$('stats').classList.toggle('active'))
+for (const key of ['tangents', 'normals', 'cameraGuide'])
+  $(key).onclick = () => {
+    track[key].visible = $(key).classList.toggle('active')
+    dirty = true
+  }
+$('alternate').onclick = () => {
+  $('alternate').textContent =
+    '右線方案 ' + ($('alternate').classList.toggle('active') ? 'B' : 'A') + '　／　切換並重開'
+  rebuild(road.cfg)
+  reset()
+}
 function sliders() {
   $('sliders').replaceChildren()
   for (const [key, label, min, max, step] of [
@@ -337,7 +431,7 @@ function sliders() {
     ['width', '路寬倍率', 0.8, 1.3, 0.05],
     ['gravity', '重力', 8, 15, 0.05],
     ['preview', '前視秒數', 0.2, 0.8, 0.05],
-    ['roll', '滾轉跟隨', 0, 1, 0.05],
+    ['roll', '滾轉跟隨', 0, 1, 0.01],
     ['damping', '鏡頭阻尼秒數', 0.06, 0.32, 0.02],
   ]) {
     const tag = document.createElement('label'),
@@ -358,6 +452,8 @@ let prev,
   frames = 0,
   last = 0
 function loop(t) {
+  if (firstFrameMs === null) firstFrameMs = performance.now()
+  const finished = driver.finished
   const dt = prev === undefined ? 0 : (t - prev) / 1000
   if (!paused && driver.time > 0 && !driver.finished && dt > 0 && samples.length < 36000)
     samples.push(dt * 1000)
@@ -369,6 +465,10 @@ function loop(t) {
     last = t
   }
   tick(dt)
+  if (!finished && driver.validFinish) {
+    historyRuns.push(runRecord())
+    if (historyRuns.length > 3) historyRuns.shift()
+  }
   requestAnimationFrame(loop)
 }
 addEventListener('resize', resize)
@@ -380,5 +480,18 @@ display(0)
 $('error').hidden = true
 // Test harness controls wall time only. Input and physics use the normal path.
 if (new URLSearchParams(location.search).has('capture')) {
-  window.rr = { tick, view, seek, driver, road, renderer, cam }
+  window.rr = {
+    tick,
+    view,
+    seek,
+    get driver() {
+      return driver
+    },
+    get road() {
+      return road
+    },
+    renderer,
+    cam,
+    car,
+  }
 } else requestAnimationFrame(loop)

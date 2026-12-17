@@ -1,5 +1,5 @@
-// RR00 v0.1. Synthetic fixture, in UI-01 game units. No map or image inputs.
-import { Vector3 as V, Quaternion, Ray, Box3, CatmullRomCurve3 } from './vendor/three.module.min.js'
+// RR01A v0.2. Adjustable reconstruction, in UI-01 game units. No map or image inputs.
+import { Vector3 as V, Quaternion, Triangle, Box3, CatmullRomCurve3 } from './vendor/three.module.min.js'
 import assumptions from './assumptions.json' with { type: 'json' }
 export const fixture = assumptions
 export const C = fixture.controls
@@ -49,11 +49,44 @@ class Edge {
           .addScaledVector(db, u * u * (u - 1))
       }
     }
-    curve.arcLengthDivisions = (keys.length - 1) * 512
-    const lengths = curve.getLengths(),
-      n = keys.length - 1
-    const stations = keys.map((_, i) => lengths[i * 512])
-    this.length = lengths.at(-1)
+    const n = keys.length - 1
+    // Simpson quadrature of |dP/dt|, independently invertible in every interval.
+    // At a knot take the derivative on the valid side of the parameter domain.
+    const derivative = (t) => {
+      const l = Math.max(0, t - 1e-6),
+        r = Math.min(1, t + 1e-6)
+      return curve
+        .getPoint(r)
+        .sub(curve.getPoint(l))
+        .multiplyScalar(1 / (r - l))
+    }
+    const countT = n * 128 * (config.density || 1)
+    const lut = new Float64Array(countT + 1)
+    let prevSpeed = derivative(0).length()
+    for (let i = 1; i <= countT; i++) {
+      const speed = derivative(i / countT).length()
+      lut[i] = lut[i - 1] + (prevSpeed + 4 * derivative((i - 0.5) / countT).length() + speed) / (6 * countT)
+      prevSpeed = speed
+    }
+    this.arc = lut
+    this.length = lut[countT]
+    this.toS = (t) => {
+      const x = clamp(t, 0, 1) * countT,
+        i = Math.min(countT - 1, Math.floor(x))
+      return blend(lut[i], lut[i + 1], x - i)
+    }
+    this.toT = (s) => {
+      let lo = 0,
+        hi = countT
+      while (hi - lo > 1) {
+        const mid = (lo + hi) >> 1
+        if (lut[mid] <= s) lo = mid
+        else hi = mid
+      }
+      return (lo + clamp((s - lut[lo]) / (lut[hi] - lut[lo]), 0, 1)) / countT
+    }
+    const stations = keys.map((_, i) => lut[i * (countT / n)])
+    this.stations = stations
     // Refine each control interval independently. Check at quarters as
     // well as the midpoint so an S bend cannot cancel its own sagitta.
     const limits = fixture.sampling
@@ -63,8 +96,8 @@ class Edge {
       const h = smooth(clamp((s - stations[ki]) / (stations[ki + 1] - stations[ki]), 0, 1))
       return {
         s,
-        p: curve.getPointAt(s / this.length),
-        t: curve.getTangentAt(s / this.length),
+        p: curve.getPoint(this.toT(s)),
+        t: derivative(this.toT(s)).normalize(),
         w: config.width * blend(a[3], b[3], h),
         bank: (config.bank * blend(a[4], b[4], h) * Math.PI) / 180,
       }
@@ -103,17 +136,22 @@ class Edge {
       this.frames.push({ ...sample, up })
       prev = t
     }
-    // Distribute residual transport twist so shared split/merge boundaries are level.
-    const end = this.frames.at(-1)
-    const level = end.t.clone().cross(Y).cross(end.t).normalize()
-    const twist = Math.atan2(end.t.dot(end.up.clone().cross(level)), end.up.dot(level))
+    // Transport handles inflections. Resolve the surveyed bank relative
+    // to the horizontal cross-section, keeping the transported up near vertical.
     for (const f of this.frames) {
-      f.up.applyAxisAngle(f.t, f.bank + smooth(f.s / this.length) * twist)
+      const level = f.t.clone().cross(Y).cross(f.t)
+      const weight = smooth(clamp(level.length() / 0.25, 0, 1))
+      const twist = Math.atan2(f.t.dot(f.up.clone().cross(level)), f.up.dot(level))
+      f.up.applyAxisAngle(f.t, f.bank + weight * twist)
       f.r = f.t.clone().cross(f.up).normalize()
       f.lipL = point(f, -f.w / 2)
       f.lipR = point(f, f.w / 2)
     }
-    // Exact same two faces and winding as the rendered deck, grouped for broad phase.
+    // Each lateral cell has the same diagonal as the corresponding display mesh.
+    for (const f of this.frames)
+      f.row = Array.from({ length: limits.lanes + 1 }, (_, j) =>
+        f.lipL.clone().lerp(f.lipR, j / limits.lanes),
+      )
     this.blocks = []
     for (let i = 0; i < count; i += 12) {
       const last = Math.min(count, i + 12),
@@ -161,8 +199,21 @@ class Edge {
     const delta = to.clone().sub(from),
       len = delta.length()
     if (!len) return null
-    const ray = new Ray(from, delta.normalize()),
-      bounds = new Box3().setFromPoints([from, to])
+    // Include both sides of a shared seam within floating-point tolerance.
+    const tri = new Triangle(),
+      bary = new V(),
+      normal = new V()
+    const test = (a, b, c) => {
+      tri.set(a, b, c).getNormal(normal)
+      const dot = normal.dot(delta)
+      if (dot >= -1e-10) return false
+      const t = v.subVectors(a, from).dot(normal) / dot
+      if (t < 0 || t > 1) return false
+      v.copy(from).addScaledVector(delta, t)
+      tri.getBarycoord(v, bary)
+      return Math.min(bary.x, bary.y, bary.z) >= -1e-8
+    }
+    const bounds = new Box3().setFromPoints([from, to])
     const v = new V()
     let best = null
     for (const { box, i, last } of this.blocks) {
@@ -170,22 +221,23 @@ class Edge {
       for (let j = i; j < last; j++) {
         const a = this.frames[j],
           b = this.frames[j + 1]
-        if (
-          !(
-            ray.intersectTriangle(a.lipL, a.lipR, b.lipL, true, v) ||
-            ray.intersectTriangle(b.lipL, a.lipR, b.lipR, true, v)
+        for (let col = 0; col < fixture.sampling.lanes; col++) {
+          if (
+            !(
+              test(a.row[col], a.row[col + 1], b.row[col]) || test(b.row[col], a.row[col + 1], b.row[col + 1])
+            )
           )
-        )
-          continue
-        const d = from.distanceTo(v)
-        if (d > len + 1e-7 || (best && d >= best.distance)) continue
-        const axis = b.p.clone().sub(a.p)
-        const s = a.s + (b.s - a.s) * clamp(v.clone().sub(a.p).dot(axis) / axis.lengthSq(), 0, 1)
-        const center = this.at(s),
-          u = v.clone().sub(center.p).dot(center.r)
-        const hit = this.at(s, u)
-        if (hit.normal.dot(delta) >= 0) continue
-        best = { ...hit, id: this.id, distance: d, contact: v.clone(), fraction: d / len }
+            continue
+          const d = from.distanceTo(v)
+          if (d > len + 1e-7 || (best && d >= best.distance)) continue
+          const axis = b.p.clone().sub(a.p)
+          const s = a.s + (b.s - a.s) * clamp(v.clone().sub(a.p).dot(axis) / axis.lengthSq(), 0, 1)
+          const center = this.at(s),
+            u = v.clone().sub(center.p).dot(center.r)
+          const hit = this.at(s, u)
+          if (hit.normal.dot(delta) >= 0) continue
+          best = { ...hit, id: this.id, distance: d, contact: v.clone(), fraction: d / len }
+        }
       }
     }
     return best
@@ -198,9 +250,18 @@ export function build(settings = {}) {
   const splitX = keys.S10.at(-1)[0]
   function make(id) {
     const branch = id === 'L' || id === 'R'
-    const knots = keys[id].map(([x, y, z, w, bank], i) => {
-      const scaleY = (id === 'S10' && i >= 4 && i <= 9) || (id === 'L' && (i === 3 || i === 4))
-      return [branch ? splitX + (x - splitX) * cfg.width : x, scaleY ? y * cfg.height : y, z, w, bank]
+    const source = id === 'R' && cfg.alternate ? fixture.alternateR : keys[id]
+    const knots = source.map(([x, y, z, w, bank], i) => {
+      const scaleY = (id === 'S10' && i >= 4 && i <= 11) || (id === 'L' && i >= 3 && i <= 5)
+      return [
+        branch
+          ? x + (cfg.width - 1) * 22 * Math.sign(x - splitX) * smooth(clamp((Math.abs(i - 5) - 2) / 2, 0, 1))
+          : x,
+        scaleY ? y * cfg.height : y,
+        z,
+        w,
+        bank,
+      ]
     })
     return new Edge(id, knots, cfg)
   }
@@ -215,7 +276,36 @@ export function build(settings = {}) {
     if (frame.s >= fixture.flight.landingEnd) break
   }
   const forkLength = (left.length + right.length) / 2
-  const airLength = start.frames.at(-1).p.distanceTo(arch.frames[0].p)
+  const origin = start.frames.at(-1).p,
+    end = arch.frames[0].p
+  const airLength = origin.distanceTo(end)
+  const axis = end.clone().sub(origin).normalize()
+  const air = {
+    id: 'AIR',
+    length: airLength,
+    layerId: 'flight',
+    gates: ['launch', 'land'],
+    at: (s) => origin.clone().addScaledVector(axis, clamp(s, 0, airLength)),
+    project: (p) => clamp(p.clone().sub(origin).dot(axis), 0, airLength),
+  }
+  const ids = {
+    S09: ['lip', 'start', 'launch'],
+    S10: ['arch', 'land', 'fork'],
+    L: ['upper', 'fork', 'merge'],
+    R: ['lower', 'fork', 'merge'],
+    OUT: ['shared', 'merge', 'finish'],
+  }
+  const graph = { S09: ['AIR'], AIR: ['S10'], S10: ['L', 'R'], L: ['OUT'], R: ['OUT'], OUT: [] }
+  for (const e of Object.values(edges)) {
+    const [layerId, ...gates] = ids[e.id]
+    Object.assign(e, {
+      edgeId: e.id,
+      layerId,
+      gates,
+      successors: graph[e.id],
+      predecessors: Object.keys(graph).filter((k) => graph[k].includes(e.id)),
+    })
+  }
   const join = start.length + airLength + arch.length
   const total = join + forkLength + exit.length
   function progress(id, s) {
@@ -230,5 +320,5 @@ export function build(settings = {}) {
         return join + (forkLength * s) / edges[id].length
     }
   }
-  return { cfg, edges, next, receiver, total, progress, join, forkLength, airLength }
+  return { cfg, edges, air, graph, next, receiver, total, progress, join, forkLength, airLength }
 }

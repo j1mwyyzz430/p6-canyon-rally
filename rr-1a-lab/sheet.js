@@ -1,6 +1,6 @@
 // Rendered from the current road object. Distance along each fork is normalized
 // to shared progress on this plot; the simulator still uses its own edge length.
-export function drawSheet(canvas, road, driver, mode = 'sheet') {
+export function drawSheet(canvas, road, driver, mode = 'sheet', ortho) {
   const w = innerWidth,
     h = innerHeight,
     d = Math.min(devicePixelRatio, 2)
@@ -31,56 +31,56 @@ export function drawSheet(canvas, road, driver, mode = 'sheet') {
   const left = w * 0.067,
     right = w * 0.94,
     top = h * 0.25
-  if (mode === 'map' || mode === 'side') {
-    const side = mode === 'side'
-    const zoom = w / (2 * Math.max(1420, (465 * w) / h))
-    const p = (e, u) => {
-      const q = e.at(e.length * u).p
-      return [w / 2 + (-q.z - 990) * zoom, h * 0.5 + (side ? 86 - q.y : q.x - 100) * zoom]
+  if (mode === 'map' || mode === 'side' || mode === 'reverse') {
+    const side = mode !== 'map'
+    const project = (v) => {
+      const q = v.clone().project(ortho)
+      return [((1 + q.x) * w) / 2, ((1 - q.y) * h) / 2]
     }
-    text(side ? '03   /   三維道路側視' : '01   /   三維道路俯視', left, h * 0.22, ink, fs * 1.45)
-    text('起步 → 終點   ·   正交投影', right, h * 0.22, muted, fs, 'right')
-    for (const [id, u, name, c] of [
-      ['S09', 0.57, 'S09   飛橋', blue],
-      ['S10', 0.51, 'S10   高拱', blue],
-      ['L', 0.3, '左線   ↑', mint],
-      ['R', 0.3, '右線   ↓', amber],
-      ['OUT', 0.44, '合流', blue],
-    ]) {
-      const [x, y] = p(road.edges[id], u),
-        base = h * (id === 'R' || (id === 'S10' && !side) ? 0.745 : 0.32)
-      path(
-        [
-          [x, y],
-          [x, base],
-        ],
-        c,
-        1.3,
-      )
-      ctx.fillStyle = c
-      ctx.beginPath()
-      ctx.arc(x, y, 3, 0, 7)
-      ctx.fill()
-      text(name, x, base + (base < y ? -8 : fs + 6), c, fs, 'center')
-    }
-    text('測試幾何   /   C 級參數', left, h * 0.89, muted)
     text(
-      '左線 ' +
-        road.edges.L.length.toFixed(1) +
-        '    ·    右線 ' +
-        road.edges.R.length.toFixed(1) +
-        '    單位',
-      right,
-      h * 0.89,
+      side ? (mode === 'side' ? '03   /   左側視圖' : '04   /   右側視圖') : '01   /   三維道路俯視',
+      left,
+      h * 0.166,
       ink,
-      fs,
-      'right',
+      fs * 1.3,
     )
+    text('正交投影   ·   C 級道路', right, h * 0.166, muted, fs, 'right')
+    const draw = (points, c) => path(points.map(project), c, 2.8)
+    const e = road.edges
+    for (const id of ['R', 'L', 'OUT', 'S10', 'S09'])
+      draw(
+        e[id].frames.map((f) => f.p),
+        id === 'R' ? amber : id === 'L' ? mint : blue,
+      )
+    ctx.setLineDash([5, 4])
+    draw([road.air.at(0), road.air.at(road.air.length)], '#c35e01')
+    ctx.setLineDash([])
+    const contact = driver.lastContact?.contact || e.S10.at(81).p
+    const [cx, cy] = project(contact)
+    ctx.strokeStyle = '#008359'
+    ctx.lineWidth = 3
+    ctx.beginPath()
+    ctx.arc(cx, cy, 6, 0, 7)
+    ctx.stroke()
+    const [x, y] = project(driver.pose.p)
+    ctx.fillStyle = '#df1959'
+    ctx.beginPath()
+    ctx.arc(x, y, 4, 0, 7)
+    ctx.fill()
+    for (const [i, [k, c]] of [
+      ['S09–10 及出口', blue],
+      ['斷口飛行', '#b85a10'],
+      [driver.lastContact ? '本次落點' : '基準落點', '#008359'],
+      ['左線主路', mint],
+      ['右線候選 ' + (road.cfg.alternate ? 'B' : 'A'), amber],
+    ].entries()) {
+      text(k, left + (i * (right - left)) / 5, h * 0.887, c, fs * 0.95)
+    }
     return
   }
   const bottom = h * 0.515,
     x = (s) => left + ((right - left) * s) / road.total
-  const y = (v) => bottom - ((bottom - top) * (v + 50)) / 340
+  const y = (v) => bottom - ((bottom - top) * (v + 50)) / Math.max(360, road.cfg.height * 300 + 60)
   text('02   /   道路高度', left, top - fs * 0.9, ink, fs * 1.45)
   text('測試單位  ·  分支按共同進度對齊', right, top - fs * 0.9, muted, fs, 'right')
   for (const a of [0, 100, 200]) {
@@ -105,7 +105,8 @@ export function drawSheet(canvas, road, driver, mode = 'sheet') {
     ['S09', 0],
     ['斷口', a],
     ['S10', b],
-    ['S11', road.join],
+    ['S11', road.progress('S10', 1200)],
+    ['分岔', road.join],
     ['合流', road.join + road.forkLength],
   ]) {
     path(

@@ -18,7 +18,7 @@
       <button id="settings" aria-label="開發者檢視"><svg viewBox="0 0 24 24"><path d="M3 6h7m4 0h7M3 12h12m4 0h2M3 18h2m4 0h12"/><circle cx="12" cy="6" r="2"/><circle cx="17" cy="12" r="2"/><circle cx="7" cy="18" r="2"/></svg></button>
     </nav>
   </header>
-  <div id="prototype">臨時道路　/　幾何測試</div>
+  <div id="prototype">v0.2　/　道路灰盒</div>
   <div id="notice" hidden></div>
   <div id="drive">
     <div class="steer"><button id="left" aria-label="左轉">❮</button><button id="right" aria-label="右轉">❯</button></div>
@@ -30,12 +30,15 @@
     <h2>賽道檢視 <button id="close" aria-label="關閉面板">×</button></h2>
     <output id="data"></output>
     <label>攝影機</label>
-    <div class="row" id="modes"><button data-view="drive">駕駛</button><button data-view="orbit">自由</button><button data-view="map">俯視</button><button data-view="side">側視</button><button data-view="sheet">截面</button></div>
+    <div class="row" id="modes"><button data-view="drive">駕駛</button><button data-view="orbit">自由</button><button data-view="map">俯視</button><button data-view="side">左側</button><button data-view="reverse">右側</button><button data-view="sheet">截面</button></div>
     <p id="help"></p>
     <label>快速定位 · 停車檢視</label>
     <div class="row" id="seek"><button data-jump="0">飛橋</button><button data-jump="1">高拱</button><button data-jump="2">分流</button><button data-jump="3">上層</button><button data-jump="4">下層</button></div>
     <div class="row"><button id="line">中心線</button><button id="collision">碰撞面</button><button id="stats">數據</button></div>
+    <div class="row"><button id="tangents">切線</button><button id="normals">法線</button><button id="cameraGuide">鏡頭向量</button></div>
+    <div class="row"><button id="alternate">右線方案 A　／　切換並重開</button></div>
     <button id="toggle">暫停</button>
+    <div class="row"><button id="exportStats">下載本機測試紀錄</button></div>
     <details><summary>調校 C 級假設</summary><div id="sliders"></div><button id="apply">套用並重新起步</button><button id="defaults">預設</button></details>
     <p>WASD 或方向鍵駕駛 · Shift 漂移<br>P 暫停 · R 重來 · H 隱藏介面</p>
   </article>

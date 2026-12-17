@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 
 parser=argparse.ArgumentParser()
 parser.add_argument('--out',type=Path,required=True)
-parser.add_argument('--url',default='http://127.0.0.1:3171/')
+parser.add_argument('--url',default='http://127.0.0.1:3172/')
 args=parser.parse_args()
 args.out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as pw:

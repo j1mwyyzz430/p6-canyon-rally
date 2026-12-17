@@ -10,7 +10,7 @@ const near = (actual, want, eps = 1e-6) => assert.ok(Math.abs(actual - want) < e
 test('unknown measurements stay null when fixture parameters change', () => {
   const changed = build({ height: 1.26, width: 0.9, bank: 0.5 })
   assert.ok(changed.edges.S10.length > S10.length)
-  near(changed.edges.L.at(0).w, 18.9)
+  near(changed.edges.L.at(0).w, 39.6)
   assert.ok(Object.values(D).every((x) => x === null))
 })
 test('arc-length LUT and surface frames at centre and shoulders', () => {
@@ -39,15 +39,15 @@ test('arc-length LUT and surface frames at centre and shoulders', () => {
   }
 })
 test('separate contact surfaces above the same plan position, no underside attraction', () => {
-  const down = new V(40, -80, -1470),
-    high = new V(40, 120, -1470),
-    mid = new V(40, 0, -1470)
+  const down = new V(-462, -80, 135),
+    high = new V(-462, 120, 135),
+    mid = new V(-462, 0, 135)
   const upper = L.sweep(high, down),
     lower = R.sweep(high, down)
   assert.equal(upper.id, 'L')
   assert.equal(lower.id, 'R')
   const gap = upper.p.y - lower.p.y
-  near(gap, 112, 0.08)
+  near(gap, 94, 0.08)
   console.log('crossing vertical gap', gap)
   for (let n = 0; n < 10; n++) {
     const top = high.clone()
@@ -63,10 +63,10 @@ test('fork edges share join progress, positions and tangents', () => {
     [-1, L],
     [1, R],
   ]) {
-    const a = S10.at(S10.length, side * 10.5),
+    const a = S10.at(S10.length, side * 22),
       b = e.at(0),
       c = e.at(e.length),
-      d = OUT.at(0, -side * 10.5)
+      d = OUT.at(0, -side * 22)
     near(road.progress(e.id, 0), road.progress('S10', S10.length))
     near(road.progress(e.id, e.length), road.progress('OUT', 0))
     for (const [p, q] of [
@@ -160,7 +160,7 @@ test('flying wide misses, reset clears the flight and all transient state', () =
 })
 for (const dir of [-1, 1]) {
   test('three full drives via ' + (dir === -1 ? 'upper' : 'lower') + ' without pose edits', () => {
-    for (const start of [132, 118, 103]) {
+    for (const start of [176, 171, 166]) {
       const d = new Driver(road)
       let maxSpeed = 0,
         maxStack = 0,
@@ -169,7 +169,14 @@ for (const dir of [-1, 1]) {
       while (d.time < 60 && !d.finished && !d.failed) {
         d.step({
           gas: true,
-          dir: d.id === 'S10' && S10.length - d.s <= start && S10.length - d.s > start - 37 ? dir : 0,
+          dir:
+            d.id === 'S10' && d.s > 600 && d.s < 632
+              ? -1
+              : d.id === 'S10' &&
+                  S10.length - d.s <= start &&
+                  S10.length - d.s > start - (dir === -1 ? 92 : 66)
+                ? dir
+                : 0,
         })
         const p = d.pose.p
         assert.ok(d.progress + 1e-6 >= previousProgress)
@@ -193,7 +200,7 @@ for (const dir of [-1, 1]) {
         new Set(d.events.filter((e) => e.pad).map((e) => e.id + '-' + e.pad)).size,
         d.events.filter((e) => e.pad).length,
       )
-      if (start === 118) console.log('route', dir, 'time', d.time, 'speed', maxSpeed, 'layers', maxStack)
+      if (start === 171) console.log('route', dir, 'time', d.time, 'speed', maxSpeed, 'layers', maxStack)
     }
   })
 }
@@ -203,8 +210,8 @@ test('fork and merge do not bend through neighbouring shoulders', () => {
     const { L, R } = build({ width }).edges
     for (let s = 1; s < 110; s++) {
       const inner = (f, sign) => f.p.x + (sign * f.r.x * f.w) / 2
-      assert.ok(inner(L.at(s), 1) < inner(R.at(s), -1))
-      assert.ok(inner(R.at(R.length - s), 1) < inner(L.at(L.length - s), -1))
+      assert.ok(inner(L.at(s), 1) > inner(R.at(s), -1))
+      assert.ok(inner(R.at(R.length - s), 1) > inner(L.at(L.length - s), -1))
     }
   }
 })
