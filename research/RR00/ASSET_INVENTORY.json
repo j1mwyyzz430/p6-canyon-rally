@@ -1,0 +1,2157 @@
+[
+ {
+  "id": "A00.01",
+  "segment": "S00",
+  "name": "棋格線",
+  "reference_set": [
+   "REFERENCES/native/1.jpg",
+   "REFERENCES/native/4.jpg",
+   "REFERENCES/native/7.jpg"
+  ],
+  "time_window_frames": [
+   0,
+   924
+  ],
+  "placement_A_or_B": "跨越起跑線，沿紅毯向外推進，再切主車近鏡。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A00.02",
+  "segment": "S00",
+  "name": "玫紅拱架",
+  "reference_set": [
+   "REFERENCES/native/1.jpg",
+   "REFERENCES/native/4.jpg",
+   "REFERENCES/native/7.jpg"
+  ],
+  "time_window_frames": [
+   0,
+   924
+  ],
+  "placement_A_or_B": "跨越起跑線，沿紅毯向外推進，再切主車近鏡。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A00.03",
+  "segment": "S00",
+  "name": "雙塔",
+  "reference_set": [
+   "REFERENCES/native/1.jpg",
+   "REFERENCES/native/4.jpg",
+   "REFERENCES/native/7.jpg"
+  ],
+  "time_window_frames": [
+   0,
+   924
+  ],
+  "placement_A_or_B": "跨越起跑線，沿紅毯向外推進，再切主車近鏡。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A00.04",
+  "segment": "S00",
+  "name": "燈箱看台",
+  "reference_set": [
+   "REFERENCES/native/1.jpg",
+   "REFERENCES/native/4.jpg",
+   "REFERENCES/native/7.jpg"
+  ],
+  "time_window_frames": [
+   0,
+   924
+  ],
+  "placement_A_or_B": "跨越起跑線，沿紅毯向外推進，再切主車近鏡。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A01.01",
+  "segment": "S01",
+  "name": "起跑燈",
+  "reference_set": [
+   "REFERENCES/native/14.jpg",
+   "REFERENCES/native/17.jpg",
+   "REFERENCES/native/21.jpg"
+  ],
+  "time_window_frames": [
+   924,
+   1320
+  ],
+  "placement_A_or_B": "倒數期間主車已離地，GO 時接近路面，落地後向右轉，從車群中切過彎心。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A01.02",
+  "segment": "S01",
+  "name": "發光斜板",
+  "reference_set": [
+   "REFERENCES/native/14.jpg",
+   "REFERENCES/native/17.jpg",
+   "REFERENCES/native/21.jpg"
+  ],
+  "time_window_frames": [
+   924,
+   1320
+  ],
+  "placement_A_or_B": "倒數期間主車已離地，GO 時接近路面，落地後向右轉，從車群中切過彎心。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A01.03",
+  "segment": "S01",
+  "name": "內圈草島",
+  "reference_set": [
+   "REFERENCES/native/14.jpg",
+   "REFERENCES/native/17.jpg",
+   "REFERENCES/native/21.jpg"
+  ],
+  "time_window_frames": [
+   924,
+   1320
+  ],
+  "placement_A_or_B": "倒數期間主車已離地，GO 時接近路面，落地後向右轉，從車群中切過彎心。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A01.04",
+  "segment": "S01",
+  "name": "方向燈牆",
+  "reference_set": [
+   "REFERENCES/native/14.jpg",
+   "REFERENCES/native/17.jpg",
+   "REFERENCES/native/21.jpg"
+  ],
+  "time_window_frames": [
+   924,
+   1320
+  ],
+  "placement_A_or_B": "倒數期間主車已離地，GO 時接近路面，落地後向右轉，從車群中切過彎心。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A02.01",
+  "segment": "S02",
+  "name": "紅色堤橋",
+  "reference_set": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "time_window_frames": [
+   1320,
+   2220
+  ],
+  "placement_A_or_B": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A02.02",
+  "segment": "S02",
+  "name": "道具列",
+  "reference_set": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "time_window_frames": [
+   1320,
+   2220
+  ],
+  "placement_A_or_B": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A02.03",
+  "segment": "S02",
+  "name": "發射板",
+  "reference_set": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "time_window_frames": [
+   1320,
+   2220
+  ],
+  "placement_A_or_B": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A02.04",
+  "segment": "S02",
+  "name": "石岸",
+  "reference_set": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "time_window_frames": [
+   1320,
+   2220
+  ],
+  "placement_A_or_B": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A02.05",
+  "segment": "S02",
+  "name": "光束塔",
+  "reference_set": [
+   "REFERENCES/native/24.jpg",
+   "REFERENCES/native/29.jpg",
+   "REFERENCES/native/34.jpg"
+  ],
+  "time_window_frames": [
+   1320,
+   2220
+  ],
+  "placement_A_or_B": "兩段紅路被水隔開，23 秒前後有橫排道具，約 28 秒再起跳。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A03.01",
+  "segment": "S03",
+  "name": "水面",
+  "reference_set": [
+   "REFERENCES/native/39.jpg",
+   "REFERENCES/native/42.jpg",
+   "REFERENCES/native/47.jpg"
+  ],
+  "time_window_frames": [
+   2220,
+   2820
+  ],
+  "placement_A_or_B": "滑翔收起，輪側噴水，藍色半球浮在水面。前方金幣排成走線。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A03.02",
+  "segment": "S03",
+  "name": "發光水母形物件",
+  "reference_set": [
+   "REFERENCES/native/39.jpg",
+   "REFERENCES/native/42.jpg",
+   "REFERENCES/native/47.jpg"
+  ],
+  "time_window_frames": [
+   2220,
+   2820
+  ],
+  "placement_A_or_B": "滑翔收起，輪側噴水，藍色半球浮在水面。前方金幣排成走線。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A03.03",
+  "segment": "S03",
+  "name": "浮幣",
+  "reference_set": [
+   "REFERENCES/native/39.jpg",
+   "REFERENCES/native/42.jpg",
+   "REFERENCES/native/47.jpg"
+  ],
+  "time_window_frames": [
+   2220,
+   2820
+  ],
+  "placement_A_or_B": "滑翔收起，輪側噴水，藍色半球浮在水面。前方金幣排成走線。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A03.04",
+  "segment": "S03",
+  "name": "水花尾跡",
+  "reference_set": [
+   "REFERENCES/native/39.jpg",
+   "REFERENCES/native/42.jpg",
+   "REFERENCES/native/47.jpg"
+  ],
+  "time_window_frames": [
+   2220,
+   2820
+  ],
+  "placement_A_or_B": "滑翔收起，輪側噴水，藍色半球浮在水面。前方金幣排成走線。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A04.01",
+  "segment": "S04",
+  "name": "橙色浮板",
+  "reference_set": [
+   "REFERENCES/native/47.jpg",
+   "REFERENCES/native/53.jpg",
+   "REFERENCES/native/59.jpg"
+  ],
+  "time_window_frames": [
+   2820,
+   3810
+  ],
+  "placement_A_or_B": "上橙色台面，經過分離窄帶，沿中央突起衝向門環，再回水面。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A04.02",
+  "segment": "S04",
+  "name": "粉紅箭帶",
+  "reference_set": [
+   "REFERENCES/native/47.jpg",
+   "REFERENCES/native/53.jpg",
+   "REFERENCES/native/59.jpg"
+  ],
+  "time_window_frames": [
+   2820,
+   3810
+  ],
+  "placement_A_or_B": "上橙色台面，經過分離窄帶，沿中央突起衝向門環，再回水面。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A04.03",
+  "segment": "S04",
+  "name": "邊燈",
+  "reference_set": [
+   "REFERENCES/native/47.jpg",
+   "REFERENCES/native/53.jpg",
+   "REFERENCES/native/59.jpg"
+  ],
+  "time_window_frames": [
+   2820,
+   3810
+  ],
+  "placement_A_or_B": "上橙色台面，經過分離窄帶，沿中央突起衝向門環，再回水面。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A04.04",
+  "segment": "S04",
+  "name": "門環塔",
+  "reference_set": [
+   "REFERENCES/native/47.jpg",
+   "REFERENCES/native/53.jpg",
+   "REFERENCES/native/59.jpg"
+  ],
+  "time_window_frames": [
+   2820,
+   3810
+  ],
+  "placement_A_or_B": "上橙色台面，經過分離窄帶，沿中央突起衝向門環，再回水面。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A05.01",
+  "segment": "S05",
+  "name": "階梯箭板",
+  "reference_set": [
+   "REFERENCES/native/64.jpg",
+   "REFERENCES/native/66.jpg",
+   "REFERENCES/native/68.jpg"
+  ],
+  "time_window_frames": [
+   3810,
+   4350
+  ],
+  "placement_A_or_B": "跨多排箭板，視線仰向圓環軸，彩色光柱擴至白場。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A05.02",
+  "segment": "S05",
+  "name": "發光圓環",
+  "reference_set": [
+   "REFERENCES/native/64.jpg",
+   "REFERENCES/native/66.jpg",
+   "REFERENCES/native/68.jpg"
+  ],
+  "time_window_frames": [
+   3810,
+   4350
+  ],
+  "placement_A_or_B": "跨多排箭板，視線仰向圓環軸，彩色光柱擴至白場。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A05.03",
+  "segment": "S05",
+  "name": "直向光柱",
+  "reference_set": [
+   "REFERENCES/native/64.jpg",
+   "REFERENCES/native/66.jpg",
+   "REFERENCES/native/68.jpg"
+  ],
+  "time_window_frames": [
+   3810,
+   4350
+  ],
+  "placement_A_or_B": "跨多排箭板，視線仰向圓環軸，彩色光柱擴至白場。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A05.04",
+  "segment": "S05",
+  "name": "遮白層",
+  "reference_set": [
+   "REFERENCES/native/64.jpg",
+   "REFERENCES/native/66.jpg",
+   "REFERENCES/native/68.jpg"
+  ],
+  "time_window_frames": [
+   3810,
+   4350
+  ],
+  "placement_A_or_B": "跨多排箭板，視線仰向圓環軸，彩色光柱擴至白場。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A06.01",
+  "segment": "S06",
+  "name": "星盤門",
+  "reference_set": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "time_window_frames": [
+   4350,
+   5081
+  ],
+  "placement_A_or_B": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A06.02",
+  "segment": "S06",
+  "name": "棋格內圈",
+  "reference_set": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "time_window_frames": [
+   4350,
+   5081
+  ],
+  "placement_A_or_B": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A06.03",
+  "segment": "S06",
+  "name": "碎光",
+  "reference_set": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "time_window_frames": [
+   4350,
+   5081
+  ],
+  "placement_A_or_B": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A06.04",
+  "segment": "S06",
+  "name": "雲海",
+  "reference_set": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "time_window_frames": [
+   4350,
+   5081
+  ],
+  "placement_A_or_B": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A06.05",
+  "segment": "S06",
+  "name": "接車平台",
+  "reference_set": [
+   "REFERENCES/native/73.jpg",
+   "REFERENCES/native/76.jpg",
+   "REFERENCES/native/79.jpg",
+   "REFERENCES/native/82.jpg"
+  ],
+  "time_window_frames": [
+   4350,
+   5081
+  ],
+  "placement_A_or_B": "白場退去，主車從高處接近鑲星圓盤，穿棋格圈，滑翔至雲上直路。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A07.01",
+  "segment": "S07",
+  "name": "圓角彩磚",
+  "reference_set": [
+   "REFERENCES/native/86.jpg",
+   "REFERENCES/native/89.jpg",
+   "REFERENCES/native/95.jpg"
+  ],
+  "time_window_frames": [
+   5081,
+   5760
+  ],
+  "placement_A_or_B": "入口右彎接反向修線，箱列橫跨彎前，坡頂短暫騰空。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A07.02",
+  "segment": "S07",
+  "name": "鉛條接縫",
+  "reference_set": [
+   "REFERENCES/native/86.jpg",
+   "REFERENCES/native/89.jpg",
+   "REFERENCES/native/95.jpg"
+  ],
+  "time_window_frames": [
+   5081,
+   5760
+  ],
+  "placement_A_or_B": "入口右彎接反向修線，箱列橫跨彎前，坡頂短暫騰空。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A07.03",
+  "segment": "S07",
+  "name": "外側廣告牌",
+  "reference_set": [
+   "REFERENCES/native/86.jpg",
+   "REFERENCES/native/89.jpg",
+   "REFERENCES/native/95.jpg"
+  ],
+  "time_window_frames": [
+   5081,
+   5760
+  ],
+  "placement_A_or_B": "入口右彎接反向修線，箱列橫跨彎前，坡頂短暫騰空。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A07.04",
+  "segment": "S07",
+  "name": "雲簇",
+  "reference_set": [
+   "REFERENCES/native/86.jpg",
+   "REFERENCES/native/89.jpg",
+   "REFERENCES/native/95.jpg"
+  ],
+  "time_window_frames": [
+   5081,
+   5760
+  ],
+  "placement_A_or_B": "入口右彎接反向修線，箱列橫跨彎前，坡頂短暫騰空。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A08.01",
+  "segment": "S08",
+  "name": "路底格架",
+  "reference_set": [
+   "REFERENCES/native/99.jpg",
+   "REFERENCES/native/105.jpg",
+   "REFERENCES/native/110.jpg"
+  ],
+  "time_window_frames": [
+   5760,
+   6918
+  ],
+  "placement_A_or_B": "繞過雲塊後路面向兩側交替傾斜，上方能見另一條道路。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A08.02",
+  "segment": "S08",
+  "name": "銀邊帶",
+  "reference_set": [
+   "REFERENCES/native/99.jpg",
+   "REFERENCES/native/105.jpg",
+   "REFERENCES/native/110.jpg"
+  ],
+  "time_window_frames": [
+   5760,
+   6918
+  ],
+  "placement_A_or_B": "繞過雲塊後路面向兩側交替傾斜，上方能見另一條道路。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A08.03",
+  "segment": "S08",
+  "name": "懸空路段",
+  "reference_set": [
+   "REFERENCES/native/99.jpg",
+   "REFERENCES/native/105.jpg",
+   "REFERENCES/native/110.jpg"
+  ],
+  "time_window_frames": [
+   5760,
+   6918
+  ],
+  "placement_A_or_B": "繞過雲塊後路面向兩側交替傾斜，上方能見另一條道路。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A08.04",
+  "segment": "S08",
+  "name": "厚雲",
+  "reference_set": [
+   "REFERENCES/native/99.jpg",
+   "REFERENCES/native/105.jpg",
+   "REFERENCES/native/110.jpg"
+  ],
+  "time_window_frames": [
+   5760,
+   6918
+  ],
+  "placement_A_or_B": "繞過雲塊後路面向兩側交替傾斜，上方能見另一條道路。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A09.01",
+  "segment": "S09",
+  "name": "藍色跳沿",
+  "reference_set": [
+   "REFERENCES/native/115.jpg",
+   "REFERENCES/native/117.jpg",
+   "REFERENCES/native/120.jpg"
+  ],
+  "time_window_frames": [
+   6918,
+   7200
+  ],
+  "placement_A_or_B": "約 115.3 秒展翼，飛過兩個薄環，落在黑色鏤花起端。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A09.02",
+  "segment": "S09",
+  "name": "薄環",
+  "reference_set": [
+   "REFERENCES/native/115.jpg",
+   "REFERENCES/native/117.jpg",
+   "REFERENCES/native/120.jpg"
+  ],
+  "time_window_frames": [
+   6918,
+   7200
+  ],
+  "placement_A_or_B": "約 115.3 秒展翼，飛過兩個薄環，落在黑色鏤花起端。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A09.03",
+  "segment": "S09",
+  "name": "鏤空花窗",
+  "reference_set": [
+   "REFERENCES/native/115.jpg",
+   "REFERENCES/native/117.jpg",
+   "REFERENCES/native/120.jpg"
+  ],
+  "time_window_frames": [
+   6918,
+   7200
+  ],
+  "placement_A_or_B": "約 115.3 秒展翼，飛過兩個薄環，落在黑色鏤花起端。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A09.04",
+  "segment": "S09",
+  "name": "拱橋",
+  "reference_set": [
+   "REFERENCES/native/115.jpg",
+   "REFERENCES/native/117.jpg",
+   "REFERENCES/native/120.jpg"
+  ],
+  "time_window_frames": [
+   6918,
+   7200
+  ],
+  "placement_A_or_B": "約 115.3 秒展翼，飛過兩個薄環，落在黑色鏤花起端。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A10.01",
+  "segment": "S10",
+  "name": "拱脊",
+  "reference_set": [
+   "REFERENCES/native/120.jpg",
+   "REFERENCES/native/126.jpg",
+   "REFERENCES/native/129.jpg",
+   "REFERENCES/native/133.jpg"
+  ],
+  "time_window_frames": [
+   7200,
+   8100
+  ],
+  "placement_A_or_B": "向遠方拱頂衝刺，127–130 秒大幅側傾，之後向下展開，133 秒見道具列。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A10.02",
+  "segment": "S10",
+  "name": "方格帶",
+  "reference_set": [
+   "REFERENCES/native/120.jpg",
+   "REFERENCES/native/126.jpg",
+   "REFERENCES/native/129.jpg",
+   "REFERENCES/native/133.jpg"
+  ],
+  "time_window_frames": [
+   7200,
+   8100
+  ],
+  "placement_A_or_B": "向遠方拱頂衝刺，127–130 秒大幅側傾，之後向下展開，133 秒見道具列。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A10.03",
+  "segment": "S10",
+  "name": "星光邊條",
+  "reference_set": [
+   "REFERENCES/native/120.jpg",
+   "REFERENCES/native/126.jpg",
+   "REFERENCES/native/129.jpg",
+   "REFERENCES/native/133.jpg"
+  ],
+  "time_window_frames": [
+   7200,
+   8100
+  ],
+  "placement_A_or_B": "向遠方拱頂衝刺，127–130 秒大幅側傾，之後向下展開，133 秒見道具列。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A10.04",
+  "segment": "S10",
+  "name": "彎後道具列",
+  "reference_set": [
+   "REFERENCES/native/120.jpg",
+   "REFERENCES/native/126.jpg",
+   "REFERENCES/native/129.jpg",
+   "REFERENCES/native/133.jpg"
+  ],
+  "time_window_frames": [
+   7200,
+   8100
+  ],
+  "placement_A_or_B": "向遠方拱頂衝刺，127–130 秒大幅側傾，之後向下展開，133 秒見道具列。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A11.01",
+  "segment": "S11",
+  "name": "雙帶分流",
+  "reference_set": [
+   "REFERENCES/native/138.jpg",
+   "REFERENCES/native/142.jpg",
+   "REFERENCES/native/146.jpg",
+   "REFERENCES/native/150.jpg"
+  ],
+  "time_window_frames": [
+   8100,
+   9167
+  ],
+  "placement_A_or_B": "下坡越過箭板，主車走向畫面左側抬升支路，右邊見對手。兩帶交錯後靠近門。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A11.02",
+  "segment": "S11",
+  "name": "分隔欄",
+  "reference_set": [
+   "REFERENCES/native/138.jpg",
+   "REFERENCES/native/142.jpg",
+   "REFERENCES/native/146.jpg",
+   "REFERENCES/native/150.jpg"
+  ],
+  "time_window_frames": [
+   8100,
+   9167
+  ],
+  "placement_A_or_B": "下坡越過箭板，主車走向畫面左側抬升支路，右邊見對手。兩帶交錯後靠近門。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A11.03",
+  "segment": "S11",
+  "name": "星形門架",
+  "reference_set": [
+   "REFERENCES/native/138.jpg",
+   "REFERENCES/native/142.jpg",
+   "REFERENCES/native/146.jpg",
+   "REFERENCES/native/150.jpg"
+  ],
+  "time_window_frames": [
+   8100,
+   9167
+  ],
+  "placement_A_or_B": "下坡越過箭板，主車走向畫面左側抬升支路，右邊見對手。兩帶交錯後靠近門。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A11.04",
+  "segment": "S11",
+  "name": "下層拱肋",
+  "reference_set": [
+   "REFERENCES/native/138.jpg",
+   "REFERENCES/native/142.jpg",
+   "REFERENCES/native/146.jpg",
+   "REFERENCES/native/150.jpg"
+  ],
+  "time_window_frames": [
+   8100,
+   9167
+  ],
+  "placement_A_or_B": "下坡越過箭板，主車走向畫面左側抬升支路，右邊見對手。兩帶交錯後靠近門。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A12.01",
+  "segment": "S12",
+  "name": "金色星環",
+  "reference_set": [
+   "REFERENCES/native/154.jpg",
+   "REFERENCES/native/158.jpg",
+   "REFERENCES/native/162.jpg"
+  ],
+  "time_window_frames": [
+   9167,
+   9990
+  ],
+  "placement_A_or_B": "通過 3/5 指示後躍出雲隙，穿金星環，背景由粉藍雲海變成深藍晶島。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A12.02",
+  "segment": "S12",
+  "name": "雲牆",
+  "reference_set": [
+   "REFERENCES/native/154.jpg",
+   "REFERENCES/native/158.jpg",
+   "REFERENCES/native/162.jpg"
+  ],
+  "time_window_frames": [
+   9167,
+   9990
+  ],
+  "placement_A_or_B": "通過 3/5 指示後躍出雲隙，穿金星環，背景由粉藍雲海變成深藍晶島。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A12.03",
+  "segment": "S12",
+  "name": "漂浮島",
+  "reference_set": [
+   "REFERENCES/native/154.jpg",
+   "REFERENCES/native/158.jpg",
+   "REFERENCES/native/162.jpg"
+  ],
+  "time_window_frames": [
+   9167,
+   9990
+  ],
+  "placement_A_or_B": "通過 3/5 指示後躍出雲隙，穿金星環，背景由粉藍雲海變成深藍晶島。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A12.04",
+  "segment": "S12",
+  "name": "水晶柱群",
+  "reference_set": [
+   "REFERENCES/native/154.jpg",
+   "REFERENCES/native/158.jpg",
+   "REFERENCES/native/162.jpg"
+  ],
+  "time_window_frames": [
+   9167,
+   9990
+  ],
+  "placement_A_or_B": "通過 3/5 指示後躍出雲隙，穿金星環，背景由粉藍雲海變成深藍晶島。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A13.01",
+  "segment": "S13",
+  "name": "發光水道",
+  "reference_set": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "time_window_frames": [
+   9990,
+   11040
+  ],
+  "placement_A_or_B": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A13.02",
+  "segment": "S13",
+  "name": "晶簇",
+  "reference_set": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "time_window_frames": [
+   9990,
+   11040
+  ],
+  "placement_A_or_B": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A13.03",
+  "segment": "S13",
+  "name": "金幣弧",
+  "reference_set": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "time_window_frames": [
+   9990,
+   11040
+  ],
+  "placement_A_or_B": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A13.04",
+  "segment": "S13",
+  "name": "浪脊",
+  "reference_set": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "time_window_frames": [
+   9990,
+   11040
+  ],
+  "placement_A_or_B": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A13.05",
+  "segment": "S13",
+  "name": "橋墩",
+  "reference_set": [
+   "REFERENCES/native/167.jpg",
+   "REFERENCES/native/171.jpg",
+   "REFERENCES/native/175.jpg",
+   "REFERENCES/native/180.jpg"
+  ],
+  "time_window_frames": [
+   9990,
+   11040
+  ],
+  "placement_A_or_B": "約 166.5 秒濺水，水道左右彎，起伏處跳起收幣，轉入橋底。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A14.01",
+  "segment": "S14",
+  "name": "斜面水口",
+  "reference_set": [
+   "REFERENCES/native/183.jpg",
+   "REFERENCES/native/185.jpg",
+   "REFERENCES/native/189.jpg",
+   "REFERENCES/native/194.jpg"
+  ],
+  "time_window_frames": [
+   11040,
+   11700
+  ],
+  "placement_A_or_B": "橋底水面上坡回到彩磚，外側有抬升路及道具列，隨後短跳。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A14.02",
+  "segment": "S14",
+  "name": "藍綠彩磚",
+  "reference_set": [
+   "REFERENCES/native/183.jpg",
+   "REFERENCES/native/185.jpg",
+   "REFERENCES/native/189.jpg",
+   "REFERENCES/native/194.jpg"
+  ],
+  "time_window_frames": [
+   11040,
+   11700
+  ],
+  "placement_A_or_B": "橋底水面上坡回到彩磚，外側有抬升路及道具列，隨後短跳。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A14.03",
+  "segment": "S14",
+  "name": "橋下暗面",
+  "reference_set": [
+   "REFERENCES/native/183.jpg",
+   "REFERENCES/native/185.jpg",
+   "REFERENCES/native/189.jpg",
+   "REFERENCES/native/194.jpg"
+  ],
+  "time_window_frames": [
+   11040,
+   11700
+  ],
+  "placement_A_or_B": "橋底水面上坡回到彩磚，外側有抬升路及道具列，隨後短跳。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A14.04",
+  "segment": "S14",
+  "name": "外軌",
+  "reference_set": [
+   "REFERENCES/native/183.jpg",
+   "REFERENCES/native/185.jpg",
+   "REFERENCES/native/189.jpg",
+   "REFERENCES/native/194.jpg"
+  ],
+  "time_window_frames": [
+   11040,
+   11700
+  ],
+  "placement_A_or_B": "橋底水面上坡回到彩磚，外側有抬升路及道具列，隨後短跳。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A15.01",
+  "segment": "S15",
+  "name": "灰銀路肩",
+  "reference_set": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "time_window_frames": [
+   11700,
+   12707
+  ],
+  "placement_A_or_B": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A15.02",
+  "segment": "S15",
+  "name": "拱欄",
+  "reference_set": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "time_window_frames": [
+   11700,
+   12707
+  ],
+  "placement_A_or_B": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A15.03",
+  "segment": "S15",
+  "name": "交叉橋",
+  "reference_set": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "time_window_frames": [
+   11700,
+   12707
+  ],
+  "placement_A_or_B": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A15.04",
+  "segment": "S15",
+  "name": "列車形遠景",
+  "reference_set": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "time_window_frames": [
+   11700,
+   12707
+  ],
+  "placement_A_or_B": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A15.05",
+  "segment": "S15",
+  "name": "門環",
+  "reference_set": [
+   "REFERENCES/native/199.jpg",
+   "REFERENCES/native/201.jpg",
+   "REFERENCES/native/205.jpg",
+   "REFERENCES/native/209.jpg"
+  ],
+  "time_window_frames": [
+   11700,
+   12707
+  ],
+  "placement_A_or_B": "貼右邊軌道，轉往灰銀肩帶，再回彩磚。前方圓門與橫跨橋架重疊。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A16.01",
+  "segment": "S16",
+  "name": "雲洞",
+  "reference_set": [
+   "REFERENCES/native/213.jpg",
+   "REFERENCES/native/218.jpg",
+   "REFERENCES/native/224.jpg"
+  ],
+  "time_window_frames": [
+   12707,
+   13536
+  ],
+  "placement_A_or_B": "4/5 出現後從亮雲洞飛向黑色星空，站體紅色構件逐漸放大。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A16.02",
+  "segment": "S16",
+  "name": "星線",
+  "reference_set": [
+   "REFERENCES/native/213.jpg",
+   "REFERENCES/native/218.jpg",
+   "REFERENCES/native/224.jpg"
+  ],
+  "time_window_frames": [
+   12707,
+   13536
+  ],
+  "placement_A_or_B": "4/5 出現後從亮雲洞飛向黑色星空，站體紅色構件逐漸放大。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A16.03",
+  "segment": "S16",
+  "name": "軌道站體",
+  "reference_set": [
+   "REFERENCES/native/213.jpg",
+   "REFERENCES/native/218.jpg",
+   "REFERENCES/native/224.jpg"
+  ],
+  "time_window_frames": [
+   12707,
+   13536
+  ],
+  "placement_A_or_B": "4/5 出現後從亮雲洞飛向黑色星空，站體紅色構件逐漸放大。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A16.04",
+  "segment": "S16",
+  "name": "發光接駁座",
+  "reference_set": [
+   "REFERENCES/native/213.jpg",
+   "REFERENCES/native/218.jpg",
+   "REFERENCES/native/224.jpg"
+  ],
+  "time_window_frames": [
+   12707,
+   13536
+  ],
+  "placement_A_or_B": "4/5 出現後從亮雲洞飛向黑色星空，站體紅色構件逐漸放大。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A17.01",
+  "segment": "S17",
+  "name": "混凝土板",
+  "reference_set": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "time_window_frames": [
+   13536,
+   14760
+  ],
+  "placement_A_or_B": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A17.02",
+  "segment": "S17",
+  "name": "紅色內圈",
+  "reference_set": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "time_window_frames": [
+   13536,
+   14760
+  ],
+  "placement_A_or_B": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A17.03",
+  "segment": "S17",
+  "name": "警示邊",
+  "reference_set": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "time_window_frames": [
+   13536,
+   14760
+  ],
+  "placement_A_or_B": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A17.04",
+  "segment": "S17",
+  "name": "管線",
+  "reference_set": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "time_window_frames": [
+   13536,
+   14760
+  ],
+  "placement_A_or_B": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A17.05",
+  "segment": "S17",
+  "name": "環梁",
+  "reference_set": [
+   "REFERENCES/native/228.jpg",
+   "REFERENCES/native/233.jpg",
+   "REFERENCES/native/239.jpg",
+   "REFERENCES/native/243.jpg"
+  ],
+  "time_window_frames": [
+   13536,
+   14760
+  ],
+  "placement_A_or_B": "落在金屬路，外彎後沿連續右轉繞入站體，看到上層道路跨越。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A18.01",
+  "segment": "S18",
+  "name": "半管面板",
+  "reference_set": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "time_window_frames": [
+   14760,
+   15720
+  ],
+  "placement_A_or_B": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A18.02",
+  "segment": "S18",
+  "name": "壓塊",
+  "reference_set": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "time_window_frames": [
+   14760,
+   15720
+  ],
+  "placement_A_or_B": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A18.03",
+  "segment": "S18",
+  "name": "預警投影",
+  "reference_set": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "time_window_frames": [
+   14760,
+   15720
+  ],
+  "placement_A_or_B": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A18.04",
+  "segment": "S18",
+  "name": "橫肋",
+  "reference_set": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "time_window_frames": [
+   14760,
+   15720
+  ],
+  "placement_A_or_B": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A18.05",
+  "segment": "S18",
+  "name": "邊燈",
+  "reference_set": [
+   "REFERENCES/native/246.jpg",
+   "REFERENCES/native/251.jpg",
+   "REFERENCES/native/256.jpg",
+   "REFERENCES/native/260.jpg"
+  ],
+  "time_window_frames": [
+   14760,
+   15720
+  ],
+  "placement_A_or_B": "沿發光坡口滑入凹形路面，箱列向側牆延伸，頭頂出現方塊及投影。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A19.01",
+  "segment": "S19",
+  "name": "波帶",
+  "reference_set": [
+   "REFERENCES/native/263.jpg",
+   "REFERENCES/native/266.jpg",
+   "REFERENCES/native/270.jpg"
+  ],
+  "time_window_frames": [
+   15720,
+   16288
+  ],
+  "placement_A_or_B": "越過橫向起伏後半管攤平，切至透孔金屬板，經多塊箭板駛向星門。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A19.02",
+  "segment": "S19",
+  "name": "透孔甲板",
+  "reference_set": [
+   "REFERENCES/native/263.jpg",
+   "REFERENCES/native/266.jpg",
+   "REFERENCES/native/270.jpg"
+  ],
+  "time_window_frames": [
+   15720,
+   16288
+  ],
+  "placement_A_or_B": "越過橫向起伏後半管攤平，切至透孔金屬板，經多塊箭板駛向星門。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A19.03",
+  "segment": "S19",
+  "name": "連續箭板",
+  "reference_set": [
+   "REFERENCES/native/263.jpg",
+   "REFERENCES/native/266.jpg",
+   "REFERENCES/native/270.jpg"
+  ],
+  "time_window_frames": [
+   15720,
+   16288
+  ],
+  "placement_A_or_B": "越過橫向起伏後半管攤平，切至透孔金屬板，經多塊箭板駛向星門。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A19.04",
+  "segment": "S19",
+  "name": "出站門",
+  "reference_set": [
+   "REFERENCES/native/263.jpg",
+   "REFERENCES/native/266.jpg",
+   "REFERENCES/native/270.jpg"
+  ],
+  "time_window_frames": [
+   15720,
+   16288
+  ],
+  "placement_A_or_B": "越過橫向起伏後半管攤平，切至透孔金屬板，經多塊箭板駛向星門。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A20.01",
+  "segment": "S20",
+  "name": "星球弧面",
+  "reference_set": [
+   "REFERENCES/native/274.jpg",
+   "REFERENCES/native/279.jpg",
+   "REFERENCES/native/281.jpg",
+   "REFERENCES/native/285.jpg"
+  ],
+  "time_window_frames": [
+   16288,
+   17148
+  ],
+  "placement_A_or_B": "5/5 出現，星球位於畫面上方，主車飛向多個星環，彩色光流旋轉，紅路露出。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A20.02",
+  "segment": "S20",
+  "name": "星門串",
+  "reference_set": [
+   "REFERENCES/native/274.jpg",
+   "REFERENCES/native/279.jpg",
+   "REFERENCES/native/281.jpg",
+   "REFERENCES/native/285.jpg"
+  ],
+  "time_window_frames": [
+   16288,
+   17148
+  ],
+  "placement_A_or_B": "5/5 出現，星球位於畫面上方，主車飛向多個星環，彩色光流旋轉，紅路露出。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A20.03",
+  "segment": "S20",
+  "name": "彩色光流",
+  "reference_set": [
+   "REFERENCES/native/274.jpg",
+   "REFERENCES/native/279.jpg",
+   "REFERENCES/native/281.jpg",
+   "REFERENCES/native/285.jpg"
+  ],
+  "time_window_frames": [
+   16288,
+   17148
+  ],
+  "placement_A_or_B": "5/5 出現，星球位於畫面上方，主車飛向多個星環，彩色光流旋轉，紅路露出。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A20.04",
+  "segment": "S20",
+  "name": "遠方紅路",
+  "reference_set": [
+   "REFERENCES/native/274.jpg",
+   "REFERENCES/native/279.jpg",
+   "REFERENCES/native/281.jpg",
+   "REFERENCES/native/285.jpg"
+  ],
+  "time_window_frames": [
+   16288,
+   17148
+  ],
+  "placement_A_or_B": "5/5 出現，星球位於畫面上方，主車飛向多個星環，彩色光流旋轉，紅路露出。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A21.01",
+  "segment": "S21",
+  "name": "紅金磚面",
+  "reference_set": [
+   "REFERENCES/native/289.jpg",
+   "REFERENCES/native/292.jpg",
+   "REFERENCES/native/296.jpg",
+   "REFERENCES/native/301.jpg"
+  ],
+  "time_window_frames": [
+   17148,
+   18120
+  ],
+  "placement_A_or_B": "約 285.8 秒落在暖紅磚，前方可見兩帶纏繞，越過道具排後沿側坡轉向。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A21.02",
+  "segment": "S21",
+  "name": "高低支帶",
+  "reference_set": [
+   "REFERENCES/native/289.jpg",
+   "REFERENCES/native/292.jpg",
+   "REFERENCES/native/296.jpg",
+   "REFERENCES/native/301.jpg"
+  ],
+  "time_window_frames": [
+   17148,
+   18120
+  ],
+  "placement_A_or_B": "約 285.8 秒落在暖紅磚，前方可見兩帶纏繞，越過道具排後沿側坡轉向。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A21.03",
+  "segment": "S21",
+  "name": "星形接縫",
+  "reference_set": [
+   "REFERENCES/native/289.jpg",
+   "REFERENCES/native/292.jpg",
+   "REFERENCES/native/296.jpg",
+   "REFERENCES/native/301.jpg"
+  ],
+  "time_window_frames": [
+   17148,
+   18120
+  ],
+  "placement_A_or_B": "約 285.8 秒落在暖紅磚，前方可見兩帶纏繞，越過道具排後沿側坡轉向。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A21.04",
+  "segment": "S21",
+  "name": "短跳板",
+  "reference_set": [
+   "REFERENCES/native/289.jpg",
+   "REFERENCES/native/292.jpg",
+   "REFERENCES/native/296.jpg",
+   "REFERENCES/native/301.jpg"
+  ],
+  "time_window_frames": [
+   17148,
+   18120
+  ],
+  "placement_A_or_B": "約 285.8 秒落在暖紅磚，前方可見兩帶纏繞，越過道具排後沿側坡轉向。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A22.01",
+  "segment": "S22",
+  "name": "長箭帶",
+  "reference_set": [
+   "REFERENCES/native/304.jpg",
+   "REFERENCES/native/306.jpg",
+   "REFERENCES/native/308.jpg",
+   "REFERENCES/native/311.jpg",
+   "REFERENCES/native/316.jpg"
+  ],
+  "time_window_frames": [
+   18120,
+   19164
+  ],
+  "placement_A_or_B": "寬箭帶沿彎心展開，車手靠欄修線，再壓上白色短坡。上方多條支帶穿過。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A22.02",
+  "segment": "S22",
+  "name": "白色坡唇",
+  "reference_set": [
+   "REFERENCES/native/304.jpg",
+   "REFERENCES/native/306.jpg",
+   "REFERENCES/native/308.jpg",
+   "REFERENCES/native/311.jpg",
+   "REFERENCES/native/316.jpg"
+  ],
+  "time_window_frames": [
+   18120,
+   19164
+  ],
+  "placement_A_or_B": "寬箭帶沿彎心展開，車手靠欄修線，再壓上白色短坡。上方多條支帶穿過。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A22.03",
+  "segment": "S22",
+  "name": "交織支架",
+  "reference_set": [
+   "REFERENCES/native/304.jpg",
+   "REFERENCES/native/306.jpg",
+   "REFERENCES/native/308.jpg",
+   "REFERENCES/native/311.jpg",
+   "REFERENCES/native/316.jpg"
+  ],
+  "time_window_frames": [
+   18120,
+   19164
+  ],
+  "placement_A_or_B": "寬箭帶沿彎心展開，車手靠欄修線，再壓上白色短坡。上方多條支帶穿過。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A22.04",
+  "segment": "S22",
+  "name": "紅欄",
+  "reference_set": [
+   "REFERENCES/native/304.jpg",
+   "REFERENCES/native/306.jpg",
+   "REFERENCES/native/308.jpg",
+   "REFERENCES/native/311.jpg",
+   "REFERENCES/native/316.jpg"
+  ],
+  "time_window_frames": [
+   18120,
+   19164
+  ],
+  "placement_A_or_B": "寬箭帶沿彎心展開，車手靠欄修線，再壓上白色短坡。上方多條支帶穿過。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A23.01",
+  "segment": "S23",
+  "name": "回程星環",
+  "reference_set": [
+   "REFERENCES/native/319.jpg",
+   "REFERENCES/native/323.jpg",
+   "REFERENCES/native/326.jpg"
+  ],
+  "time_window_frames": [
+   19164,
+   19560
+  ],
+  "placement_A_or_B": "穿金星門，離開紅路，光流在身下收束，向直線彩路降落。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A23.02",
+  "segment": "S23",
+  "name": "彩色尾流",
+  "reference_set": [
+   "REFERENCES/native/319.jpg",
+   "REFERENCES/native/323.jpg",
+   "REFERENCES/native/326.jpg"
+  ],
+  "time_window_frames": [
+   19164,
+   19560
+  ],
+  "placement_A_or_B": "穿金星門，離開紅路，光流在身下收束，向直線彩路降落。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A23.03",
+  "segment": "S23",
+  "name": "直路接台",
+  "reference_set": [
+   "REFERENCES/native/319.jpg",
+   "REFERENCES/native/323.jpg",
+   "REFERENCES/native/326.jpg"
+  ],
+  "time_window_frames": [
+   19164,
+   19560
+  ],
+  "placement_A_or_B": "穿金星門，離開紅路，光流在身下收束，向直線彩路降落。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A23.04",
+  "segment": "S23",
+  "name": "雲團",
+  "reference_set": [
+   "REFERENCES/native/319.jpg",
+   "REFERENCES/native/323.jpg",
+   "REFERENCES/native/326.jpg"
+  ],
+  "time_window_frames": [
+   19164,
+   19560
+  ],
+  "placement_A_or_B": "穿金星門，離開紅路，光流在身下收束，向直線彩路降落。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A24.01",
+  "segment": "S24",
+  "name": "雲上海灣",
+  "reference_set": [
+   "REFERENCES/native/326.jpg",
+   "REFERENCES/native/332.jpg",
+   "REFERENCES/native/334.jpg",
+   "REFERENCES/native/341.jpg"
+  ],
+  "time_window_frames": [
+   19560,
+   20580
+  ],
+  "placement_A_or_B": "回到多色方磚，向左再右，332.4 秒遭閃電，車縮小，341 秒穿過道具列。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A24.02",
+  "segment": "S24",
+  "name": "外側拱橋",
+  "reference_set": [
+   "REFERENCES/native/326.jpg",
+   "REFERENCES/native/332.jpg",
+   "REFERENCES/native/334.jpg",
+   "REFERENCES/native/341.jpg"
+  ],
+  "time_window_frames": [
+   19560,
+   20580
+  ],
+  "placement_A_or_B": "回到多色方磚，向左再右，332.4 秒遭閃電，車縮小，341 秒穿過道具列。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A24.03",
+  "segment": "S24",
+  "name": "道具列",
+  "reference_set": [
+   "REFERENCES/native/326.jpg",
+   "REFERENCES/native/332.jpg",
+   "REFERENCES/native/334.jpg",
+   "REFERENCES/native/341.jpg"
+  ],
+  "time_window_frames": [
+   19560,
+   20580
+  ],
+  "placement_A_or_B": "回到多色方磚，向左再右，332.4 秒遭閃電，車縮小，341 秒穿過道具列。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A24.04",
+  "segment": "S24",
+  "name": "閃電特效",
+  "reference_set": [
+   "REFERENCES/native/326.jpg",
+   "REFERENCES/native/332.jpg",
+   "REFERENCES/native/334.jpg",
+   "REFERENCES/native/341.jpg"
+  ],
+  "time_window_frames": [
+   19560,
+   20580
+  ],
+  "placement_A_or_B": "回到多色方磚，向左再右，332.4 秒遭閃電，車縮小，341 秒穿過道具列。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A25.01",
+  "segment": "S25",
+  "name": "星門背面",
+  "reference_set": [
+   "REFERENCES/native/345.jpg",
+   "REFERENCES/native/351.jpg",
+   "REFERENCES/native/356.jpg",
+   "REFERENCES/native/359.jpg"
+  ],
+  "time_window_frames": [
+   20580,
+   21605
+  ],
+  "placement_A_or_B": "沿曲線轉回圓門，兩次靠近內欄，經發光板起飛，從門心穿過。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A25.02",
+  "segment": "S25",
+  "name": "外圈燈",
+  "reference_set": [
+   "REFERENCES/native/345.jpg",
+   "REFERENCES/native/351.jpg",
+   "REFERENCES/native/356.jpg",
+   "REFERENCES/native/359.jpg"
+  ],
+  "time_window_frames": [
+   20580,
+   21605
+  ],
+  "placement_A_or_B": "沿曲線轉回圓門，兩次靠近內欄，經發光板起飛，從門心穿過。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A25.03",
+  "segment": "S25",
+  "name": "終點跳板",
+  "reference_set": [
+   "REFERENCES/native/345.jpg",
+   "REFERENCES/native/351.jpg",
+   "REFERENCES/native/356.jpg",
+   "REFERENCES/native/359.jpg"
+  ],
+  "time_window_frames": [
+   20580,
+   21605
+  ],
+  "placement_A_or_B": "沿曲線轉回圓門，兩次靠近內欄，經發光板起飛，從門心穿過。",
+  "method_C": "沿樣條掃掠，另設碰撞面",
+  "size_D": null
+ },
+ {
+  "id": "A25.04",
+  "segment": "S25",
+  "name": "棋格環",
+  "reference_set": [
+   "REFERENCES/native/345.jpg",
+   "REFERENCES/native/351.jpg",
+   "REFERENCES/native/356.jpg",
+   "REFERENCES/native/359.jpg"
+  ],
+  "time_window_frames": [
+   20580,
+   21605
+  ],
+  "placement_A_or_B": "沿曲線轉回圓門，兩次靠近內欄，經發光板起飛，從門心穿過。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A26.01",
+  "segment": "S26",
+  "name": "衝線字樣",
+  "reference_set": [
+   "REFERENCES/native/361.jpg",
+   "REFERENCES/native/365.jpg",
+   "REFERENCES/native/370.jpg",
+   "REFERENCES/native/379.jpg"
+  ],
+  "time_window_frames": [
+   21605,
+   22920
+  ],
+  "placement_A_or_B": "空中出現 FINISH，鏡頭切向正面，角色慶祝，排名及選項浮現。",
+  "method_C": "獨立介面層",
+  "size_D": null
+ },
+ {
+  "id": "A26.02",
+  "segment": "S26",
+  "name": "排名層",
+  "reference_set": [
+   "REFERENCES/native/361.jpg",
+   "REFERENCES/native/365.jpg",
+   "REFERENCES/native/370.jpg",
+   "REFERENCES/native/379.jpg"
+  ],
+  "time_window_frames": [
+   21605,
+   22920
+  ],
+  "placement_A_or_B": "空中出現 FINISH，鏡頭切向正面，角色慶祝，排名及選項浮現。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A26.03",
+  "segment": "S26",
+  "name": "賽後選單",
+  "reference_set": [
+   "REFERENCES/native/361.jpg",
+   "REFERENCES/native/365.jpg",
+   "REFERENCES/native/370.jpg",
+   "REFERENCES/native/379.jpg"
+  ],
+  "time_window_frames": [
+   21605,
+   22920
+  ],
+  "placement_A_or_B": "空中出現 FINISH，鏡頭切向正面，角色慶祝，排名及選項浮現。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A27.01",
+  "segment": "S27",
+  "name": "過場徽章",
+  "reference_set": [
+   "REFERENCES/native/386.jpg"
+  ],
+  "time_window_frames": [
+   22920,
+   23280
+  ],
+  "placement_A_or_B": "暗場後出現徽章，進入重播。",
+  "method_C": "獨立介面層",
+  "size_D": null
+ },
+ {
+  "id": "A28.01",
+  "segment": "S28",
+  "name": "高空總覽",
+  "reference_set": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "time_window_frames": [
+   23280,
+   25860
+  ],
+  "placement_A_or_B": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A28.02",
+  "segment": "S28",
+  "name": "橋側桁架",
+  "reference_set": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "time_window_frames": [
+   23280,
+   25860
+  ],
+  "placement_A_or_B": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "method_C": "實例批次，近遠兩級",
+  "size_D": null
+ },
+ {
+  "id": "A28.03",
+  "segment": "S28",
+  "name": "側向水花",
+  "reference_set": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "time_window_frames": [
+   23280,
+   25860
+  ],
+  "placement_A_or_B": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "method_C": "遠景分層／透明池，限制覆蓋",
+  "size_D": null
+ },
+ {
+  "id": "A28.04",
+  "segment": "S28",
+  "name": "圓筒外殼",
+  "reference_set": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "time_window_frames": [
+   23280,
+   25860
+  ],
+  "placement_A_or_B": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A28.05",
+  "segment": "S28",
+  "name": "星門外環",
+  "reference_set": [
+   "REFERENCES/native/388.jpg",
+   "REFERENCES/native/392.jpg",
+   "REFERENCES/native/395.jpg",
+   "REFERENCES/native/401.jpg",
+   "REFERENCES/native/407.jpg",
+   "REFERENCES/native/413.jpg",
+   "REFERENCES/native/416.jpg",
+   "REFERENCES/native/419.jpg",
+   "REFERENCES/native/422.jpg",
+   "REFERENCES/native/425.jpg",
+   "REFERENCES/native/428.jpg"
+  ],
+  "time_window_frames": [
+   23280,
+   25860
+  ],
+  "placement_A_or_B": "遠景、側拍及低位連剪，展示橋底、車群、水面、機械出口及尾段圓門。",
+  "method_C": "徑向重複件＋近景輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A29.01",
+  "segment": "S29",
+  "name": "獎盃",
+  "reference_set": [
+   "REFERENCES/native/436.jpg"
+  ],
+  "time_window_frames": [
+   25860,
+   26375
+  ],
+  "placement_A_or_B": "黑場後展示獎盃、名次與積分，439 秒仍見結算，末幀已切到深色底紋。",
+  "method_C": "獨立低模，先檢輪廓",
+  "size_D": null
+ },
+ {
+  "id": "A29.02",
+  "segment": "S29",
+  "name": "成績表",
+  "reference_set": [
+   "REFERENCES/native/436.jpg"
+  ],
+  "time_window_frames": [
+   25860,
+   26375
+  ],
+  "placement_A_or_B": "黑場後展示獎盃、名次與積分，439 秒仍見結算，末幀已切到深色底紋。",
+  "method_C": "獨立介面層",
+  "size_D": null
+ }
+]
