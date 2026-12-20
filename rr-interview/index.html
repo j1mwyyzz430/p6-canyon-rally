@@ -1,0 +1,47 @@
+<!doctype html><html lang="zh-HK"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>駕駛體驗訪談 · Star Isles Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#223057,transparent 60%),#0b1020;color:#eff3ff;font:16px/1.6 system-ui,sans-serif;min-height:100vh}main{max-width:760px;margin:auto;padding:24px 16px 60px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}strong,small{color:#73f3d2;letter-spacing:.08em}strong{font:italic bold 16px monospace}h1{font-size:clamp(24px,5vw,34px);margin:14px 0 0}p,footer{color:#b5c2df;margin:6px 0 15px}button,textarea{font:inherit;color:inherit;border:1px solid #405070;background:#1b2740;border-radius:12px;padding:11px 16px;cursor:pointer}button:hover,button:focus-visible{border-color:#78f5dc}button:disabled{opacity:.4}#jump{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:16px 0 22px}#jump button{padding:7px 0;font-size:14px;border-radius:7px}.done{background:#16413f;color:#91ffe1}.now{outline:2px solid #ffc977}article{background:#111a30ed;border:1px solid #354363;border-radius:20px;padding:clamp(14px,4vw,28px)}h2{font-size:23px;margin:6px 0 14px}h3{font-size:17px;margin:18px 0 9px}.opt{width:100%;text-align:left;display:flex;gap:12px;align-items:center;margin:8px 0}.opt b{color:#b7c7ef;font:600 15px monospace}.opt[aria-pressed=true]{background:#163f40;border-color:#69efd0;color:#b1ffea}.opt[aria-pressed=true] b{color:#73f3d2}textarea{cursor:text;width:100%;resize:vertical;margin-top:8px}nav{margin-top:17px}.primary{background:#78f4d3;color:#0c252c;font-weight:700}footer{margin-top:18px;font-size:14px}#out{white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}progress{width:100%;accent-color:#70f6d7;height:9px}details{margin-top:14px}@media(max-width:470px){button{padding:11px 10px}main{padding:16px 11px}#jump{gap:4px}.opt{font-size:15px}}
+</style>
+<main><header><strong>✦ STAR ISLES / RR</strong><button id="review">答案總覽 ↗</button></header>
+<h1>駕駛體驗 · 製作人訪談</h1><div class=row><span id=count></span><small id=status></small></div><details><summary>匯入進度（JSON）</summary><input type=file id=file accept=".json"></details><progress id=bar max=20></progress><div id=jump></div><article id=card></article><footer>只儲存在目前瀏覽器。換裝置或關閉分頁前，建議先匯出。答案不會自動傳送。</footer></main>
+<script>
+const $=id=>document.getElementById(id), ref='以 Mario Kart World 的表現為參考，先研究再決定', Q=[
+['手感與參考實錄有衝突時，你揀邊一版？',['同一個彎，兩版只能揀一個繼續做。','我親自玩落更舒服、好玩嗰版','動作時間同原片更接近嗰版']],
+['直路盡頭有個直角彎，只踩油門會點？',['全程冇掂方向掣。','保持原方向直行，可能撞欄或跌出道路','輕微引導，仍須自己轉彎','自動跟大部分彎','全自動跟路'],['掉頭後呢？','可以逆向駕駛，顯示逆向提示','自動轉回正方向','禁止掉頭']],
+['正面撞欄同輕擦護欄',['正撞後仍踩住油門。','頂住牆停低','輕微反彈','自動沿牆轉向','可能打轉',ref],['輕擦護欄時呢？','明顯減速','輕微減速','保持速度',ref]],
+['由上層跳去下層，成功着地後點處理？',['下層係另一段路。','可以行駛，另計檢查點','只准合理捷徑','偏離指定路線就救援',ref]],
+['特殊駕駛功能點排優先？',...['主動蓄力跳躍','牆面駕駛','欄杆滑行','空中特技及落地加速','水面駕駛','滑翔飛行','倒帶','跟車氣流加速','起步加速'].map(x=>[x,'必須有','日後加入','不需要'])],
+['高速轉向一秒後放手',['車身如何回正？','即時回正','少量慣性','明顯側滑','偏真實賽車',ref],['普通轉彎同漂移嘅分別？','要明顯','輕微就夠']],
+['右漂期間，方向推盡向左',['一直按住漂移。','維持右漂，擴大轉彎半徑','切換左漂','取消漂移',ref],['高手與新手時間差？','目標約10秒／180秒','約30秒／180秒','約60秒／180秒','由技術自然產生，不指定差距']],
+['普通飛躍，未打開滑翔裝置',['滯空兩秒，向右推盡可以修正幾多？','只改姿態','半架至一架車身','兩至三架車身','由道路左邊移到右邊',ref],['同一跳台，三級加速起飛？','飛得更遠，滯空時間大致相同','更高、更遠、更久','自動修正落點','完全按物理，飛過平台自負',ref]],
+['衝出飛行跳台，展開滑翔裝置',['前方有高低兩條路，你想點控制？','自動跟路，只能左右微調','自由轉向、俯衝及抬頭，用高度換速度，不能無限飛行','可以掉頭、爬升及繞圈',ref],['錯過原定降落平台，下面仲有路。','繼續飛，尋找合法落點','飛出指定區域就救援','自動引導降落',ref]],
+['水面上急轉彎，架車應該點反應？',['用同陸地一樣嘅速度入彎。','跟陸地一樣，只改水花及聲音','轉向慢少少，放手後仍有少量滑行','明顯漂浮，要提早大幅轉向',ref]],
+['平路追尾鏡頭，想睇到幾多架車？',['直路巡航時，車身佔畫面闊度約幾多？','近鏡，約四分一','中距離，約六分一','遠鏡，約十分一','睇過三張同場對比圖先揀',ref]],
+['連續兩次放漂，鏡頭點樣回應？',['第二次加速時，第一次效果仲未完。','距離同視野都固定','車距固定，視野輕微擴闊一次，保持到加速完','鏡頭平滑後移一次，唔好重複抽動','每次放漂都有短促拉遠',ref]],
+['上坡接近山頂，前面突然落斜',['車頭開始向下時，畫面點跟？','跟車身即時俯衝','保持地平線平穩，慢慢望向落點','越頂前已望向下一段道路',ref]],
+['第一個跳台，輕輕收油就跌落去',['如果只可以先試一種改法？','拉近接收平台或加長落地區','調整跳台起飛力度','保留難度，提早提示要助跑','先比較實測落點再揀']],
+['分流到上下兩層，想點樣揀路？',['第一圈完全未認路。','兩條路一早望到，清楚標示去向','上層要掌握起跳時機，下層容易到達','其中一條藏起來，靠探索發現',ref]],
+['畫面精細度同流暢度衝突時',['假設 iPad 9 繁忙路段跌到每秒 22 格，優先點做？','自動減少裝飾，保留清晰路面','先降低畫面解像度，保留景物','簡化特效及陰影，保持清晰度','先睇同場比較再揀']],
+['漂移儲滿第三級，最想靠咩辨認？',['只揀主要訊號，其他可以輔助。','排氣管火焰逐級變色及變大','輪胎火花逐級改變','車尾附近顯示三級符號','畫面固定位置顯示進度條',ref]],
+['埋彎時音樂好大聲，放漂時機點提示？',['每升一級，你希望聽到咩？','三級各有短音，音高遞增','只在最高級響一下','只靠引擎自然升調','唔需要聲音提示',ref]],
+['飛過平台後，倒帶點用？',['單人練習中，想重試同一跳。','按住倒帶，自選放手位置','一按返回起跳前安全位置','由系統救援，另設倒帶掣',ref],['用過倒帶嗰圈點計時？','保留成績，標示用過倒帶','只計練習，不入最佳紀錄','時間繼續走，仍可入榜','留待計時模式再決定']],
+['最後驗收，你會因邊一點要求再改？',['假設只剩一日可修正，以下問題同時存在。','漂移唔夠爽，連續過彎欠節奏','正常速度偶爾飛過平台或被錯誤救援','鏡頭突然拉遠，難判斷落點','iPad 觸控偶有延遲或掉幀','全部都要解決先接受']]
+];
+const seed=[];
+const key='rr-vision-v1'+location.pathname;
+let a=Q.map((q,i)=>({v:q.slice(1).map((_,j)=>seed[i]?.[j]??-1),note:''})),i=0;
+function valid(b){return Array.isArray(b)&&b.length===20&&b.every((r,k)=>typeof r?.note==='string'&&Array.isArray(r.v)&&r.v.length===Q[k].length-1&&r.v.every((x,j)=>Number.isInteger(x)&&x>=-1&&x<Q[k][j+1].length))}
+try{let b=JSON.parse(localStorage.getItem(key));if(valid(b?.a)){a=b.a;i=Number.isInteger(b.i)&&b.i>=0&&b.i<=20?b.i:8}}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify({a,i}));$('status').textContent='已儲存於本機'}catch{$('status').textContent='請手動匯出備份'}}
+const done=k=>a[k].v.every((x,j)=>x>=0&&(x<Q[k][j+1].length-1||a[k].note.trim()));
+function topbar(){let n=a.filter((_,k)=>done(k)).length;$('count').textContent='已完成 '+n+' / 20';$('bar').value=n;$('jump').innerHTML=Q.map((_,k)=>'<button onclick="go('+k+')" class="'+(done(k)?'done ':'')+(k===i?'now':'')+'">'+(k+1)+'</button>').join('')}
+function go(k){i=k;render();scrollTo(0,0)}
+function pick(j,x){a[i].v[j]=x;mark();topbar();save()}
+function mark(){document.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',a[i].v[b.dataset.j]==b.dataset.x))}
+function data(){return Q.map((q,k)=>({題號:k+1,題目:q[0],完成:!!done(k),回答:q.slice(1).map((s,j)=>({問題:s[0],選擇:s[a[k].v[j]+1]&&a[k].v[j]>=0?s[a[k].v[j]+1]:a[k].v[j]<0?'未答':'自訂'})),補充:a[k].note}))}
+function summary(){return data().map(r=>r.題號+'. '+r.題目+(r.完成?'':'【未完成】')+'\n'+r.回答.map(x=>x.問題+' → '+x.選擇).join('\n')+(r.補充?'\n補充：'+r.補充:'')).join('\n\n')}
+function download(json){let b=new Blob([json?JSON.stringify({a,訪談:data()},null,2):summary()],{type:json?'application/json':'text/plain;charset=utf-8'}),l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='RR-Answers.'+(json?'json':'txt');l.click();setTimeout(()=>URL.revokeObjectURL(l.href),30000)}
+function render(){topbar();save();if(i===20){$('card').innerHTML='<h2>答案總覽</h2><p>下載 JSON 傳回聊天，或者複製全文貼畀我。未填完都可以匯出。</p><div class=row><button class=primary onclick="download(true)">下載 JSON</button><button onclick="download(false)">下載 TXT</button><button id=copy>複製全文</button></div><p id=msg></p><div id=out></div>';$('out').textContent=summary();$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(summary());$('msg').textContent='已複製'}catch{$('msg').textContent='請下載 TXT 或長按選取文字'}};return}
+let q=Q[i];$('card').innerHTML='<small>Q '+String(i+1).padStart(2,'0')+' / 20　'+(i<8?'駕駛與操控':i<10?'特殊駕駛':i<13?'跟車鏡頭':i<16?'賽道與畫面':i<18?'視聽回饋':'玩法與驗收')+'</small><h2>'+q[0]+'</h2>'+q.slice(1).map((s,j)=>'<h3>'+s[0]+'</h3>'+[...s.slice(1),'自訂（請喺下方補充）'].map((v,x)=>'<button class=opt data-j='+j+' data-x='+x+' onclick="pick('+j+','+x+')"><b>'+String.fromCharCode(65+x)+'</b>'+v+'</button>').join('')).join('')+'<textarea id=notes rows=2 placeholder="補充想法，可以用語音輸入…" aria-label="補充"></textarea><nav><button id=prev>← 上一題</button><button onclick="go(i+1)">略過</button><button class=primary id=next>'+(i===19?'查看答案':'下一題 →')+'</button></nav>';$('notes').value=a[i].note;$('notes').oninput=e=>{a[i].note=e.target.value;save();topbar()};$('prev').disabled=!i;$('prev').onclick=()=>go(i-1);$('next').onclick=()=>done(i)?go(i+1):alert('請完成各項選擇，自訂答案要加補充。亦可以按略過。');mark()}
+$('review').onclick=()=>go(20);$('file').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text());if(!valid(b.a))throw Error();if(confirm('用匯入答案取代目前進度？')){a=b.a;let k=a.findIndex((_,j)=>!done(j));go(k<0?20:k)}}catch{alert('請選擇本問卷匯出的 JSON')}};render()
+</script></html>
