@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#101831"><title>星嶼飛馳 · R3 試駕</title><link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 5% 88%,#184a84,transparent 70%),linear-gradient(135deg,#081331,#211642);color:white;font:600 17px/1.6 system-ui,sans-serif}main{width:min(80%,490px)}h1{font-size:clamp(38px,8vw,68px);margin:14px 0;line-height:1.25}b{font:900 italic 21px Arial;letter-spacing:.05em}b span{color:#76f4ff}.line{width:100%;height:6px;border-radius:12px;background:#ffffff30;overflow:hidden;margin:32px 0 15px}i{display:block;width:6%;height:100%;background:linear-gradient(90deg,#65faff,#979bff,#ff849e,#ffe28c)}small{float:right;color:#a9cae9}p{color:#e4f4ff;margin:0}button{border:0;border-radius:30px;background:#71ecff;color:#111931;font:inherit;padding:10px 25px;margin-top:14px}
+</style></head><body><main><small>R3</small><b>PRISM <span>RALLY</span></b><h1>彩虹之路</h1><div class="line"><i></i></div><p role="status">準備私人試駕</p><button hidden>再試一次</button></main><script>
+(async()=>{
+const hint=document.querySelector('p'),meter=document.querySelector('i'),again=document.querySelector('button')
+again.onclick=()=>location.reload()
+let frag=location.hash.slice(1)
+if(!/^[a-zA-Z0-9_-]{43}$/.test(frag)){hint.textContent='呢個試玩版本需要完整連結。請由私人訊息內嘅試玩連結開啟。';return}
+try{
+ const key=await crypto.subtle.importKey('raw',Uint8Array.from(atob(frag.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+ const size=24954609,piece=1048576,parts=Math.ceil(size/piece),bytes=new Uint8Array(size)
+ let next=0,total=0
+ async function load(){
+  while(next<parts){
+   const id=next++
+   let part
+   for(let t=0;t<3;t++){
+    try{
+     const res=await fetch('r'+String(id).padStart(2,'0')+'.bin',{credentials:'omit',cache:t?'reload':'default',referrerPolicy:'no-referrer'})
+     if(!res.ok)throw Error()
+     part=new Uint8Array(await res.arrayBuffer())
+     if(part.length===Math.min(piece,size-id*piece))break
+     throw Error()
+    }catch(e){if(t===2)throw e;await new Promise(r=>setTimeout(r,260+480*t))}
+   }
+   bytes.set(part,id*piece);total+=part.length
+   const value=Math.floor(total/size*100)
+   meter.style.width=value+'%';hint.textContent='讀取試駕版本　'+value+'%'
+  }
+ }
+ await Promise.all(Array.from({length:5},load));hint.textContent='開啟賽道'
+ const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.subarray(0,12)},key,bytes.subarray(12))
+ const s=new TextDecoder().decode(body)
+ document.open();document.write(s);document.close()
+}catch(e){hint.textContent='未能開啟。請檢查網絡，再由完整試玩連結重試。';again.hidden=false}
+})()
+</script></body></html>
