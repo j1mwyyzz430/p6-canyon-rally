@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; media-src blob: data:; connect-src blob: data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Star Isles · 本機試玩</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7faff;background:radial-gradient(90% 130% at 0% 10%,#1e3975,transparent),linear-gradient(135deg,#071126,#1f1545);font:550 16px/1.6 system-ui,sans-serif}main{width:min(96%,600px);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;justify-content:center;padding:25px}header{display:flex;align-items:center;gap:10px;font-size:15px;font-style:italic;font-weight:900;letter-spacing:.13em}b{background:linear-gradient(90deg,#53efef 30%,transparent 30%,transparent 35%,#ffad66 35%,#ffad66 65%,transparent 65%,transparent 70%,#ff79be 70%);transform:skewX(-20deg);width:32px;height:20px}small{font-weight:700;font-size:13px;color:#97b4eb;letter-spacing:.06em}h1{letter-spacing:.02em;line-height:1.18;font-size:clamp(33px,6vw,50px);margin:25px 0 8px}p{margin:8px 0;color:#dbe6ff}section{display:flex;gap:12px;margin:21px 0 16px}button,a{flex:1;cursor:pointer;text-decoration:none;text-align:center;font:inherit;font-weight:800;letter-spacing:.025em;border-radius:16px;background:#203360;color:#e0eaff;border:1px solid #5874b5;padding:14px 9px;touch-action:manipulation}button{background:#7cf1dc;color:#091c31;border-color:transparent}button:disabled{opacity:.5}button:active,a:active{transform:translateY(2px)}label{display:flex;gap:9px;align-items:center;font-size:14px;color:#c7dafc}input{width:18px;height:18px;accent-color:#7cf1dc}#status{min-height:2.5em;color:#ffdb88;font-size:14px;margin:12px 0 0}footer{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #415577;padding-top:12px}#forget{padding:4px 0;color:#ffca9a;font-size:13px;background:transparent;flex:none}iframe{border:0;display:block;inset:0;position:fixed;background:#0a1430;width:100%;height:100%}body.play{overflow:hidden}body.play main,[hidden]{display:none!important}
+@media(max-width:400px){main{padding:18px}section{flex-direction:column}}@media(max-height:460px){main{padding:12px}h1{font-size:30px;margin:8px 0}section,p{margin:6px 0}footer{padding-top:4px}#status{min-height:1.6em;margin:6px 0}}
+</style></head><body>
+<main><header><b></b> STAR ISLES <small>／ 本機試玩</small></header>
+<h1>開啟私人試玩檔</h1>
+<p>首次使用先下載 HTML。回到此頁，從「檔案」的「下載項目」選取剛才下載的檔案。</p>
+<section><a id="download" target="_blank" rel="noreferrer noopener" hidden>1　下載試玩檔</a><button id="choose" disabled>2　選擇 HTML 開玩</button></section>
+<input type="file" id="file" hidden>
+<label><input type="checkbox" id="keep">只在這部私人裝置保留加密副本，下次自動開啟</label>
+<div role="status" id="status">請由製作人收到的完整連結開啟。</div>
+<footer><small>只在本機運行，不會上傳檔案。</small><button hidden id="forget">清除此機副本</button></footer>
+</main>
+<script>
+'use strict';
+// The page is a local file reader only. The URL fragment is not transmitted.
+// No remote game code, account connection, analytics, or file transfer.
+const $=id=>document.getElementById(id),msg=t=>$('status').textContent=t
+const [digest,drive,localKey]=location.hash.slice(1).split('.'),key='local:'+digest
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')
+const valid=/^[0-9a-f]{64}$/.test(digest)
+let frame=null,db,playing=false,storePrefix='trial:'+digest+':'
+function dbOpen(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('LocalTrialVault',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('local')
+  req.onsuccess=()=>resolve(req.result)
+  req.onerror=req.onblocked=()=>reject(Error())
+ })
+}
+function database(method,...args){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('local',method==='get'?'readonly':'readwrite')
+  const req=tx.objectStore('local')[method](...args)
+  tx.oncomplete=()=>resolve(req.result)
+  tx.onerror=tx.onabort=()=>reject(Error())
+ })
+}
+function aes(){
+ if(!/^[a-zA-Z0-9_-]{43}$/.test(localKey))throw Error()
+ return crypto.subtle.importKey('raw',Uint8Array.from(atob(localKey.replace(/-/g,'+').replace(/_/g,'/')+'='),v=>v.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt'])
+}
+async function remove(){
+ playing=false;await database('delete',key)
+ $('forget').hidden=true;$('choose').disabled=false;msg('本機副本已清除。')
+}
+$('forget').onclick=()=>remove().catch(()=>msg('未能清除，請在瀏覽器設定管理網站資料。'))
+function run(bytes){
+ // Sandbox the local document using a unique origin. Only a small preferences
+ // record may pass to the parent. Network requests are blocked by this page.
+ let prefs={}
+ try{prefs=JSON.parse(localStorage.getItem(storePrefix)||'{}')}catch{}
+ const boot='<script>('+function(initial){
+  const m=new Map(Object.entries(initial))
+  const save=()=>parent.postMessage({prefs:Object.fromEntries(m)},'*')
+  const state={getItem:k=>m.get(String(k))??null,setItem(k,v){m.set(String(k),String(v));save()},removeItem(k){m.delete(String(k));save()}}
+  try{Object.defineProperty(window,'localStorage',{value:state})}catch{}
+  addEventListener('load',()=>parent.postMessage({loaded:true},'*'),{once:true})
+ }.toString()+')('+JSON.stringify(prefs).replace(/</g,'\\u003c')+');<\/script>'
+ const src=new Blob([bytes],{type:'text/html'})
+ // Insert a settings bridge after the original head element begins.
+ const head=new TextDecoder().decode(new Uint8Array(bytes,0,Math.min(1024,bytes.byteLength)))
+ const end=head.indexOf('<head>')+6
+ if(end<6)throw Error()
+ const doc=new Blob([src.slice(0,end),boot,src.slice(end)],{type:'text/html;charset=utf-8'})
+ const url=URL.createObjectURL(doc)
+ frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts');frame.allow='autoplay; fullscreen; gamepad'
+ frame.title='本機試玩';frame.src=url
+ addEventListener('message',e=>{
+  if(e.source!==frame.contentWindow||e.origin!=='null')return
+  if(e.data?.loaded){URL.revokeObjectURL(url);frame.focus();document.body.dataset.loaded='1'}
+  const v=e.data?.prefs
+  if(v&&typeof v==='object')try{const json=JSON.stringify(v);if(json.length<256000)localStorage.setItem(storePrefix,json)}catch{}
+ })
+ document.body.classList.add('play');document.body.appendChild(frame)
+}
+async function openGame(b,save){
+ if(hex(await crypto.subtle.digest('SHA-256',b))!==digest){
+  msg('選取的檔案同呢條連結版本不同。請重新下載對應的 HTML。')
+  $('choose').disabled=false;return
+ }
+ if(save&&db)try{
+  msg('正在加密本機副本…')
+  const iv=crypto.getRandomValues(new Uint8Array(12)),blob=await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(),b)
+  await database('put',{iv,blob},key)
+ }catch{msg('儲存空間不足，今次直接開啟。')}
+ msg('正在開啟…');run(b)
+}
+$('choose').onclick=()=>{$('file').value='';$('file').click()}
+$('file').onchange=async()=>{
+ const f=$('file').files[0];if(!f)return
+ if(!/\.html?$/i.test(f.name)||f.size>134217728){msg('請選擇下載好的 HTML 試玩檔。');return}
+ $('choose').disabled=true;msg('正在核對版本…')
+ try{await openGame(await f.arrayBuffer(),$('keep').checked)}catch{$('choose').disabled=false;msg('開啟失敗，請重新選擇已完整下載的 HTML 檔。')}
+}
+async function begin(){
+ if(!valid)return
+ if(!window.crypto?.subtle){msg('請用 Safari 開啟完整的 HTTPS 連結。');return}
+ if(/^[\w-]{15,80}$/.test(drive)){
+  $('download').href='https://drive.google.com/file/d/'+drive+'/view';$('download').hidden=false
+ }
+ msg('讀取本機資料…')
+ try{
+  db=await dbOpen()
+  if(!/^[a-zA-Z0-9_-]{43}$/.test(localKey))throw Error()
+  const data=await database('get',key)
+  if(data){
+   $('forget').hidden=false;playing=true;msg('找到這部裝置的副本，正在開啟…')
+   await new Promise(r=>setTimeout(r,2200));if(!playing)return
+   const b=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.iv},await aes(),data.blob)
+   if(playing)await openGame(b,false)
+   return
+  }
+ }catch{$('keep').disabled=true;$('keep').parentElement.hidden=true}
+ $('choose').disabled=false;msg('已下載可直接按「選擇 HTML 開玩」。')
+}
+begin()
+</script></body></html>
